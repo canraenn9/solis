@@ -1,6 +1,6 @@
 //! GIF arama: KLIPY'ye doğrudan sorulur, araya bizim bir sunucumuz girmez ve
-//! kişiyi tanıtan hiçbir şey gönderilmez. Ücretsiz anahtarı kullanıcı kendi
-//! alır, Windows'un kimlik kasasında durur.
+//! kişiyi tanıtan hiçbir şey gönderilmez. KLIPY uygulamayı bir anahtarla tanır;
+//! anahtar derlenirken eklenir, kullanıcıdan hiçbir şey istenmez.
 
 use std::io::Cursor;
 use std::path::PathBuf;
@@ -16,8 +16,8 @@ use crate::lang::{self, tr};
 use crate::vault;
 
 const HOST: &str = "api.klipy.com";
-pub const KEY_PAGE: &str = "https://partner.klipy.com/";
-const KEY: &str = "gif";
+/// Solis'in KLIPY'deki kaydı. Kodda durmaz, derleyen ortamdan gelir.
+const KEY: Option<&str> = option_env!("SOLIS_GIF_KEY");
 /// Oynatılan önizlemenin en çok bu kadar karesi açılır.
 const FRAMES: usize = 60;
 
@@ -31,16 +31,10 @@ pub struct Gif {
     pub name: String,
 }
 
+/// Anahtarsız derlenmiş Solis'te GIF bölümü görünmez. Eski sürümde kendi
+/// anahtarını eklemiş olanınki çalışmaya devam eder.
 pub fn key() -> Option<String> {
-    vault::read(KEY)
-}
-
-pub fn set_key(key: &str) -> windows::core::Result<()> {
-    vault::write(KEY, "KLIPY", key.trim())
-}
-
-pub fn forget_key() {
-    vault::remove(KEY);
+    KEY.map(str::trim).filter(|key| !key.is_empty()).map(str::to_owned).or_else(|| vault::read("gif"))
 }
 
 fn locale() -> String {
@@ -62,8 +56,8 @@ pub fn find(key: &str, query: &str) -> Result<Vec<Gif>, String> {
     let (status, body) = Call { host: HOST, path: &path, ..Default::default() }.send()?;
     match status {
         200 => Ok(parse(&body)),
-        401 | 403 | 404 => Err(tr("Anahtar kabul edilmedi").into()),
-        429 => Err(tr("Saatlik arama sınırı doldu, biraz sonra yine dene").into()),
+        401 | 403 | 404 => Err(tr("GIF'lere şu an ulaşılamıyor").into()),
+        429 => Err(tr("Şu an çok arama yapılıyor, biraz sonra yine dene").into()),
         _ => Err(trf!("{} {} döndürdü", HOST, status)),
     }
 }

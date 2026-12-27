@@ -65,6 +65,7 @@ mod jumps;
 mod keys;
 mod layout;
 mod lens;
+mod live;
 mod leftovers;
 mod matching;
 mod media;
@@ -196,6 +197,7 @@ struct App {
     mixer: Mixer,
     menu: MenuBox,
     notice: NoticeBox,
+    live: live::Live,
     config_path: PathBuf,
     charging: Cell<Option<bool>>,
     /// Duvar kağıdının en son okunan tonu.
@@ -425,6 +427,7 @@ async fn setup(dir: PathBuf) -> Result<(), Box<dyn Error>> {
         mixer,
         menu,
         notice,
+        live: Default::default(),
         config_path,
         charging: Cell::default(),
         tone: Cell::default(),
@@ -537,6 +540,7 @@ fn show_battery(data: &Data, battery: &system::Battery) {
 
 /// Bardaki uygulama simgelerinin işleri; her ekranın barında aynıdır.
 fn connect(data: &Data) {
+    data.on_flash_clicked(|| on_app(|app| app.live.clicked(app)));
     data.on_app_clicked(|row| {
         with_app(|app| {
             app.hide_tooltip();
@@ -613,6 +617,7 @@ impl App {
             self.sync_keys();
             self.sync_corner();
             self.tuck.sync(self);
+            self.inbox.sync(self);
             // Saatin saniyesi açılıp kapanmış olabilir.
             self.tiles.second(self);
             if start {
@@ -668,7 +673,7 @@ impl App {
 
     fn sync_keys(&self) {
         let config = self.bar.config();
-        keys::configure(config.replace_start, config.replace_alt_tab, config.replace_clipboard);
+        keys::configure(config.replace_start, config.replace_alt_tab, config.replace_clipboard, config.replace_volume);
         if config.replace_clipboard {
             self.clips.recall();
         } else {
@@ -984,6 +989,14 @@ impl App {
         self.show_level_at(glyph, level, self.tiles.center.get());
     }
 
+    /// Bilgisayarın sesi adada görünür; ada yoksa barın yanında.
+    fn show_volume(&self, glyph: &str, level: f32) {
+        if !self.live.level(self, glyph, level) {
+            let center = self.board.center_of(Kind::Island).unwrap_or(self.bar_length() / 2.0);
+            self.show_level_at(glyph, level, center);
+        }
+    }
+
     /// Simgesinin üstünde tekerlek çevrilen uygulamanın sesi; `None` ise sesi yok.
     fn show_app_level(&self, level: Option<(&str, f32)>) {
         self.hide_tooltip();
@@ -1182,6 +1195,8 @@ fn on_key(action: keys::Action) {
             app.twins.sit_by_pointer(app);
             app.clips.toggle_emoji(app);
         }
+        keys::Action::Volume(0) => app.quick.mute_by_key(app),
+        keys::Action::Volume(by) => app.quick.change_volume(app, audio::Device::Speaker, by as f32 * 0.02),
         keys::Action::App(row) => match app.apps.folder(row) {
             Some(folder) => {
                 app.close_popups();

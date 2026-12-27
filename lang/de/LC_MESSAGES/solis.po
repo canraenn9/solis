@@ -2747,12 +2747,6 @@ msgstr "App-Zeiten"
 msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
 msgstr "Wie lange du in welcher App warst. Bleibt auf deinem PC."
 
-msgid "Tilki"
-msgstr "Fuchs"
-
-msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
-msgstr "Ein kleiner Fuchs, der auf der Leiste wohnt. Freut sich beim Klick, tanzt zur Musik, schläft nachts."
-
 msgid "Bedava oyunlar"
 msgstr "Gratisspiele"
 
@@ -2882,12 +2876,6 @@ msgstr "Arbeit"
 msgid "Kaydet"
 msgstr "Speichern"
 
-msgid "Anahtar kabul edilmedi"
-msgstr "Der Schlüssel wurde nicht akzeptiert"
-
-msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
-msgstr "Stündliches Suchlimit erreicht, versuch es später erneut"
-
 msgid "Aranıyor"
 msgstr "Suche läuft"
 
@@ -2899,21 +2887,6 @@ msgstr "Emoji-Gruppe {}"
 
 msgid "Ten rengi"
 msgstr "Hautton"
-
-msgid "GIF aramak için bir anahtar gerekiyor"
-msgstr "Für die GIF-Suche brauchst du einen Schlüssel"
-
-msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
-msgstr "GIFs kommen von KLIPY. Hol dir dort einen kostenlosen Schlüssel und füge ihn hier ein; er bleibt nur auf diesem PC, im Windows-Tresor."
-
-msgid "Anahtarı yapıştır, Enter'a bas"
-msgstr "Schlüssel einfügen, Enter drücken"
-
-msgid "Anahtar al"
-msgstr "Schlüssel holen"
-
-msgid "Anahtarı unut"
-msgstr "Schlüssel vergessen"
 
 msgid "Emoji"
 msgstr "Emoji"
@@ -3085,3 +3058,27 @@ msgstr "Erinnern"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "Wann? Zum Beispiel morgen 9:00"
+
+msgid "GIF'lere şu an ulaşılamıyor"
+msgstr "GIFs sind gerade nicht erreichbar"
+
+msgid "Şu an çok arama yapılıyor, biraz sonra yine dene"
+msgstr "Gerade wird zu viel gesucht, versuche es gleich noch einmal"
+
+msgid "Güneş arkadaş"
+msgstr "Sonnenfreund"
+
+msgid "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar."
+msgstr "Die Sonne von Solis lebt auf der Leiste: hüpft, zwinkert, tanzt zur Musik, schläft nachts. Beim Klick jubelt sie."
+
+msgid "Ses tuşlarında Solis göstergesi"
+msgstr "Solis-Anzeige für Lautstärketasten"
+
+msgid "Windows'un ses kutusu çıkmaz, ses adada görünür"
+msgstr "Kein Windows-Lautstärkefeld, der Pegel erscheint in der Insel"
+
+msgid "Bildirimler adada belirsin"
+msgstr "Benachrichtigungen in der Insel zeigen"
+
+msgid "Gelen bildirim adada birkaç saniye görünür"
+msgstr "Neue Benachrichtigungen erscheinen einige Sekunden in der Insel"

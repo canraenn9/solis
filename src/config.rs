@@ -206,6 +206,10 @@ pub struct Config {
     pub replace_clipboard: bool,
     /// Alınan ekran görüntüsü adanın yanında belirsin.
     pub show_captures: bool,
+    /// Klavyenin ses tuşlarında Windows'un kutusu yerine Solis'inki belirsin.
+    pub replace_volume: bool,
+    /// Gelen bildirim adada bir an görünsün.
+    pub show_news: bool,
     /// Saat widget'ı saniyeyi de göstersin. Dik bara sığmaz.
     pub clock_seconds: bool,
     /// Yılbaşı süsü: barda kar.
@@ -238,6 +242,8 @@ impl Default for Config {
             every_screen: true,
             replace_clipboard: true,
             show_captures: true,
+            replace_volume: true,
+            show_news: true,
             clock_seconds: true,
             snow: false,
             language: Language::System,
@@ -313,6 +319,10 @@ impl Config {
              replace_clipboard = {}\n\n\
              # Ekran görüntüsü alınca adanın yanında belirsin mi\n\
              show_captures = {}\n\n\
+             # Klavyenin ses tuşlarında Windows'un kutusu yerine Solis'in göstergesi çıksın mı\n\
+             replace_volume = {}\n\n\
+             # Gelen bildirim dinamik adada bir an görünsün mü\n\
+             show_news = {}\n\n\
              # Saat saniyeyi de göstersin mi\n\
              clock_seconds = {}\n\n\
              # Yılbaşı efekti: bara kar yağsın mı\n\
@@ -340,6 +350,8 @@ impl Config {
             self.every_screen,
             self.replace_clipboard,
             self.show_captures,
+            self.replace_volume,
+            self.show_news,
             self.clock_seconds,
             self.snow,
             names(Language::ALL, Language::id),
@@ -365,6 +377,8 @@ impl Config {
             replace_alt_tab: false,
             replace_clipboard: false,
             show_captures: false,
+            replace_volume: false,
+            show_news: false,
             start_with_windows: false,
             ..Self::default()
         }
@@ -558,6 +572,8 @@ mod tests {
                 every_screen: top,
                 replace_clipboard: !top,
                 show_captures: top,
+                replace_volume: !top,
+                show_news: top,
                 clock_seconds: !top,
                 snow: true,
                 language: if top { Language::English } else { Language::Turkish },

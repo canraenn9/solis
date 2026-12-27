@@ -233,22 +233,7 @@ impl ClipsBox {
         });
         ui.on_picked(|cell, more| crate::on_app(move |app| app.clips.picked(app, cell as usize, more)));
         ui.on_pointed(|cell| _ = with_app(|app| app.clips.play(cell)));
-        ui.on_key_page(|| crate::search::open(gifs::KEY_PAGE, false));
-        ui.on_key_given(|key| {
-            with_app(|app| {
-                if key.trim().is_empty() {
-                    return;
-                }
-                if let Err(e) = gifs::set_key(&key) {
-                    return app.clips.ui.set_status(e.message().into());
-                }
-                app.clips.show_picks();
-            });
-        });
-        ui.on_key_dropped(|| {
-            gifs::forget_key();
-            with_app(|app| app.clips.show_picks());
-        });
+        ui.set_gifs(gifs::key().is_some());
         ui.set_groups(crate::cards::list(emoji::GROUPS.iter().map(|g| (*g).into()).collect()));
         let picks = Picks::default();
         ui.set_cells(ModelRc::from(picks.cells.clone()));
@@ -385,7 +370,6 @@ impl ClipsBox {
         self.ui.set_group(picks.group.get() as i32);
         self.ui.set_tone(self.book.tone() as i32);
         let tab = picks.tab.get();
-        self.ui.set_needs_key(false);
         let (columns, height): (usize, f32) = match tab {
             Tab::Faces => (3, 42.0),
             _ => (8, 46.0),
@@ -467,7 +451,7 @@ impl ClipsBox {
         picks.bytes.take();
         picks.gifs.take();
         self.ui.set_cells_full(0.0);
-        let Some(key) = gifs::key() else { return self.ui.set_needs_key(true) };
+        let Some(key) = gifs::key() else { return };
         self.ui.set_status(tr("Aranıyor").into());
         let query = self.ui.get_query().trim().to_owned();
         catalog::worker(move || {
@@ -484,10 +468,7 @@ impl ClipsBox {
         let gifs = match found {
             Ok(gifs) if gifs.is_empty() => return self.ui.set_status(tr("Sonuç yok").into()),
             Ok(gifs) => gifs,
-            Err(why) => {
-                self.ui.set_needs_key(why == tr("Anahtar kabul edilmedi"));
-                return self.ui.set_status(why.into());
-            }
+            Err(why) => return self.ui.set_status(why.into()),
         };
         // İki sütun; sıradaki, kısa kalan sütuna girer.
         let wide = WIDE / 2.0;

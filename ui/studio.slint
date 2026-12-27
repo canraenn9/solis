@@ -1,6 +1,7 @@
-import { Theme, Trail, Icon, IconButton, Badge, Mark, Chip, Slider, Field, Toggle, Glass } from "theme.slint";
+import { Bezel, Theme, Trail, Icon, IconButton, Badge, Mark, Chip, Slider, Field, Toggle, Glass } from "theme.slint";
 
 export struct PaletteItem {
+    icon: image,
     name: string,
     hint: string,
     glyph: string,
@@ -61,7 +62,7 @@ component Label inherits Text {
 export component Studio inherits Window {
     // Pencerenin boyu; küçük ekranda daha azı verilir.
     in property <length> space-width: 960px;
-    in property <length> space-height: 452px;
+    in property <length> space-height: 490px;
     in-out property <int> page;
     in property <[PaletteItem]> items;
     in property <int> found;
@@ -144,10 +145,11 @@ export component Studio inherits Window {
     Rectangle {
         border-radius: 28px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
 
         // Üst sıra: sayfalar, geri al, bitti.
         HorizontalLayout {
@@ -241,7 +243,8 @@ export component Studio inherits Window {
                 border-width: item.on-board ? 1px : 0px;
                 border-color: Theme.tint(item.hue).with-alpha(45%);
 
-                Badge { x: 12px; size: 36px; glyph: item.glyph; tint: Theme.tint(item.hue); }
+                if item.icon.width == 0: Badge { x: 12px; size: 36px; glyph: item.glyph; tint: Theme.tint(item.hue); }
+                if item.icon.width > 0: Image { x: 14px; width: 32px; height: 32px; source: item.icon; image-fit: contain; }
                 Text {
                     x: 60px;
                     y: 11px;
@@ -294,7 +297,7 @@ export component Studio inherits Window {
             height: root.height - 108px;
             interactive: false;
             content-width: self.width;
-            content-height: max(self.height, 344px);
+            content-height: max(self.height, 382px);
             for theme[i] in root.themes: Rectangle {
                 accessible-role: button;
                 accessible-label: theme.name;
@@ -420,7 +423,7 @@ export component Studio inherits Window {
             height: root.height - 108px;
             interactive: false;
             content-width: self.width;
-            content-height: max(self.height, 344px);
+            content-height: max(self.height, 382px);
             for card[i] in root.switches: Rectangle {
                 accessible-role: switch;
                 accessible-label: card.name;
@@ -465,7 +468,7 @@ export component Studio inherits Window {
             // Dil, düğmelerin son sırasındaki boş yerde.
             Rectangle {
                 x: (parent.width + 8px) / 2;
-                y: 7 * 38px;
+                y: 8 * 38px;
                 width: (parent.width - 8px) / 2;
                 height: 35px;
                 border-radius: 13px;
@@ -480,7 +483,7 @@ export component Studio inherits Window {
                 }
             }
             Rectangle {
-                y: 8 * 38px;
+                y: 9 * 38px;
                 width: parent.width;
                 height: 40px;
                 border-radius: 13px;
@@ -512,7 +515,7 @@ export component Studio inherits Window {
                 clicked => { root.choosing-language = false; }
                 Rectangle {
                     x: (parent.width + 8px) / 2;
-                    y: 7 * 38px - self.height - 4px;
+                    y: 8 * 38px - self.height - 4px;
                     width: (parent.width - 8px) / 2;
                     height: 4 * 36px + 10px;
                     border-radius: 15px;

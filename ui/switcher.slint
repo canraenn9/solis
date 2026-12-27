@@ -1,4 +1,4 @@
-import { Theme, Icon, Glass } from "theme.slint";
+import { Bezel, Theme, Icon, Glass } from "theme.slint";
 
 export struct SwitchItem {
     // Görüntünün yeri; isim altındadır.
@@ -39,10 +39,11 @@ export component Switcher inherits Window {
     Rectangle {
         border-radius: 28px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         clip: Theme.glass;
         Glass { }
+        Bezel { corner: parent.border-radius; }
 
         if root.query != "": HorizontalLayout {
             x: 22px;

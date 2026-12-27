@@ -39,7 +39,9 @@ const WEATHER_AGE: Duration = Duration::from_secs(30 * 60);
 const WEATHER_RETRY: Duration = Duration::from_secs(30);
 
 /// Panel penceresinin boyu ve barla arası, mantıksal piksel.
-const WIDTH: f32 = 700.0;
+const WIDTH: f32 = 730.0;
+/// Üç sütunun rahat sığdığı en dar panel.
+const THREE: f32 = 650.0;
 const GAP: f32 = 8.0;
 /// Dik barın yanında panele en az bu kadar boy ayrılır.
 const BESIDE: f32 = 640.0;
@@ -337,6 +339,7 @@ impl Island {
             };
             let room = (free - EDGE).clamp(300.0, 1000.0);
             let wide = app.fit((WIDTH, room), EDGE).0;
+            app.board.set_columns(if wide >= THREE { 3 } else { 2 });
             if self.room.replace(room) != room || self.wide.replace(wide) != wide {
                 self.panel.set_room(room);
                 self.panel.set_wide(wide);
@@ -582,6 +585,7 @@ impl Island {
         let (cards, rows) = app.board.panel();
         self.panel.set_shown_count(cards.len() as i32);
         self.panel.set_rows(rows as i32);
+        self.panel.set_columns(app.board.columns() as i32);
         app.cards.refresh(app);
     }
 

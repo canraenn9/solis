@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, IconButton, Slider, Field, Chip, Toggle, Trail, Glass } from "theme.slint";
+import { Bezel, Theme, Motion, Icon, IconButton, Slider, Field, Chip, Toggle, Trail, Glass } from "theme.slint";
 import { Data } from "data.slint";
 
 export struct QuickTile {
@@ -16,6 +16,7 @@ export struct QuickTile {
 
 // İkinci sayfadaki tuş.
 export struct QuickKey {
+    icon: image,
     glyph: string,
     name: string,
     hue: float,
@@ -59,6 +60,7 @@ component Switch inherits Rectangle {
     border-radius: root.lit ? 20px : 16px;
     background: root.lit ? (touch.has-hover ? Theme.accent.brighter(8%) : Theme.accent) : touch.has-hover ? Theme.hover : Theme.pill;
     opacity: root.editing ? (root.tile.chosen ? 1 : 0.5) : root.tile.missing ? 0.5 : 1;
+    if !root.lit: Bezel { thin: true; corner: root.border-radius; }
     animate background { duration: 140ms; }
     touch := TouchArea {
         clicked => { root.clicked(); }
@@ -278,10 +280,11 @@ export component Quick inherits Window {
         opacity: root.open ? 1 : 0;
         border-radius: 28px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
         Rectangle { background: Theme.wash; }
         animate y { duration: root.open ? 340ms : 200ms; easing: Motion.soft; }
         animate opacity { duration: 120ms; }
@@ -388,7 +391,8 @@ export component Quick inherits Window {
                                 background: push.pressed ? Theme.tint(key.hue).with-alpha(26%) : push.has-hover ? Theme.tint(key.hue).with-alpha(15%) : root.editing && key.chosen ? Theme.pill : transparent;
                                 opacity: root.editing && !key.chosen ? 0.4 : 1;
                                 animate background { duration: 120ms; }
-                                Icon {
+                                if key.icon.width > 0: Image { width: 24px; height: 24px; source: key.icon; image-fit: contain; opacity: push.pressed ? 0.8 : 1; }
+                                if key.icon.width == 0: Icon {
                                     text: key.glyph;
                                     font-size: push.pressed ? 17px : push.has-hover ? 21px : 19px;
                                     color: Theme.tint(key.hue);

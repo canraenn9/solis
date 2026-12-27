@@ -25,6 +25,9 @@ export struct AppItem {
 // Bir widget'ın o an gösterdikleri. Hangisinin kullanıldığı görünüşüne bağlı.
 export struct Tile {
     glyph: string,
+    // Windows'un özgün simgesi ve büyüyen halleri; varsa işaretin yerine geçer.
+    icon: image,
+    grown: image,
     text: string,
     sub: string,
     // 0 ile 1 arası.
@@ -154,7 +157,21 @@ export struct PlaceItem {
     region: string,
 }
 
+// Adada bir an görünen: 1 seviye (ses), 2 haber, 0 yok.
+export struct Flash {
+    kind: int,
+    icon: image,
+    glyph: string,
+    title: string,
+    text: string,
+    value: string,
+    level: float,
+    hue: float,
+}
+
 export global Data {
+    in property <Flash> flash;
+    callback flash-clicked();
     in property <[AppItem]> apps;
     in property <bool> files-over;
     // Sürüklenen dosyanın bar boyunca yeri, bu barın üstünde değilse eksi.

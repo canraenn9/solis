@@ -250,7 +250,7 @@ fn level(bright: f32, light: bool) -> (f32, f32) {
 }
 
 /// Koyu temada arkanın en fazla parlaklığı, açık temada en fazla koyuluğu.
-const MOST: f32 = 118.0;
+const MOST: f32 = 106.0;
 
 fn calm(color: [u8; 3], levels: &[(f32, f32); 256]) -> [u8; 3] {
     let bright = (54 * color[0] as u32 + 183 * color[1] as u32 + 19 * color[2] as u32) >> 8;
@@ -265,7 +265,7 @@ pub fn veil(solid: u32) -> f32 {
 
 /// Barın arkasında görüntü değil masaüstünün kendisi vardır; ışığı ayarlanamaz; tema rengi daha çok biner.
 pub fn haze(solid: u32) -> f32 {
-    0.19 + 0.31 * solid as f32 / 100.0
+    0.14 + 0.28 * solid as f32 / 100.0
 }
 
 /// Resim galerisi için örnek bir ekran.
@@ -309,6 +309,8 @@ mod tests {
                     for (solid, least) in [(100, 4.5), (MIN_SOLID, 4.2)] {
                         let veil = veil(solid);
                         let seen = [0, 1, 2].map(|c| (behind[c] as f32 * (1.0 - veil) + colors.panel[c] as f32 * veil) as u8);
+                        // Üstten vuran ışık da payını alır.
+                        let seen = seen.map(|v| if colors.light { v } else { (v as f32 + (255.0 - v as f32) * 0.07) as u8 });
                         let got = contrast(text, seen);
                         assert!(got > least, "{theme:?} {back:?} %{solid}: {got}");
                     }

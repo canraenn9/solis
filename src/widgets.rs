@@ -31,11 +31,11 @@ pub struct CardInfo {
 pub const GROUPS: [&str; 10] = ["Temel", "Saatler", "Hava durumu", "Üretkenlik", "Sistem", "Finans", "Haber", "Uygulama ve dosya", "Ses ve ekran", "Araçlar"];
 
 macro_rules! kinds {
-    ($($kind:ident $style:ident $group:literal $hue:literal ($($card:ident)?) $glyph:tt $title:literal $hint:literal;)*) => {
+    ($($(#[$extra:meta])* $kind:ident $style:ident $group:literal $hue:literal ($($card:ident)?) $glyph:tt $title:literal $hint:literal;)*) => {
         /// Dosyadaki adı, küçük harfle yazılmış halidir.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
         #[serde(rename_all = "lowercase")]
-        pub enum Kind { $($kind,)* }
+        pub enum Kind { $($(#[$extra])* $kind,)* }
 
         impl Kind {
             /// Arayüzdeki sıra numarası bu dizideki yerdir.
@@ -75,7 +75,7 @@ impl Kind {
     /// Çiziminde kendi rengini kullanıyor mu? Ötekilerde renk seçmek bir şey değiştirmez.
     pub fn has_color(self) -> bool {
         use WidgetStyle::*;
-        !matches!(self.info().style, Search | Apps | Space | Separator | Tray | Moon | Weather | Hours | Music | Fox)
+        !matches!(self.info().style, Search | Apps | Space | Separator | Tray | Moon | Weather | Hours | Music | Sunny)
     }
 
     /// Yalnızca yazıdan oluşan, simgeye indirilemeyen widget'lar.
@@ -236,7 +236,7 @@ kinds! {
     Dice Tile 9 15 () "\u{F158}" "Zar" "Tıklayınca zar atar.";
     Coin Tile 9 80 () "\u{E8C7}" "Yazı tura" "Tıklayınca para atar.";
     Decide Tile 9 320 () "\u{E897}" "Karar ver" "Kararsızsan tıkla: evet mi, hayır mı?";
-    Fox Fox 9 25 () "\u{E76E}" "Tilki" "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur.";
+    #[serde(alias = "fox")] Sunny Sunny 9 40 () "\u{E706}" "Güneş arkadaş" "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar.";
 
     Profiles Tile 9 285 (Profiles) "\u{E748}" "Profiller" "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç.";
     Scenes Button 9 205 (Scenes) "\u{E90D}" "Pencere düzenleri" "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin.";
@@ -290,6 +290,26 @@ cards! {
     Calculator "\u{E8EF}" 220 1 "Hesap makinesi";
     Inbox "\u{E91C}" 30 2 "Bildirimler";
     Mail "\u{E715}" 215 2 "Posta";
+}
+
+impl Kind {
+    /// Windows'un kendi parçasını açan widget onun özgün simgesini taşır; adı
+    /// kabuğun anladığı biçimde.
+    pub fn program(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Explorer => "shell:AppsFolder\\Microsoft.Windows.Explorer",
+            Self::Settings => "shell:AppsFolder\\windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel",
+            Self::Downloads => "shell:Downloads",
+            Self::Documents => "shell:Personal",
+            Self::Pictures => "shell:My Pictures",
+            Self::Screenshots => "shell:Screenshots",
+            Self::Recycle => "shell:RecycleBinFolder",
+            Self::Desktop => "shell:Desktop",
+            Self::TaskManager => "C:\\Windows\\System32\\Taskmgr.exe",
+            Self::Snip => "shell:AppsFolder\\Microsoft.ScreenSketch_8wekyb3d8bbwe!App",
+            _ => return None,
+        })
+    }
 }
 
 #[cfg(test)]

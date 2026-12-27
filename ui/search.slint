@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, IconButton, Badge, Chip, Trail, Glass, WinLogo } from "theme.slint";
+import { Bezel, Theme, Motion, Icon, IconButton, Badge, Chip, Trail, Glass, WinLogo } from "theme.slint";
 
 export struct SearchRow {
     icon: image,
@@ -143,10 +143,11 @@ export component Search inherits Window {
         opacity: root.open ? 1 : 0;
         border-radius: 28px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
         animate y { duration: root.open ? 340ms : 200ms; easing: Motion.soft; }
         animate opacity { duration: 120ms; }
 
@@ -347,6 +348,7 @@ export component Search inherits Window {
             height: 54px;
             border-radius: 18px;
             background: Theme.pill;
+            Bezel { thin: true; corner: parent.border-radius; }
             WinLogo { x: 12px; size: 30px; shown: root.open; }
             if input.text == "": Text {
                 x: 52px;

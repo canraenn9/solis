@@ -2747,12 +2747,6 @@ msgstr "应用使用时间"
 msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
 msgstr "你在每个应用中停留了多久。数据不会离开你的电脑。"
 
-msgid "Tilki"
-msgstr "小狐狸"
-
-msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
-msgstr "住在任务栏上的小狐狸。点击会开心，有音乐会跳舞，夜里会睡觉。"
-
 msgid "Bedava oyunlar"
 msgstr "免费游戏"
 
@@ -2882,12 +2876,6 @@ msgstr "工作"
 msgid "Kaydet"
 msgstr "保存"
 
-msgid "Anahtar kabul edilmedi"
-msgstr "密钥未被接受"
-
-msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
-msgstr "已达到每小时搜索上限，请稍后再试"
-
 msgid "Aranıyor"
 msgstr "正在搜索"
 
@@ -2899,21 +2887,6 @@ msgstr "表情分组 {}"
 
 msgid "Ten rengi"
 msgstr "肤色"
-
-msgid "GIF aramak için bir anahtar gerekiyor"
-msgstr "搜索 GIF 需要密钥"
-
-msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
-msgstr "GIF 来自 KLIPY。到其网站获取免费密钥并粘贴到此处；密钥只保存在本机的 Windows 凭据库中。"
-
-msgid "Anahtarı yapıştır, Enter'a bas"
-msgstr "粘贴密钥，按回车"
-
-msgid "Anahtar al"
-msgstr "获取密钥"
-
-msgid "Anahtarı unut"
-msgstr "忘记密钥"
 
 msgid "Emoji"
 msgstr "表情"
@@ -3085,3 +3058,27 @@ msgstr "提醒"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "什么时候？例如 明天 9:00"
+
+msgid "GIF'lere şu an ulaşılamıyor"
+msgstr "暂时无法获取 GIF"
+
+msgid "Şu an çok arama yapılıyor, biraz sonra yine dene"
+msgstr "当前搜索过多，请稍后再试"
+
+msgid "Güneş arkadaş"
+msgstr "太阳伙伴"
+
+msgid "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar."
+msgstr "Solis 的太阳住在任务栏上：会蹦跳、眨眼、随音乐跳舞、夜里睡觉。点一下就欢呼。"
+
+msgid "Ses tuşlarında Solis göstergesi"
+msgstr "音量键使用 Solis 指示器"
+
+msgid "Windows'un ses kutusu çıkmaz, ses adada görünür"
+msgstr "不再弹出 Windows 音量框，音量显示在灵动岛"
+
+msgid "Bildirimler adada belirsin"
+msgstr "在灵动岛显示通知"
+
+msgid "Gelen bildirim adada birkaç saniye görünür"
+msgstr "新通知会在灵动岛显示几秒"

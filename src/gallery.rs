@@ -151,7 +151,7 @@ fn tile(kind: Kind) -> Tile {
         Kind::FreeGame => return shop("Kayıp Orman", "3 sa 12 dk kaldı"),
         Kind::Deals => return shop("Yıldız Yolu", "-%75 $4,99"),
         Kind::AppTime => return shop("Tarayıcı", "2 sa 14 dk"),
-        Kind::Fox => return Tile { on: true, ..Default::default() },
+        Kind::Sunny => return Tile { on: true, ..Default::default() },
         _ => {}
     }
     Tile {
@@ -410,6 +410,7 @@ fn panel_data(p: PanelData<'_>) {
 #[ignore = "resim dosyaları yazar"]
 fn gallery() {
     slint::platform::set_platform(Box::new(Paper)).unwrap();
+    let _ = unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED) };
     let _first = Bar::new().unwrap();
     let wanted = std::env::var("SOLIS_DIL").unwrap_or("turkish".into());
     lang::start(config::Language::ALL.iter().copied().find(|l| l.id() == wanted).unwrap());
@@ -436,8 +437,11 @@ fn gallery() {
     for name in ["sekil", "sekil-acik", "sekil-cam", "sekil-cam-acik"] {
         boards.push((name.into(), [Apps, Clock, QuickPanel, Volume, Ram, Net, Bars, Island, Date].map(|k| (k, 0.0)).to_vec()));
     }
+    for name in ["ada-ses", "ada-haber"] {
+        boards.push((name.into(), [Start, Explorer, Settings, Downloads, Recycle, Apps, Sunny, Island, Clock].map(|k| (k, 0.0)).to_vec()));
+    }
     for name in ["kar", "kar-acik", "kar-serit", "kar-cam", "dik-kar"] {
-        boards.push((name.into(), [Apps, Fox, FreeGame, Deals, AppTime, Clock, Island].map(|k| (k, 0.0)).to_vec()));
+        boards.push((name.into(), [Apps, Sunny, FreeGame, Deals, AppTime, Clock, Island].map(|k| (k, 0.0)).to_vec()));
     }
     for (name, kinds) in boards {
         let shaped = name.starts_with("sekil");
@@ -477,7 +481,18 @@ fn gallery() {
         // Boştaki ada: günün yolu ve saat.
         Data::get(&bar).set_media_active(!matches!(name.as_str(), "klasik" | "edit" | "dar84" | "dar130"));
         Data::get(&bar).set_night(name == "klasik");
-        Data::get(&bar).set_tiles(list(kinds.iter().map(|(k, _)| tile(*k)).collect()));
+        // Windows'un parçaları özgün simgeleriyle.
+        let own = |kind: Kind| {
+            let face = kind.program().filter(|_| name.starts_with("ada")).and_then(|program| crate::icon::shell_pixels(program, 48));
+            let face = face.map(|pixels| crate::icon::Face::of(&Image::from_rgba8_premultiplied(pixels))).unwrap_or_default();
+            Tile { icon: face.icon, grown: face.grown, ..tile(kind) }
+        };
+        Data::get(&bar).set_tiles(list(kinds.iter().map(|(k, _)| own(*k)).collect()));
+        match name.as_str() {
+            "ada-ses" => Data::get(&bar).set_flash(crate::Flash { kind: 1, glyph: "\u{E995}".into(), value: "%45".into(), level: 0.45, ..Default::default() }),
+            "ada-haber" => Data::get(&bar).set_flash(crate::Flash { kind: 2, icon: icon(80, 190, 120), title: "Elif".into(), text: "Akşam sekizde buluşuyoruz, geç kalma!".into(), hue: 150.0, ..Default::default() }),
+            _ => {}
+        }
         let widths = Rc::new(std::cell::RefCell::new(vec![100.0f32; kinds.len()]));
         let seen = widths.clone();
         bar.on_widget_width(move |i, w| seen.borrow_mut()[i as usize] = w);
@@ -541,7 +556,7 @@ fn gallery() {
         tint(Theme::get(&panel));
         data(Data::get(&panel));
         panel_data(PanelData::get(&panel));
-        let places = crate::layout::grid(cards);
+        let places = crate::layout::grid(cards, 3);
         let items = Card::ALL.iter().map(|card| {
             let info = card.info();
             let place = cards.iter().position(|c| c == card).map(|i| places[i]);
@@ -560,7 +575,7 @@ fn gallery() {
         panel.set_cards(list(items.collect()));
         panel.set_rows(places.iter().map(|(_, row)| *row as i32 + 1).max().unwrap_or(1));
         panel.set_room(1100.0);
-        panel.set_anchor(350.0);
+        panel.set_anchor(365.0);
         panel.set_open(true);
         // Günün başka saatleri, müziksiz hali, dar panel ve düzenleme.
         let day = Data::get(&panel);
@@ -577,9 +592,10 @@ fn gallery() {
         day.set_media_active(media);
         day.set_greeting(greeting.into());
         panel.set_editing(page == 6 || page == 9);
-        shoot(&format!("panel{page}"), 700, 1100, || panel.show().unwrap());
+        shoot(&format!("panel{page}"), 730, 1100, || panel.show().unwrap());
         if page == 0 {
             panel.set_wide(440.0);
+            panel.set_columns(2);
             shoot("kucuk-panel", 440, 1100, || panel.show().unwrap());
         }
     }
@@ -643,7 +659,7 @@ fn gallery() {
         panel.set_room(320.0);
         panel.set_anchor(350.0);
         panel.set_open(true);
-        shoot(name, 700, 320, || panel.show().unwrap());
+        shoot(name, 730, 320, || panel.show().unwrap());
     }
 
     let quick = Quick::new().unwrap();
@@ -668,7 +684,7 @@ fn gallery() {
     small!(quick, "mini-hizli", 364, 243);
     let keys = |all: bool| {
         let chosen = crate::layout::Layout::default().keys;
-        list(crate::layout::KEYS.iter().filter(|k| all || chosen.contains(k)).map(|k| QuickKey { glyph: k.info().glyph.into(), name: k.info().title.into(), hue: k.info().hue, chosen: chosen.contains(k) }).collect())
+        list(crate::layout::KEYS.iter().filter(|k| all || chosen.contains(k)).map(|k| QuickKey { glyph: k.info().glyph.into(), name: k.info().title.into(), hue: k.info().hue, chosen: chosen.contains(k), ..Default::default() }).collect())
     };
     quick.set_keys(keys(false));
     quick.set_side(1);
@@ -777,7 +793,7 @@ fn gallery() {
                 .map(|k| {
                     let info = k.info();
                     place += (info.group == group) as i32;
-                    PaletteItem {
+                    PaletteItem { icon: Image::default(),
                         name: info.title.into(),
                         hint: info.hint.into(),
                         glyph: info.glyph.into(),
@@ -792,10 +808,10 @@ fn gallery() {
         studio.set_can_undo(true);
         crate::studio::show(&studio, &crate::config::Config { height: 44, solid: 80, ..Default::default() }, Default::default(), false);
         studio.set_page(page);
-        shoot(&format!("studio{page}"), 960, 452, || studio.show().unwrap());
+        shoot(&format!("studio{page}"), 960, 490, || studio.show().unwrap());
         if page == 2 {
             studio.set_choosing_language(true);
-            shoot("studio-dil", 960, 452, || studio.show().unwrap());
+            shoot("studio-dil", 960, 490, || studio.show().unwrap());
             studio.set_choosing_language(false);
         }
         small!(studio, &format!("kucuk-studio{page}"), 832, 440);
@@ -901,8 +917,8 @@ fn gallery() {
     small!(clips, "emoji", 420, 580);
     clips.set_tab(2);
     clips.set_cells(Default::default());
-    clips.set_needs_key(true);
     small!(clips, "gif", 420, 580);
+    clips.set_gifs(false);
     clips.set_tab(3);
     clips.set_cells(grid(3, 42.0, pictures(crate::emoji::FACES.iter().map(|f| (*f).to_owned()).collect(), 120, 30, 0.44)));
     small!(clips, "ifadeler", 420, 580);

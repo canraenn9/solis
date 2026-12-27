@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, IconButton, Badge, Trail, Glass, Chip, Field } from "theme.slint";
+import { Bezel, Theme, Motion, Icon, IconButton, Badge, Trail, Glass, Chip, Field } from "theme.slint";
 
 export struct ClipRow {
     y: length,
@@ -52,7 +52,8 @@ export component Clips inherits Window {
     // Sağ tıkla biriktirilen emojiler.
     in property <string> pending;
     in property <string> status;
-    in property <bool> needs-key;
+    // GIF bölümü var mı?
+    in property <bool> gifs: true;
     // Oynayan GIF, ve oynatılması istenen.
     in property <int> playing: -1;
     in-out property <int> playing-next: -1;
@@ -64,10 +65,11 @@ export component Clips inherits Window {
     callback tone-changed();
     callback picked(int, bool);
     callback pointed(int);
-    callback key-page();
-    callback key-given(string);
-    callback key-dropped();
     callback dismissed();
+
+    pure function beside-tab(by: int) -> int {
+        !root.gifs && mod(root.tab + by, 5) == 2 ? mod(root.tab + 2 * by, 5) : mod(root.tab + by, 5)
+    }
 
     public function reset() {
         input.text = "";
@@ -119,10 +121,11 @@ export component Clips inherits Window {
         opacity: root.open ? 1 : 0;
         border-radius: 26px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
         animate y, height { duration: root.open ? 340ms : 200ms; easing: Motion.soft; }
         animate opacity { duration: 120ms; }
 
@@ -289,10 +292,7 @@ export component Clips inherits Window {
             height: grid.height;
             alignment: center;
             spacing: 10px;
-            Text { text: root.status != "" ? root.status : root.needs-key ? @tr("GIF aramak için bir anahtar gerekiyor") : @tr("Sonuç yok"); color: Theme.text; font-size: 15px; font-weight: 600; horizontal-alignment: center; wrap: word-wrap; }
-            if root.needs-key: Text { text: @tr("GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."); color: Theme.muted; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
-            if root.needs-key: key := Field { input-type: password; placeholder: @tr("Anahtarı yapıştır, Enter'a bas"); accepted(text) => { root.key-given(text); key.text = ""; } escaped => { root.dismissed(); } }
-            if root.needs-key: HorizontalLayout { alignment: center; Chip { text: @tr("Anahtar al"); filled: true; clicked => { root.key-page(); } } }
+            Text { text: root.status != "" ? root.status : @tr("Sonuç yok"); color: Theme.text; font-size: 15px; font-weight: 600; horizontal-alignment: center; wrap: word-wrap; }
         }
 
         // Bölümler; seçilenin adı da yazar.
@@ -308,7 +308,8 @@ export component Clips inherits Window {
                 accessible-label: name;
                 accessible-item-selected: self.here;
                 horizontal-stretch: self.here ? 1 : 0;
-                width: self.here ? (parent.width - 16px) - 4 * 56px : 56px;
+                visible: root.gifs || i != 2;
+                width: !self.visible ? 0px : self.here ? (parent.width - 16px) - (root.gifs ? 4 : 3) * 56px : 56px;
                 animate width { duration: 260ms; easing: Motion.soft; }
                 clicked => { root.tab-chosen(i); input.focus(); }
                 Rectangle {
@@ -342,6 +343,7 @@ export component Clips inherits Window {
             height: 50px;
             border-radius: 17px;
             background: Theme.pill;
+            Bezel { thin: true; corner: parent.border-radius; }
             Icon { x: 14px; width: 18px; text: "\u{E721}"; font-size: 15px; color: Theme.accent; }
             if input.text == "": Text {
                 x: 42px;
@@ -374,7 +376,7 @@ export component Clips inherits Window {
                 key-pressed(event) => {
                     if (event.text == Key.Escape) { root.dismissed(); return accept; }
                     if (event.modifiers.control && (event.text == Key.Tab || event.text == Key.Backtab)) {
-                        root.tab-chosen(mod(root.tab + (event.text == Key.Tab ? 1 : 4), 5));
+                        root.tab-chosen(root.beside-tab(event.text == Key.Tab ? 1 : 4));
                         return accept;
                     }
                     if (root.tab != 0) {
@@ -396,14 +398,6 @@ export component Clips inherits Window {
                     if (event.text == Key.Delete && self.text == "") { root.removed(root.selected); return accept; }
                     reject
                 }
-            }
-            if root.tab == 2 && !root.needs-key: IconButton {
-                label: @tr("Anahtarı unut");
-                x: parent.width - 42px;
-                size: 34px;
-                glyph: "\u{E8D7}";
-                tint: Theme.muted;
-                clicked => { root.key-dropped(); }
             }
             if root.clearable && root.tab == 0: IconButton {
                 label: @tr("Sabitlenenler dışındakileri sil");
@@ -446,12 +440,13 @@ export component Capture inherits Window {
         y: root.at-top ? 6px - 60px * (1 - root.size) : root.height - self.height - 6px + 60px * (1 - root.size);
         border-radius: 20px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: touch.has-hover ? Theme.accent : Theme.line;
+        border-width: Theme.glass && !touch.has-hover ? 0px : 1px;
+        border-color: touch.has-hover ? Theme.accent : Theme.edge;
         opacity: root.open ? 1 : 0;
         animate opacity { duration: 180ms; }
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
         Rectangle {
             x: 10px;
             y: 10px;

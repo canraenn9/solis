@@ -309,6 +309,11 @@ impl Tiles {
             }
         }
         let row = kind as usize;
+        if tile.icon.size().width == 0
+            && let Some(old) = self.model.row_data(row)
+        {
+            (tile.icon, tile.grown) = (old.icon, old.grown);
+        }
         if self.model.row_data(row).as_ref() != Some(&tile) {
             self.model.set_row_data(row, tile);
         }
@@ -325,6 +330,27 @@ impl Tiles {
 
     fn shows(&self, app: &App, kinds: &[Kind]) -> bool {
         kinds.iter().any(|kind| app.board.shows(*kind))
+    }
+
+    /// Windows'un parçalarını açan widget'ların özgün simgeleri.
+    fn load_icons(&self, app: &App) {
+        let missing = |kind: &Kind| self.model.row_data(*kind as usize).is_some_and(|tile| tile.icon.size().width == 0);
+        for kind in Kind::ALL.iter().copied().filter(|kind| app.board.shows(*kind)).filter(missing) {
+            self.load_icon(kind);
+        }
+    }
+
+    fn load_icon(&self, kind: Kind) {
+        let Some(program) = kind.program() else { return };
+        catalog::icons(vec![program.to_owned()], move |_, pixels| {
+            let Some(pixels) = pixels else { return };
+            crate::on_app(move |app| {
+                let crate::icon::Face { icon, grown, .. } = crate::icon::Face::of(&slint::Image::from_rgba8_premultiplied(pixels));
+                if let Some(tile) = app.tiles.model.row_data(kind as usize) {
+                    app.tiles.set(kind, Tile { icon, grown, ..tile });
+                }
+            });
+        });
     }
 
     /// Bardaki widget'lar veya barın görünürlüğü değişince çağrılır.
@@ -345,6 +371,7 @@ impl Tiles {
             self.show_profile(app);
             self.show_shelf(app);
             self.show_mail(app);
+            self.load_icons(app);
             app.inbox.sync(app);
             app.island.show_weather(app);
             if tray_changed {
@@ -382,7 +409,7 @@ impl Tiles {
         let phase = almanac::moon(today);
         self.set(Kind::Moon, ring(phase, almanac::moon_name(phase).into()));
         self.set(Kind::Greeting, tile("", almanac::greeting(now.wHour as u32)));
-        self.set(Kind::Fox, Tile { on: almanac::is_festive(today), ..Tile::default() });
+        self.set(Kind::Sunny, Tile { on: almanac::is_festive(today), ..Tile::default() });
         self.set(Kind::Uptime, tile("\u{E7E8}", almanac::duration(meters::uptime_minutes())));
         self.update_city();
         let digits = [now.wHour / 10, now.wHour % 10, now.wMinute / 10, now.wMinute % 10];
@@ -1083,6 +1110,11 @@ impl Tiles {
     fn update_recycle(&self) {
         let mut info = SHQUERYRBINFO { cbSize: size_of::<SHQUERYRBINFO>() as u32, ..Default::default() };
         let count = unsafe { SHQueryRecycleBinW(PCWSTR::null(), &mut info) }.map_or(0, |()| info.i64NumItems);
+        // Çöp kutusunun simgesi boşken ve doluyken başkadır.
+        let was_empty = self.model.row_data(Kind::Recycle as usize).is_none_or(|tile| tile.text.is_empty());
+        if was_empty != (count == 0) {
+            self.load_icon(Kind::Recycle);
+        }
         self.set(Kind::Recycle, tile("\u{E74D}", if count == 0 { String::new() } else { count.to_string() }));
     }
 
@@ -1305,8 +1337,8 @@ impl Tiles {
             }
             Kind::Coin => self.set(kind, tile("\u{E8C7}", [tr("Yazı"), tr("Tura")][random_below(2)])),
             Kind::Decide => self.set(kind, tile("\u{E897}", [tr("Evet"), tr("Hayır")][random_below(2)])),
-            // Tilkinin sevinci çiziminde.
-            Kind::Apps | Kind::Island | Kind::Fox => {}
+            // Güneşin sevinci çiziminde.
+            Kind::Apps | Kind::Island | Kind::Sunny => {}
             // Kendi işi olmayan her widget kendi kartını açar.
             _ => self.open_card(app, kind),
         }

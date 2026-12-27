@@ -1,4 +1,4 @@
-import { Theme, Icon, Glass } from "theme.slint";
+import { Bezel, Theme, Icon, Glass } from "theme.slint";
 
 // Bardaki simgenin üstünde duran kart. Ortasındaki boşluğa pencerenin canlı
 // görüntüsünü Windows çizer.
@@ -29,10 +29,11 @@ export component Preview inherits Window {
     Rectangle {
         border-radius: 14px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: root.has-hover || root.dragging ? Theme.accent : Theme.line;
+        border-width: Theme.glass && !root.has-hover && !root.dragging ? 0px : 1px;
+        border-color: root.has-hover || root.dragging ? Theme.accent : Theme.edge;
         clip: Theme.glass;
         Glass { }
+        Bezel { corner: parent.border-radius; }
 
         area := TouchArea {
             accessible-role: button;

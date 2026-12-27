@@ -1,4 +1,4 @@
-import { Theme, Glass, WinLogo, Badge, Toggle, Chip, Trail } from "theme.slint";
+import { Bezel, Theme, Glass, WinLogo, Badge, Toggle, Chip, Trail } from "theme.slint";
 import { SwitchCard } from "studio.slint";
 
 // İlk açılışta bir kez sorulur: Windows'un hangi işleri Solis'e geçsin?
@@ -22,10 +22,11 @@ export component Welcome inherits Window {
     Rectangle {
         border-radius: 28px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
         WinLogo { x: 24px; y: 24px; size: 44px; shown: true; }
         Text { x: 82px; y: 24px; text: @tr("Solis'e hoş geldin"); color: Theme.text; font-size: 20px; font-weight: 700; }
         Text { x: 82px; y: 51px; text: @tr("Windows'un hangi işlerini Solis yapsın?"); color: Theme.muted; font-size: 13px; }

@@ -254,6 +254,7 @@ macro_rules! copied {
 }
 
 copied! {
+    get_flash set_flash,
     get_apps set_apps,
     get_files_over set_files_over,
     get_asleep set_asleep,

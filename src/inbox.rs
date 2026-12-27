@@ -12,7 +12,7 @@ use windows::core::{GUID, HRESULT, IUnknown, PCWSTR, PWSTR, Result, interface, w
 use crate::calendar::Date;
 use crate::lang::tr;
 use crate::widgets::{Card, Kind};
-use crate::{App, CardState, NoticeRow, catalog, on_app};
+use crate::{App, CardState, Flash, NoticeRow, catalog, on_app};
 
 #[derive(Clone, Debug, PartialEq)]
 struct Toast {
@@ -50,6 +50,8 @@ struct Item {
 #[derive(Default)]
 pub struct Inbox {
     toasts: RefCell<Vec<Toast>>,
+    /// En son görülen bildirimin zamanı ve numarası; ilk okumadan önce yok.
+    newest: Cell<Option<(i64, u32)>>,
     rows: RefCell<Vec<Source>>,
     filter: Cell<usize>,
     watching: Cell<bool>,
@@ -94,10 +96,17 @@ fn read() -> Result<Option<Vec<Toast>>> {
 }
 
 fn refresh() {
+    let on = quiet().unwrap_or_default();
     match read() {
         Ok(found) => on_app(move |app| {
             let inbox = &app.inbox;
+            inbox.quiet.set(on);
             inbox.refused.set(found.is_none());
+            // İzin yeni verildiyse birikmiş bildirimler yeni gelmiş sayılmaz.
+            match &found {
+                Some(found) => inbox.tell(app, found),
+                None => inbox.newest.set(None),
+            }
             let found = found.unwrap_or_default();
             if *inbox.toasts.borrow() != found {
                 inbox.toasts.replace(found);
@@ -137,10 +146,11 @@ fn set_quiet(on: bool) -> Result<()> {
 }
 
 impl Inbox {
-    /// Widget barda ya da kart açıkken dinler. Bir kez başlayınca sürer;
+    /// Widget ya da ada bardayken veya kart açıkken dinler. Bir kez başlayınca sürer;
     /// Windows yalnızca liste değişince haber verir.
     pub fn sync(&self, app: &App) {
-        if !(app.board.shows(Kind::Notifications) || app.island.visible_cards(app).contains(&Card::Inbox)) {
+        let told = app.board.shows(Kind::Island) && app.bar.config().show_news;
+        if !(told || app.board.shows(Kind::Notifications) || app.island.visible_cards(app).contains(&Card::Inbox)) {
             return;
         }
         if !self.watching.replace(true)
@@ -149,17 +159,30 @@ impl Inbox {
             crate::watch::directory(&dir, |name| name.eq_ignore_ascii_case("wpndatabase.db-wal"), || {
                 // Aynı bildirimin birkaç yazışı tek okumada toplanır.
                 std::thread::sleep(std::time::Duration::from_millis(250));
-                refresh();
+                catalog::worker(refresh);
             });
         }
-        catalog::worker(|| {
-            refresh();
-            let on = quiet().unwrap_or_default();
-            on_app(move |app| {
-                app.inbox.quiet.set(on);
-                app.inbox.show(app);
-            });
-        });
+        catalog::worker(refresh);
+    }
+
+    /// Yeni gelen bildirim adada bir an görünür.
+    fn tell(&self, app: &App, found: &[Toast]) {
+        let before = self.newest.get();
+        self.newest.set(found.iter().map(|t| (t.time, t.id)).chain(before).max().or(Some((0, 0))));
+        // Açılıştan önce gelenler haber verilmez, rahatsız etme açıkken hiçbiri.
+        let Some(toast) = fresh(before, found).filter(|_| !self.quiet.get() && app.bar.config().show_news) else { return };
+        let title = if toast.title.is_empty() { &toast.app } else { &toast.title };
+        let text = if toast.text.is_empty() && !toast.title.is_empty() { &toast.app } else { &toast.text };
+        let flash = Flash { glyph: "\u{E7F4}".into(), title: crate::matching::one_line(title).into(), text: crate::matching::one_line(text).into(), hue: hue(&toast.app), ..Default::default() };
+        let (id, program) = (toast.id, (!toast.aumid.is_empty()).then(|| format!("shell:AppsFolder\\{}", toast.aumid)));
+        let opens = program.clone();
+        app.live.news(app, flash, program, Some(Box::new(move |app| {
+            app.inbox.remove(vec![id]);
+            app.inbox.show(app);
+            if let Some(program) = opens {
+                crate::search::open(&program, false);
+            }
+        })));
     }
 
     fn items(&self, app: &App) -> Vec<Item> {
@@ -295,6 +318,12 @@ impl Inbox {
     }
 }
 
+/// Son görülenden sonra gelenlerin en yenisi.
+fn fresh(before: Option<(i64, u32)>, found: &[Toast]) -> Option<&Toast> {
+    let before = before?;
+    found.iter().filter(|t| (t.time, t.id) > before).max_by_key(|t| (t.time, t.id))
+}
+
 /// Uygulamanın adından hep aynı çıkan bir renk.
 fn hue(name: &str) -> f32 {
     (name.bytes().fold(7u32, |all, b| all.wrapping_mul(31).wrapping_add(b as u32)) % 360) as f32
@@ -309,6 +338,17 @@ mod tests {
         assert_eq!(seconds(116_444_736_000_000_000), 0);
         assert!((0.0..360.0).contains(&hue("Uygulama")));
         assert_eq!(hue("a"), hue("a"));
+    }
+
+    #[test]
+    fn only_what_arrives_later_is_told() {
+        let toast = |id, time| Toast { id, time, app: String::new(), aumid: String::new(), title: String::new(), text: String::new() };
+        let all = [toast(3, 30), toast(2, 20), toast(1, 10)];
+        assert_eq!(fresh(None, &all), None);
+        assert_eq!(fresh(Some((30, 3)), &all), None);
+        assert_eq!(fresh(Some((10, 1)), &all).map(|t| t.id), Some(3));
+        // Aynı saniyede gelen ikincisi de yenidir.
+        assert_eq!(fresh(Some((30, 2)), &all).map(|t| t.id), Some(3));
     }
 
     /// Gerçek listeyi okur, içeriğini yazmaz: `cargo test -- --ignored windows_shares`.

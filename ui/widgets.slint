@@ -1,12 +1,12 @@
 import { Theme, Rim, Motion, Icon, IconButton, Badge, Pop, Lift, WinLogo, Ring, ClockFace, MoonFace, DayPath } from "theme.slint";
-import { Data, AppItem, Tile, Hour, Equalizer } from "data.slint";
+import { Data, Flash, AppItem, Tile, Hour, Equalizer } from "data.slint";
 import { SkyIcon } from "sky.slint";
-import { FoxFace } from "festive.slint";
+import { SunnyFace } from "festive.slint";
 
 export enum WidgetStyle {
     apps, island, tile, button, ring, analog, date, graph, net, battery,
     music, controls, weather, moon, separator, space, tray,
-    flip, binary, hours, quote, bars, quick, agenda, start, search, fox
+    flip, binary, hours, quote, bars, quick, agenda, start, search, sunny
 }
 
 export struct WidgetItem {
@@ -75,7 +75,7 @@ component Cell inherits Rectangle {
         border-radius: Theme.pod(self.width, self.height);
         background: touch.pressed ? root.tint.with-alpha(10%) : touch.has-hover ? root.tint.with-alpha(Theme.glass ? 22% : 16%) : transparent;
         animate background { duration: 120ms; }
-        if !Theme.plain: Rim { corner: parent.border-radius; opacity: touch.has-hover ? 1 : 0; visible: self.opacity > 0; animate opacity { duration: 120ms; } }
+        if !Theme.plain: Rim { thin: true; corner: parent.border-radius; opacity: touch.has-hover ? 1 : 0; visible: self.opacity > 0; animate opacity { duration: 120ms; } }
     }
     touch := TouchArea {
         clicked => { Data.tile-clicked(root.index); }
@@ -138,12 +138,55 @@ component TileWidget inherits Cell {
     if tile.sub != "" && !root.stacked && !root.brief: Small { text: tile.sub; tight: root.tight; }
 }
 
+component AppFace inherits Rectangle {
+    in property <AppItem> app;
+    // Simgenin boyu, 22 ile 30 arası. Büyük hallerin her biri hazır durur:
+    // çizici resmi kendisi büyütürse kenarlar tırtıklanır.
+    in property <float> size: 22;
+    property <int> step: app.grown.width == 0 ? 0 : clamp(round(root.size) - 22, 0, 8);
+    property <length> side: (22 + root.step) * 1px;
+    if app.folder: Rectangle {
+        width: min(30px, root.width, root.height);
+        height: self.width;
+        border-radius: 9px;
+        background: Theme.pill;
+        border-width: 1px;
+        border-color: Theme.line;
+    }
+    if app.icon.width > 0: Image {
+        width: root.side;
+        height: root.side;
+        source: root.step == 0 ? app.icon : app.grown;
+        source-clip-y: root.step == 0 ? 0 : (root.step - 1) * app.grown.width;
+        // Şerit asıl ekranın ölçeğinde hazırlanır; bu bar başka ölçekte olabilir.
+        source-clip-width: root.step == 0 ? app.icon.width : round(app.grown.width * (22 + root.step) / 30);
+        source-clip-height: root.step == 0 ? app.icon.height : round(app.grown.width * (22 + root.step) / 30);
+        opacity: app.minimized ? 0.55 : app.closed && !app.folder ? 0.8 : 1;
+    }
+    if app.icon.width == 0: Icon { text: app.folder ? "\u{E8B7}" : "\u{E737}"; font-size: app.folder ? 14px : 16px; color: app.folder ? Theme.muted : Theme.text; }
+}
+
+// Windows'un kendi parçasının simgesi: rengine ve zeminine dokunulmaz.
+component OwnIcon inherits Rectangle {
+    in property <Tile> tile;
+    in property <bool> up;
+    in property <bool> down;
+    width: 26px;
+    height: 26px;
+    AppFace {
+        app: { icon: tile.icon, grown: tile.grown };
+        size: root.down ? 22 : root.up ? 28 : 24;
+        animate size { duration: 200ms; easing: Motion.bounce; }
+    }
+}
+
 component ButtonWidget inherits Cell {
     in property <Tile> tile;
     pad: 6px;
     VerticalLayout {
         alignment: center;
-        Pop { glyph: tile.glyph; tint: tile.warn ? Theme.warning : root.tint; up: root.has-hover; down: root.held; }
+        if tile.icon.width == 0: Pop { glyph: tile.glyph; tint: tile.warn ? Theme.warning : root.tint; up: root.has-hover; down: root.held; }
+        if tile.icon.width > 0: OwnIcon { tile: root.tile; up: root.has-hover; down: root.held; }
     }
     if tile.text != "": Label { text: tile.text; }
 }
@@ -429,11 +472,11 @@ component MoonWidget inherits Cell {
     if !root.bare: Label { text: tile.text; tight: root.tight; }
 }
 
-component FoxWidget inherits Cell {
+component SunnyWidget inherits Cell {
     in property <length> room;
     in property <Tile> tile;
-    pad: 5px;
-    VerticalLayout { alignment: center; FoxFace { petted: root.held; scarf: tile.on; room: root.room; } }
+    pad: 4px;
+    VerticalLayout { alignment: center; SunnyFace { petted: root.held; noticed: root.has-hover; look: root.pointer / root.width; hat: tile.on; room: root.room; } }
 }
 
 component SeparatorWidget inherits HorizontalLayout {
@@ -539,34 +582,6 @@ component TrayWidget inherits Cell {
 }
 
 // Uygulamanın simgesi; klasörse küçük simgelerin arkasında ince bir kutu.
-component AppFace inherits Rectangle {
-    in property <AppItem> app;
-    // Simgenin boyu, 22 ile 30 arası. Büyük hallerin her biri hazır durur:
-    // çizici resmi kendisi büyütürse kenarlar tırtıklanır.
-    in property <float> size: 22;
-    property <int> step: app.grown.width == 0 ? 0 : clamp(round(root.size) - 22, 0, 8);
-    property <length> side: (22 + root.step) * 1px;
-    if app.folder: Rectangle {
-        width: min(30px, root.width, root.height);
-        height: self.width;
-        border-radius: 9px;
-        background: Theme.pill;
-        border-width: 1px;
-        border-color: Theme.line;
-    }
-    if app.icon.width > 0: Image {
-        width: root.side;
-        height: root.side;
-        source: root.step == 0 ? app.icon : app.grown;
-        source-clip-y: root.step == 0 ? 0 : (root.step - 1) * app.grown.width;
-        // Şerit asıl ekranın ölçeğinde hazırlanır; bu bar başka ölçekte olabilir.
-        source-clip-width: root.step == 0 ? app.icon.width : round(app.grown.width * (22 + root.step) / 30);
-        source-clip-height: root.step == 0 ? app.icon.height : round(app.grown.width * (22 + root.step) / 30);
-        opacity: app.minimized ? 0.55 : app.closed && !app.folder ? 0.8 : 1;
-    }
-    if app.icon.width == 0: Icon { text: app.folder ? "\u{E8B7}" : "\u{E737}"; font-size: app.folder ? 14px : 16px; color: app.folder ? Theme.muted : Theme.text; }
-}
-
 component AppButton inherits Rectangle {
     in property <AppItem> app;
     accessible-role: button;
@@ -618,7 +633,7 @@ component AppButton inherits Rectangle {
             opacity: root.away != 0 ? 0 : Theme.plain ? 0.3 : 1;
             animate opacity { duration: 140ms; }
         }
-        if !Theme.plain: Rim { corner: parent.border-radius; opacity: root.away == 0 ? 1 : app.active ? 0.7 : 0; visible: self.opacity > 0; animate opacity { duration: 140ms; } }
+        if !Theme.plain: Rim { thin: true; corner: parent.border-radius; opacity: root.away == 0 ? 1 : app.active ? 0.7 : 0; visible: self.opacity > 0; animate opacity { duration: 140ms; } }
 
         AppFace {
             y: root.away == 0 && !touch.pressed && !Theme.plain ? -2px : 0px;
@@ -836,6 +851,57 @@ component AppsWidget inherits Rectangle {
     }
 }
 
+// Adada bir an görünen ses seviyesi ya da haber.
+component FlashView inherits Rectangle {
+    in property <Flash> flash: Data.flash;
+    in property <color> tint;
+    property <bool> level: flash.level >= 0 && flash.title == "";
+    if root.level: HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 11px;
+        Icon { width: 18px; text: flash.glyph; font-size: 16px; color: Theme.text; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            track := Rectangle {
+                height: 8px;
+                border-radius: 4px;
+                background: Theme.track;
+                Rectangle {
+                    x: 0;
+                    width: flash.level <= 0 ? 0px : max(8px, parent.width * min(1, flash.level));
+                    border-radius: 4px;
+                    background: @linear-gradient(90deg, root.tint.darker(12%) 0%, root.tint.brighter(18%) 100%);
+                    animate width { duration: 160ms; easing: ease-out; }
+                }
+            }
+        }
+        Text { width: 38px; text: flash.value; color: Theme.text; font-size: 13px; font-weight: 700; horizontal-alignment: right; vertical-alignment: center; }
+    }
+    if !root.level: HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 14px;
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 24px;
+                height: 24px;
+                if flash.icon.width > 0: Image { width: 24px; height: 24px; source: flash.icon; image-fit: contain; }
+                if flash.icon.width == 0: Badge { glyph: flash.glyph; tint: Theme.tint(flash.hue); size: 24px; }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text { text: flash.title; color: Theme.text; font-size: 12px; font-weight: 700; overflow: elide; }
+            if flash.text != "": Text { text: flash.text; color: Theme.muted; font-size: 11px; overflow: elide; }
+        }
+        if flash.value != "": Text { text: flash.value; color: Theme.tint(flash.hue); font-size: 13px; font-weight: 700; vertical-alignment: center; }
+    }
+}
+
 // Ada: boştayken saat, müzik çalarken kapak ve kontroller, sayaç varken kalan süre.
 component IslandWidget inherits Rectangle {
     accessible-role: button;
@@ -846,6 +912,8 @@ component IslandWidget inherits Rectangle {
     // Kullanıcının seçtiği en büyük genişlik, 0 ise kendi ölçüsü.
     in property <length> limit;
     property <length> timer-room: Data.timer-active ? 34px + Data.timer-text.character-count * 8px : 0px;
+    // Ses ya da haber: ada büyür, işi bitince eski haline döner.
+    property <bool> flash: Data.flash.kind > 0 && !Data.timer-over;
     property <bool> buttons: Data.media-active && !Data.timer-over && !(root.limit > 0px && root.limit - root.timer-room < 132px);
     // Dar adada önce "önceki" düğmesi gider.
     property <bool> three: root.buttons && !(root.limit > 0px && root.limit - root.timer-room < 176px);
@@ -854,7 +922,7 @@ component IslandWidget inherits Rectangle {
         ? root.limit - (root.three ? 172px : root.buttons ? 144px : 76px) - root.timer-room
         : 170px;
     property <bool> hovered: touch.has-hover || previous.has-hover || toggle.has-hover || next.has-hover;
-    preferred-width: content.preferred-width + (root.hovered ? 10px : 0px);
+    preferred-width: root.flash ? max(content.preferred-width, Data.flash.kind == 1 ? 210px : 300px) : content.preferred-width + (root.hovered ? 10px : 0px);
 
     Rectangle {
         width: 100%;
@@ -865,10 +933,10 @@ component IslandWidget inherits Rectangle {
         border-color: root.hovered ? Theme.hover : Theme.plain ? Theme.line : transparent;
         clip: true;
         animate border-color { duration: 200ms; }
-        if !Theme.plain: Rim { corner: parent.border-radius; }
+        if !Theme.plain: Rim { thin: true; corner: parent.border-radius; }
 
         touch := TouchArea {
-            clicked => { if (Data.timer-over) { Data.timer-cancel(); } else { Data.island-clicked(root.absolute-position.x + root.width / 2, root.width); } }
+            clicked => { if (Data.timer-over) { Data.timer-cancel(); } else if (Data.flash.kind == 2) { Data.flash-clicked(); } else { Data.island-clicked(root.absolute-position.x + root.width / 2, root.width); } }
             scroll-event(event) => {
                 if (Data.media-active && event.delta-y != 0) {
                     Data.media-volume-scrolled(event.delta-y > 0 ? 1 : -1);
@@ -881,6 +949,9 @@ component IslandWidget inherits Rectangle {
         content := HorizontalLayout {
             width: self.preferred-width;
             x: (parent.width - self.width) / 2;
+            opacity: root.flash ? 0 : 1;
+            visible: self.opacity > 0;
+            animate opacity { duration: 180ms; }
             padding-left: Data.media-active && !Data.timer-over ? 5px : 16px;
             padding-right: Data.media-active && !Data.timer-over ? 6px : 16px;
             spacing: 9px;
@@ -935,6 +1006,13 @@ component IslandWidget inherits Rectangle {
             if root.buttons: Rectangle { width: root.three ? 86px : 58px; }
         }
 
+        FlashView {
+            tint: root.tint;
+            opacity: root.flash ? 1 : 0;
+            visible: self.opacity > 0;
+            animate opacity { duration: 220ms; }
+        }
+
         // Düğmeler içeriğin üstünde dursun ki tıklamayı alsın.
         previous := TouchArea {
             accessible-role: button;
@@ -944,8 +1022,8 @@ component IslandWidget inherits Rectangle {
             y: (parent.height - 26px) / 2;
             width: 28px;
             height: 26px;
-            enabled: root.three && Data.media-can-previous;
-            visible: root.three;
+            enabled: root.three && !root.flash && Data.media-can-previous;
+            visible: root.three && !root.flash;
             clicked => { Data.media-previous(); }
             Rectangle {
                 border-radius: 13px;
@@ -961,7 +1039,7 @@ component IslandWidget inherits Rectangle {
             y: (parent.height - 26px) / 2;
             width: 28px;
             height: 26px;
-            enabled: root.buttons;
+            enabled: root.buttons && !root.flash;
             visible: self.enabled;
             clicked => { Data.media-toggle(); }
             Rectangle {
@@ -978,8 +1056,8 @@ component IslandWidget inherits Rectangle {
             y: (parent.height - 26px) / 2;
             width: 28px;
             height: 26px;
-            enabled: root.buttons && Data.media-can-next;
-            visible: root.buttons;
+            enabled: root.buttons && !root.flash && Data.media-can-next;
+            visible: root.buttons && !root.flash;
             clicked => { Data.media-next(); }
             Rectangle {
                 border-radius: 13px;
@@ -1009,7 +1087,7 @@ component UprightIsland inherits Rectangle {
     border-width: 1px;
     border-color: root.hovered ? Theme.hover : Theme.plain ? Theme.line : transparent;
     animate border-color { duration: 200ms; }
-    if !Theme.plain: Rim { corner: root.border-radius; }
+    if !Theme.plain: Rim { thin: true; corner: root.border-radius; }
 
     touch := TouchArea {
         clicked => { if (Data.timer-over) { Data.timer-cancel(); } else { Data.island-clicked(root.absolute-position.y + root.height / 2, root.width); } }
@@ -1117,7 +1195,8 @@ component UprightWidget inherits VerticalLayout {
             if root.style == WidgetStyle.quote || root.style == WidgetStyle.date: Caption { text: tile.sub; color: cell.tint; font-size: 9px; font-weight: 700; }
             if cell.drawn: HorizontalLayout {
                 alignment: center;
-                if (root.style == WidgetStyle.tile || root.style == WidgetStyle.button) && tile.glyph != "": Pop { glyph: tile.glyph; tint: cell.ink; on-tint: Theme.on-tint(item.hue); filled: tile.on; up: cell.has-hover; down: cell.held; }
+                if (root.style == WidgetStyle.tile || root.style == WidgetStyle.button) && tile.glyph != "" && tile.icon.width == 0: Pop { glyph: tile.glyph; tint: cell.ink; on-tint: Theme.on-tint(item.hue); filled: tile.on; up: cell.has-hover; down: cell.held; }
+                if root.style == WidgetStyle.button && tile.icon.width > 0: OwnIcon { tile: root.tile; up: cell.has-hover; down: cell.held; }
                 if root.style == WidgetStyle.start: Rectangle {
                     width: 24px;
                     height: 24px;
@@ -1136,7 +1215,7 @@ component UprightWidget inherits VerticalLayout {
                 if root.style == WidgetStyle.analog: ClockFace { hour: Data.hour; minute: Data.minute; tint: cell.tint; }
                 if root.style == WidgetStyle.weather: SkyIcon { sky: tile.value; width: 24px; height: 24px; }
                 if root.style == WidgetStyle.moon: MoonFace { width: 20px; height: 20px; phase: tile.value; }
-                if root.style == WidgetStyle.fox: FoxFace { petted: cell.held; scarf: tile.on; }
+                if root.style == WidgetStyle.sunny: SunnyFace { petted: cell.held; noticed: cell.has-hover; look: cell.pointer / cell.width; hat: tile.on; }
                 if root.style == WidgetStyle.battery: BatteryGlyph { tint: cell.tint; chosen: item.hue >= 1000; }
                 if root.style == WidgetStyle.tray: Lift { glyph: "\u{E70E}"; size: 12px; tint: cell.has-hover ? Theme.text : Theme.muted; up: cell.has-hover; }
                 if root.style == WidgetStyle.quick && !Theme.plain: Lift { glyph: "\u{E9E9}"; tint: cell.tint; up: cell.has-hover; }
@@ -1320,7 +1399,7 @@ export component WidgetHost inherits Rectangle {
         if root.flat && item.style == WidgetStyle.agenda: AgendaWidget { index: root.index; limit: item.limit; hue: item.hue; tile: Data.tiles[root.index]; }
         if root.flat && item.style == WidgetStyle.hours: HoursWidget { index: root.index; limit: item.limit; hue: item.hue; tile: Data.tiles[root.index]; }
         if root.flat && item.style == WidgetStyle.controls: ControlsWidget { tint: Theme.tint(item.hue); }
-        if root.flat && item.style == WidgetStyle.fox: FoxWidget { room: root.depth; index: root.index; hue: item.hue; tile: Data.tiles[root.index]; }
+        if root.flat && item.style == WidgetStyle.sunny: SunnyWidget { room: root.depth; index: root.index; hue: item.hue; tile: Data.tiles[root.index]; }
         if root.flat && item.style == WidgetStyle.separator: SeparatorWidget { }
         if root.flat && item.style == WidgetStyle.space: Rectangle { width: item.limit > 0px ? item.limit : 28px; }
         if root.flat && item.style == WidgetStyle.tray: TrayWidget { index: root.index; hue: item.hue; }

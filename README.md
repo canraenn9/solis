@@ -63,7 +63,7 @@ Made for Windows 11 (64-bit).
 ### What it changes on your PC
 
 - `%USERPROFILE%\.solis`: your settings, to-dos, notes, window layouts and pinned clipboard items (encrypted). If Solis starts with the computer, a copy of the program also goes into its `bin` folder, so you can delete the downloaded file.
-- Windows Credential Manager, only if you use them: your mail app password and GIF key, under names starting with `Solis/`.
+- Windows Credential Manager, only if you use mail: your mail app password, under names starting with `Solis/`. A GIF key added in 1.0.8 or older also stays there until you delete it.
 - `%TEMP%\Solis`: temporary copies of the screenshots you take with Solis.
 - If **Start with the computer** is on: one scheduled task and one startup entry in the registry, both named Solis.
 - While Solis runs, the Windows taskbar is hidden. It comes back when Solis closes, even after a crash.
@@ -91,7 +91,7 @@ Solis has no server, no account and no telemetry. It collects nothing. Widgets t
 | Game deals | epicgames.com, steampowered.com | your country and language |
 | Latency | 1.1.1.1 | a ping |
 | Mail | your own mail provider | your address and app password, over an encrypted connection |
-| GIFs in Win+V | api.klipy.com, only after you add your own free key | your key, the words you search and your language |
+| GIFs in Win+V | api.klipy.com, only when you open the GIF tab | the words you search and your language |
 | Updates | github.com | only when you press Check |
 
 ## Build it yourself

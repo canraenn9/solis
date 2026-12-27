@@ -6,7 +6,7 @@ use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use slint::platform::WindowEvent;
-use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
+use slint::{ComponentHandle, Global, Image, Model, ModelRc, Timer, TimerMode, VecModel};
 
 use crate::config::Config;
 use crate::layout::{self, Accent, Align, Card, Kind, Layout, Switch, Zone};
@@ -148,6 +148,8 @@ pub struct Board {
     cards: Rc<VecModel<CardItem>>,
     /// Sağ uçta masaüstü düğmesine ayrılan yer.
     reserved: Cell<f32>,
+    /// Kart panelinde yan yana en çok kaç kart.
+    columns: Cell<usize>,
 }
 
 /// Barın boyu ve kalınlığı, mantıksal piksel.
@@ -172,6 +174,7 @@ fn item(kind: Kind) -> WidgetItem {
 fn card(kind: Kind) -> PaletteItem {
     let info = kind.info();
     PaletteItem {
+        icon: Image::default(),
         name: info.title.into(),
         hint: info.hint.into(),
         glyph: info.glyph.into(),
@@ -271,6 +274,7 @@ impl Board {
                 palette: Rc::new(Kind::ALL.iter().copied().map(card).collect::<Vec<_>>().into()),
                 cards: Rc::new(Card::ALL.iter().copied().map(panel_card).collect::<Vec<_>>().into()),
                 reserved: Cell::default(),
+                columns: Cell::new(3),
             }
         });
         let b = board.clone();
@@ -351,10 +355,40 @@ impl Board {
         self.cards.clone().into()
     }
 
+    /// Ayarlardaki listede Windows'un parçaları kendi simgeleriyle durur.
+    pub fn load_icons(&self) {
+        for kind in Kind::ALL.iter().copied() {
+            let Some(program) = kind.program() else { continue };
+            if self.palette.row_data(index(kind)).is_none_or(|item| item.icon.size().width > 0) {
+                continue;
+            }
+            crate::catalog::icons(vec![program.to_owned()], move |_, pixels| {
+                let Some(pixels) = pixels else { return };
+                crate::on_app(move |app| {
+                    let icon = crate::icon::fit(&Image::from_rgba8_premultiplied(pixels), 32.0);
+                    update(&app.board.palette, index(kind), |item| item.icon = icon);
+                });
+            });
+        }
+    }
+
+    /// Paneldeki sütun sayısı: ekrana sığan kadar, az kart varsa daha az.
+    pub fn columns(&self) -> usize {
+        let needed = self.layout.borrow().panel.iter().map(|card| card.info().span).sum::<usize>();
+        needed.clamp(2, self.columns.get())
+    }
+
+    /// Panelin eni değişti; `most` sığabilecek en çok sütun, 2 ya da 3.
+    pub fn set_columns(&self, most: usize) {
+        if self.columns.replace(most) != most {
+            self.refresh();
+        }
+    }
+
     /// Paneldeki kartlar ve kapladıkları satır.
     pub fn panel(&self) -> (Vec<Card>, usize) {
         let cards = self.layout.borrow().panel.clone();
-        let rows = layout::grid(&cards).iter().map(|(_, row)| row + 1).max().unwrap_or(1);
+        let rows = layout::grid(&cards, self.columns()).iter().map(|(_, row)| row + 1).max().unwrap_or(1);
         (cards, rows)
     }
 
@@ -420,12 +454,13 @@ impl Board {
     pub fn card_dropped(&self, row: usize, column: f32, line: f32) {
         let card = Card::ALL[row];
         let cards: Vec<Card> = self.layout.borrow().panel.iter().copied().filter(|c| *c != card).collect();
-        let slot = layout::grid(&cards)
+        let columns = self.columns();
+        let slot = layout::grid(&cards, columns)
             .iter()
             .zip(&cards)
             .filter(|((c, r), other)| {
                 let middle = *c as f32 + other.info().span as f32 / 2.0;
-                (*r as f32) < line.floor() || (*r as f32 == line.floor() && card.info().span == 1 && middle < column)
+                (*r as f32) < line.floor() || (*r as f32 == line.floor() && card.info().span < columns && middle < column)
             })
             .count();
         self.card_moved(row, slot);
@@ -704,7 +739,7 @@ impl Board {
             let on_board = placed.iter().any(|(k, _)| *k == kind);
             update(&self.palette, index(kind), |card| card.on_board = on_board);
         }
-        let grid = layout::grid(&layout.panel);
+        let grid = layout::grid(&layout.panel, self.columns());
         for (row, card) in Card::ALL.iter().enumerate() {
             let place = layout.panel.iter().position(|c| c == card).map(|slot| grid[slot]);
             update(&self.cards, row, |item| {

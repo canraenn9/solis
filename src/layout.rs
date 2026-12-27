@@ -459,24 +459,25 @@ impl Layout {
     }
 }
 
-/// Kartların iki sütunlu panelde oturduğu sütun ve satır. Geniş kartın boş
-/// bıraktığı yere sonraki dar kart geçer, arada delik kalmaz.
-pub fn grid(cards: &[Card]) -> Vec<(usize, usize)> {
-    let (mut hole, mut rows) = (None, 0);
+/// Kartların panelde oturduğu sütun ve satır. Her kart sığdığı ilk boşluğa
+/// girer: geniş kartın bıraktığı yere sonraki dar kart geçer, arada delik kalmaz.
+pub fn grid(cards: &[Card], columns: usize) -> Vec<(usize, usize)> {
+    let mut taken: Vec<Vec<bool>> = Vec::new();
     cards
         .iter()
         .map(|card| {
-            if card.info().span == 1
-                && let Some(row) = hole.take()
-            {
-                return (1, row);
+            let span = card.info().span.min(columns);
+            let mut row = 0;
+            loop {
+                if row == taken.len() {
+                    taken.push(vec![false; columns]);
+                }
+                if let Some(column) = (0..=columns - span).find(|c| !taken[row][*c..c + span].contains(&true)) {
+                    taken[row][column..column + span].fill(true);
+                    return (column, row);
+                }
+                row += 1;
             }
-            let row = rows;
-            rows += 1;
-            if card.info().span == 1 {
-                hole = Some(row);
-            }
-            (0, row)
         })
         .collect()
 }
@@ -618,8 +619,8 @@ mod tests {
     #[test]
     fn wide_cards_wrap_to_the_next_row() {
         use Card::*;
-        assert_eq!(grid(&[Hourly, Clock, News, Clock]), [(0, 0), (0, 1), (0, 2), (1, 1)]);
-        assert_eq!(grid(&[Clock, Clock, Clock, Clock, Clock]).last(), Some(&(0, 2)));
+        assert_eq!(grid(&[Hourly, Clock, News, Clock], 2), [(0, 0), (0, 1), (0, 2), (1, 1)]);
+        assert_eq!(grid(&[Clock, Clock, Clock, Clock, Clock], 2).last(), Some(&(0, 2)));
     }
 
     #[test]
@@ -670,6 +671,15 @@ mod tests {
         assert_eq!(layout.panel, [Card::Timer, Card::Todos, Card::Calendar]);
         layout.remove_card(Card::Timer);
         assert_eq!(layout.panel, [Card::Todos, Card::Calendar]);
+    }
+
+    #[test]
+    fn narrow_cards_fill_the_holes_of_wide_ones() {
+        // Haberler iki sütun kaplar.
+        let cards = [Card::Todos, Card::News, Card::Timer, Card::News, Card::Clock];
+        assert_eq!(grid(&cards, 3), [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)]);
+        assert_eq!(grid(&cards, 2), [(0, 0), (0, 1), (1, 0), (0, 2), (0, 3)]);
+        assert_eq!(grid(&[Card::News, Card::News, Card::Todos], 3), [(0, 0), (0, 1), (2, 0)]);
     }
 
     #[test]

@@ -2747,12 +2747,6 @@ msgstr "وقت التطبيقات"
 msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
 msgstr "المدة التي قضيتها في كل تطبيق. لا تغادر جهازك."
 
-msgid "Tilki"
-msgstr "ثعلب"
-
-msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
-msgstr "ثعلب صغير يعيش على الشريط. يفرح عند النقر ويرقص مع الموسيقى وينام ليلًا."
-
 msgid "Bedava oyunlar"
 msgstr "ألعاب مجانية"
 
@@ -2882,12 +2876,6 @@ msgstr "عمل"
 msgid "Kaydet"
 msgstr "حفظ"
 
-msgid "Anahtar kabul edilmedi"
-msgstr "لم يُقبل المفتاح"
-
-msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
-msgstr "بلغت حد البحث لكل ساعة، حاول لاحقًا"
-
 msgid "Aranıyor"
 msgstr "جارٍ البحث"
 
@@ -2899,21 +2887,6 @@ msgstr "مجموعة الرموز {}"
 
 msgid "Ten rengi"
 msgstr "لون البشرة"
-
-msgid "GIF aramak için bir anahtar gerekiyor"
-msgstr "البحث عن GIF يحتاج إلى مفتاح"
-
-msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
-msgstr "تأتي صور GIF من KLIPY. احصل على مفتاح مجاني من موقعه والصقه هنا؛ يبقى على هذا الجهاز فقط في خزنة ويندوز."
-
-msgid "Anahtarı yapıştır, Enter'a bas"
-msgstr "الصق المفتاح واضغط Enter"
-
-msgid "Anahtar al"
-msgstr "احصل على مفتاح"
-
-msgid "Anahtarı unut"
-msgstr "نسيان المفتاح"
 
 msgid "Emoji"
 msgstr "رموز"
@@ -3085,3 +3058,27 @@ msgstr "ذكّرني"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "متى؟ مثلًا غدًا 9:00"
+
+msgid "GIF'lere şu an ulaşılamıyor"
+msgstr "تعذّر الوصول إلى صور GIF الآن"
+
+msgid "Şu an çok arama yapılıyor, biraz sonra yine dene"
+msgstr "عمليات البحث كثيرة الآن، حاول بعد قليل"
+
+msgid "Güneş arkadaş"
+msgstr "صديقتي الشمس"
+
+msgid "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar."
+msgstr "شمس Solis تعيش على الشريط: تقفز وتغمز وترقص مع الموسيقى وتنام ليلًا. انقر عليها فتبتهج."
+
+msgid "Ses tuşlarında Solis göstergesi"
+msgstr "مؤشر Solis لأزرار الصوت"
+
+msgid "Windows'un ses kutusu çıkmaz, ses adada görünür"
+msgstr "لا يظهر مربع صوت Windows، ويظهر المستوى في الجزيرة"
+
+msgid "Bildirimler adada belirsin"
+msgstr "إظهار الإشعارات في الجزيرة"
+
+msgid "Gelen bildirim adada birkaç saniye görünür"
+msgstr "يظهر الإشعار الجديد في الجزيرة لبضع ثوانٍ"

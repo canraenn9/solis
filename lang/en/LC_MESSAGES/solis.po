@@ -2747,12 +2747,6 @@ msgstr "App time"
 msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
 msgstr "How long you spent in each app. It never leaves your PC."
 
-msgid "Tilki"
-msgstr "Fox"
-
-msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
-msgstr "A little fox that lives on the bar. Cheers when clicked, dances to music, sleeps at night."
-
 msgid "Bedava oyunlar"
 msgstr "Free games"
 
@@ -2882,12 +2876,6 @@ msgstr "Work"
 msgid "Kaydet"
 msgstr "Save"
 
-msgid "Anahtar kabul edilmedi"
-msgstr "The key was not accepted"
-
-msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
-msgstr "Hourly search limit reached, try again a little later"
-
 msgid "Aranıyor"
 msgstr "Searching"
 
@@ -2899,21 +2887,6 @@ msgstr "Emoji group {}"
 
 msgid "Ten rengi"
 msgstr "Skin tone"
-
-msgid "GIF aramak için bir anahtar gerekiyor"
-msgstr "Searching GIFs needs a key"
-
-msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
-msgstr "GIFs come from KLIPY. Get a free key on its site and paste it here; the key stays only on this PC, in the Windows vault."
-
-msgid "Anahtarı yapıştır, Enter'a bas"
-msgstr "Paste the key, press Enter"
-
-msgid "Anahtar al"
-msgstr "Get a key"
-
-msgid "Anahtarı unut"
-msgstr "Forget the key"
 
 msgid "Emoji"
 msgstr "Emoji"
@@ -3085,3 +3058,27 @@ msgstr "Remind"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "When? For example tomorrow 9:00"
+
+msgid "GIF'lere şu an ulaşılamıyor"
+msgstr "GIFs can’t be reached right now"
+
+msgid "Şu an çok arama yapılıyor, biraz sonra yine dene"
+msgstr "Too many searches right now, try again a little later"
+
+msgid "Güneş arkadaş"
+msgstr "Sunny friend"
+
+msgid "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar."
+msgstr "Solis’s sun lives on the bar: hops, winks, dances to music, sleeps at night. Click it for a burst of joy."
+
+msgid "Ses tuşlarında Solis göstergesi"
+msgstr "Solis display for volume keys"
+
+msgid "Windows'un ses kutusu çıkmaz, ses adada görünür"
+msgstr "No Windows volume box, the level shows in the island"
+
+msgid "Bildirimler adada belirsin"
+msgstr "Show notifications in the island"
+
+msgid "Gelen bildirim adada birkaç saniye görünür"
+msgstr "A new notification appears in the island for a few seconds"

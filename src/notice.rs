@@ -8,7 +8,7 @@ use slint::{ComponentHandle, Timer, TimerMode};
 use windows::Win32::Foundation::HWND;
 
 use crate::widgets::Kind;
-use crate::{App, Notice, popup, with_app};
+use crate::{App, Flash, Notice, popup, with_app};
 
 const WIDTH: f32 = 340.0;
 const HEIGHT: f32 = 84.0;
@@ -64,6 +64,14 @@ impl NoticeBox {
         // Film izlerken veya oyundayken araya girmesin; çalan alarm ise kapatılabilmeli.
         if app.here().is_fullscreen() && !news.stay {
             return;
+        }
+        // Yalnızca okunacak haber adada belirir; düğmesi olan kendi kutusunda kalır.
+        if news.action.is_none() && !news.stay {
+            let value = news.share.map(|share| trf!("%{}", format_args!("{:.0}", share * 100.0))).unwrap_or_default();
+            let flash = Flash { glyph: news.glyph.into(), title: news.name.as_str().into(), text: news.detail.as_str().into(), value: value.into(), hue: news.hue, ..Default::default() };
+            if app.live.news(app, flash, None, None) {
+                return;
+            }
         }
         // Çalan alarmın "Kapat" düğmesi başka bir haberin altında kaybolmasın.
         if self.staying.get() && !news.stay {

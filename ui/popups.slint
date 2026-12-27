@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, Chip, Ring, Glass } from "theme.slint";
+import { Bezel, Theme, Motion, Icon, Chip, Ring, Glass } from "theme.slint";
 
 // Bar boyunca uzanan, tıklamaları geçiren saydam şerit. İçinde tek bir etiket.
 export component Tooltip inherits Window {
@@ -24,9 +24,10 @@ export component Tooltip inherits Window {
         width: root.level >= 0 ? 198px : min(text.preferred-width + 24px, 420px);
         height: 28px;
         border-radius: 14px;
-        background: Theme.panel;
-        border-width: 1px;
-        border-color: Theme.line;
+        background: Theme.glass ? Theme.panel.with-alpha(86%) : Theme.panel;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
+        Bezel { corner: parent.border-radius; }
         if root.level >= 0: Icon { x: 11px; width: 16px; text: root.glyph; font-size: 14px; color: Theme.accent; }
         if root.level >= 0: Rectangle {
             x: 35px;
@@ -91,13 +92,14 @@ export component Notice inherits Window {
         height: 72px;
         border-radius: 26px;
         background: Theme.glass ? transparent : Theme.calm(root.hue);
-        border-width: 1px;
-        border-color: Theme.tint(root.hue).with-alpha(30%);
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.glass ? transparent : Theme.tint(root.hue).with-alpha(30%);
         clip: true;
         opacity: root.open ? 1 : 0;
         animate y, width { duration: 460ms; easing: Motion.soft; }
         animate opacity { duration: 160ms; }
         Glass { }
+        Bezel { corner: parent.border-radius; }
         if Theme.glass: Rectangle { background: Theme.calm(root.hue); }
         HorizontalLayout {
             x: (parent.width - self.width) / 2;

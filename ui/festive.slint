@@ -1,41 +1,126 @@
 import { Theme } from "theme.slint";
 import { Data } from "data.slint";
 
-// Barda yaşayan küçük tilki. Çizimleri `ui/fox` içinde; poz ancak birkaç
-// saniyede bir değişir, bar gizliyken hiç kıpırdamaz.
-export component FoxFace inherits Image {
-    // Üstüne basılıyor: bir süre sevinir.
+// Barda yaşayan güneş: gövdesi döner, yüzü ayrı bir katmandır. Hepsi tek
+// sayaçla yürür; bar gizliyken hiç kıpırdamaz, uyurken ağır ağır nefes alır.
+export component SunnyFace inherits Rectangle {
+    // Üstüne basılıyor: zıplar, döner, ışık saçar.
     in property <bool> petted;
-    // Yılbaşında atkısını takar; kıvrılıp uyurken görünmez.
-    in property <bool> scarf;
+    // Fare üstünde: gözleriyle fareyi izler. `look` farenin yeri, 0 ile 1 arası.
+    in property <bool> noticed;
+    in property <float> look: 0.5;
+    // Yılbaşında şapka takar.
+    in property <bool> hat;
+    in property <length> room: 37px;
     property <int> beat;
+    property <int> spin;
     property <int> joy;
     property <bool> dancing: Data.media-active && Data.media-playing;
-    property <bool> sleeping: (Data.hour >= 23 || Data.hour < 7) && !root.dancing && root.joy == 0;
-    // Otururken sırayla yaptıkları; göz kırpması kısa sürer.
-    property <[int]> idle: [0, 1, 0, 3, 0, 4, 0, 2, 3, 0];
-    property <int> pose: root.joy > 0 ? 5 + mod(root.joy, 2)
-        : root.dancing ? [7, 4, 8, 4][mod(root.beat, 4)]
-        : root.sleeping ? 9 + mod(root.beat, 2)
-        : root.idle[mod(root.beat, 10)];
-    // İnce barda küçülür.
-    in property <length> room: 36px;
-    height: min(36px, root.room);
-    width: self.height * 26 / 25;
-    image-rendering: smooth;
-    source: root.scarf
-        ? [@image-url("fox/sit-scarf.png"), @image-url("fox/sit-left-scarf.png"), @image-url("fox/sit-right-scarf.png"), @image-url("fox/blink-scarf.png"), @image-url("fox/ear-scarf.png"),
-           @image-url("fox/happy-left-scarf.png"), @image-url("fox/happy-right-scarf.png"), @image-url("fox/dance-left-scarf.png"), @image-url("fox/dance-right-scarf.png"),
-           @image-url("fox/sleep-out.png"), @image-url("fox/sleep-in.png")][root.pose]
-        : [@image-url("fox/sit.png"), @image-url("fox/sit-left.png"), @image-url("fox/sit-right.png"), @image-url("fox/blink.png"), @image-url("fox/ear.png"),
-           @image-url("fox/happy-left.png"), @image-url("fox/happy-right.png"), @image-url("fox/dance-left.png"), @image-url("fox/dance-right.png"),
-           @image-url("fox/sleep-out.png"), @image-url("fox/sleep-in.png")][root.pose];
-    changed petted => { if (root.petted) { root.joy = 6; } }
+    property <bool> sleeping: (Data.hour >= 23 || Data.hour < 7) && !root.dancing && !root.noticed && root.joy == 0;
+    // Boştayken 48 vuruşluk turlar: önce sakin durur, sonra sıradaki hareketini yapar.
+    property <int> phase: mod(root.beat, 48);
+    property <int> act: mod(floor(root.beat / 48), 7);
+    property <bool> free: !root.sleeping && !root.dancing && !root.noticed && root.joy == 0;
+    property <bool> acting: root.free && root.phase >= 26;
+    property <float> part: (root.phase - 26) / 22;
+    // Zıplama, 0 yerde 1 tepede; `lean` yana salınma.
+    property <float> hop: root.joy > 0 ? abs(sin(root.joy * 22.5deg))
+        : root.dancing ? abs(sin(root.beat * 30deg))
+        : root.noticed ? abs(sin(root.beat * 20deg)) * 0.35
+        : root.acting && (root.act == 0 || root.act == 4) ? abs(sin(root.part * 360deg)) : 0;
+    property <float> lean: root.dancing ? sin(root.beat * 15deg)
+        : root.acting && root.act == 2 ? sin(root.part * 720deg) : 0;
+    // 0 gülen, 1 bakan, 2 sol, 3 sağ, 4 yukarı, 5 göz kırpma, 6 tek göz, 7 kahkaha, 8 şaşkın, 9 uyku, 10 gözlük
+    property <int> face: root.joy > 0 ? 7
+        : root.dancing ? (mod(root.beat, 96) < 72 ? 10 : 7)
+        : root.sleeping ? 9
+        : root.noticed ? (mod(root.beat, 40) < 2 ? 5 : root.look < 0.36 ? 2 : root.look > 0.64 ? 3 : 1)
+        : root.acting ? [7, 6, 0, root.part < 0.5 ? 2 : 3, 0, 8, 4][root.act]
+        : root.phase == 9 || root.phase == 19 ? 5
+        : mod(root.act, 2) == 0 ? 1 : 0;
+    // Çizici resmi kendisi küçültürse kenarları tırtıklanır: her ekran ölçeğinin
+    // ve her esneme halinin resmi hazırdır. Satırlar: ezik, basık, düz, uzun, sönük.
+    property <float> scale: 1px / 1phx;
+    property <image> body: root.scale < 1.1 ? @image-url("sunny/body-100.png") : root.scale < 1.4 ? @image-url("sunny/body-125.png") : root.scale < 1.75 ? @image-url("sunny/body-150.png") : @image-url("sunny/body-200.png");
+    property <image> look-sheet: root.scale < 1.1 ? @image-url("sunny/face-100.png") : root.scale < 1.4 ? @image-url("sunny/face-125.png") : root.scale < 1.75 ? @image-url("sunny/face-150.png") : @image-url("sunny/face-200.png");
+    property <int> cell: root.body.height / 5;
+    property <int> shape: root.sleeping ? (mod(root.beat, 4) < 2 ? 2 : 4)
+        : root.acting && root.act == 5 ? (root.part < 0.25 ? 0 : 3)
+        : root.hop > 0.55 ? 3 : root.hop > 0.2 ? 2
+        : root.joy > 0 || root.dancing ? 0 : root.noticed || root.acting ? 1 : mod(root.beat, 16) < 8 ? 2 : 1;
+    property <length> size: min(32px, root.room);
+    property <length> left: round((root.width - root.size) / 2 / 1phx + root.lean * 3px / 1phx) * 1phx;
+    property <length> top: round((root.height - root.size - root.hop * max(1px, root.height - root.size + 1px)) / 1phx) * 1phx;
+    height: min(37px, root.room);
+    width: 38px;
+
+    // Işık saçan taneler, her basışta bir kez dışarı uçar.
+    if root.joy > 6: Rectangle {
+        property <float> away: (22 - root.joy) / 16;
+        for i in 8: Rectangle {
+            x: root.width / 2 - 1.5px + cos(i * 45deg + 20deg) * (root.size * 0.42 + self.far * 9px);
+            y: root.height / 2 - 1.5px + sin(i * 45deg + 20deg) * (root.size * 0.42 + self.far * 9px);
+            property <float> far: parent.away;
+            width: 3px;
+            height: 3px;
+            border-radius: 1.5px;
+            background: (mod(i, 2) == 0 ? #ffd36b : #ff8b4e).with-alpha(1 - self.far);
+        }
+    }
+    Image {
+        x: root.left;
+        y: root.top;
+        width: root.size;
+        height: root.size;
+        source: root.body;
+        source-clip-x: root.spin * root.cell;
+        source-clip-y: root.shape * root.cell;
+        source-clip-width: root.cell;
+        source-clip-height: root.cell;
+        opacity: root.sleeping ? 0.82 : 1;
+    }
+    Image {
+        x: root.left;
+        y: root.top;
+        width: root.size;
+        height: root.size;
+        source: root.look-sheet;
+        source-clip-x: root.face * root.cell;
+        source-clip-y: root.shape * root.cell;
+        source-clip-width: root.cell;
+        source-clip-height: root.cell;
+    }
+    if root.hat: Image {
+        x: root.left;
+        y: root.top;
+        width: root.size;
+        height: root.size;
+        source: root.look-sheet;
+        source-clip-x: 11 * root.cell;
+        source-clip-y: root.shape * root.cell;
+        source-clip-width: root.cell;
+        source-clip-height: root.cell;
+    }
+    // Uykuda "z", müzikte nota.
+    if root.sleeping || (root.dancing && root.joy == 0): Text {
+        property <float> rise: root.sleeping ? mod(root.beat, 4) / 4 : mod(root.beat, 24) / 24;
+        x: root.width - 8px + self.rise * 2px;
+        y: 9px - self.rise * 9px;
+        text: root.sleeping ? "z" : mod(root.beat, 48) < 24 ? "\u{266A}" : "\u{266B}";
+        font-size: 10px;
+        font-weight: 700;
+        color: Theme.text.with-alpha(0.9 - self.rise * 0.7);
+    }
+    changed petted => { if (root.petted) { root.joy = 22; } }
     Timer {
-        interval: root.joy > 0 ? 300ms : root.dancing ? 500ms : root.sleeping ? 2500ms : root.pose == 3 ? 160ms : root.pose == 4 ? 300ms : 2s;
+        interval: root.sleeping ? 900ms : root.joy > 0 || root.dancing || root.acting ? 50ms : root.noticed ? 70ms : 110ms;
         running: !Data.asleep;
         triggered => {
-            if (root.joy > 0) { root.joy -= 1; } else { root.beat = mod(root.beat + 1, 20); }
+            if (root.joy > 0) { root.joy -= 1; }
+            root.beat = mod(root.beat + 1, 48 * 7 * 2);
+            if (!root.sleeping) {
+                root.spin = mod(root.spin + (root.joy > 0 || (root.acting && root.act == 4) ? 2 : root.dancing || root.acting ? mod(root.beat, 2) : 1), 9);
+            }
         }
     }
 }

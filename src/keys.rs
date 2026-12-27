@@ -26,6 +26,7 @@ static MASKED: AtomicBool = AtomicBool::new(true);
 static START: AtomicBool = AtomicBool::new(false);
 static SWITCH: AtomicBool = AtomicBool::new(false);
 static CLIPS: AtomicBool = AtomicBool::new(false);
+static VOLUME: AtomicBool = AtomicBool::new(false);
 /// Kancaya bekleyen istek: 1 pencere geçişini başlat, 2 bitir.
 static HOLD: AtomicU8 = AtomicU8::new(0);
 /// Fareyle açılan pencere geçişi klavyeyi kullanıyor.
@@ -57,6 +58,8 @@ pub enum Action {
     Clips,
     /// Win+nokta.
     Emoji,
+    /// Klavyenin ses tuşları: 1 aç, -1 kıs, 0 sessiz.
+    Volume(i32),
 }
 
 /// Devralınan tuşlar.
@@ -65,6 +68,7 @@ struct Taken {
     start: bool,
     switch: bool,
     clips: bool,
+    volume: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,14 +103,24 @@ struct State {
     win_alone: bool,
     /// Win ile kullanıldığı için bırakılması da yutulacak rakam ya da V.
     digit: Option<VIRTUAL_KEY>,
+    /// Sessiz tuşu basılı tutuluyor; ses art arda açılıp kapanmasın.
+    muting: bool,
     switching: bool,
     /// Pencere geçişi Alt'sız açıldı, tuş bırakılınca kapanmaz.
     sticky: bool,
 }
 
 impl State {
-    fn handle(&mut self, press: Press, Taken { start, switch, clips }: Taken) -> (Verdict, Option<Action>) {
+    fn handle(&mut self, press: Press, Taken { start, switch, clips, volume }: Taken) -> (Verdict, Option<Action>) {
         let Press { key, down, alt, shift, others, win, .. } = press;
+        if volume && matches!(key, VK_VOLUME_UP | VK_VOLUME_DOWN | VK_VOLUME_MUTE) {
+            // Windows bu tuşları görmezse kendi ses kutusunu da göstermez.
+            self.win_alone &= !down;
+            let repeat = key == VK_VOLUME_MUTE && std::mem::replace(&mut self.muting, down);
+            let by = if key == VK_VOLUME_UP { 1 } else if key == VK_VOLUME_DOWN { -1 } else { 0 };
+            let verdict = if win && down && !start { Verdict::SwallowMask } else { Verdict::Swallow };
+            return (verdict, (down && !repeat).then_some(Action::Volume(by)));
+        }
         if self.switching {
             // Yönetici penceresine ya da kilit ekranına geçilince Alt'ın bırakıldığı
             // kancaya gelmez; tuşlar o yüzden yutulup kalmasın.
@@ -225,7 +239,8 @@ thread_local! {
 }
 
 /// Hangi tuşların devralınacağını ayarlar.
-pub fn configure(start: bool, switch: bool, clips: bool) {
+pub fn configure(start: bool, switch: bool, clips: bool, volume: bool) {
+    VOLUME.store(volume, Ordering::Relaxed);
     CLIPS.store(clips, Ordering::Relaxed);
     START.store(start, Ordering::Relaxed);
     SWITCH.store(switch, Ordering::Relaxed);
@@ -234,7 +249,7 @@ pub fn configure(start: bool, switch: bool, clips: bool) {
 
 /// Kanca yalnızca gerekirken durur; her tuş ondan geçer.
 fn sync() {
-    let wanted = [&START, &SWITCH, &HELD, &CLIPS].iter().any(|flag| flag.load(Ordering::Relaxed));
+    let wanted = [&START, &SWITCH, &HELD, &CLIPS, &VOLUME].iter().any(|flag| flag.load(Ordering::Relaxed));
     let running = THREAD.load(Ordering::Relaxed);
     if wanted && running == 0 {
         let (send, receive) = std::sync::mpsc::channel();
@@ -334,7 +349,7 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
     }
     // Windows'un Başlat'ı veya araması açıksa Win onu kapatmalı.
     let start = START.load(Ordering::Relaxed) && !(press.down && start_is_open());
-    let taken = Taken { start, switch: SWITCH.load(Ordering::Relaxed), clips: CLIPS.load(Ordering::Relaxed) };
+    let taken = Taken { start, switch: SWITCH.load(Ordering::Relaxed), clips: CLIPS.load(Ordering::Relaxed), volume: VOLUME.load(Ordering::Relaxed) };
     let (verdict, action) = STATE.with(|state| state.borrow_mut().handle(press, taken));
     // Çok hızlı dokunuşta boş tuş henüz gitmemiş olabilir.
     let late = action == Some(Action::Start) && !MASKED.swap(true, Ordering::Relaxed);
@@ -403,7 +418,7 @@ mod tests {
     use super::*;
 
     const E: VIRTUAL_KEY = VK_E;
-    const ALL: Taken = Taken { start: true, switch: true, clips: true };
+    const ALL: Taken = Taken { start: true, switch: true, clips: true, volume: true };
 
     fn press(key: VIRTUAL_KEY, down: bool) -> Press {
         Press { key, down, alt: false, shift: false, scan: 0, others: false, win: false }
@@ -483,8 +498,8 @@ mod tests {
     #[test]
     fn nothing_is_taken_when_turned_off() {
         let mut state = State::default();
-        for p in [press(VK_LWIN, true), press(VK_LWIN, false), alt(VK_TAB, true)] {
-            assert_eq!(state.handle(p, Taken { start: false, switch: false, clips: false }), (Verdict::Pass, None));
+        for p in [press(VK_LWIN, true), press(VK_LWIN, false), alt(VK_TAB, true), press(VK_VOLUME_UP, true), press(VK_VOLUME_MUTE, true)] {
+            assert_eq!(state.handle(p, Taken { start: false, switch: false, clips: false, volume: false }), (Verdict::Pass, None));
         }
     }
 
@@ -494,6 +509,22 @@ mod tests {
         assert_eq!(out[1], (Verdict::Swallow, Some(Action::App(1))));
         assert_eq!(out[2..4], [(Verdict::Swallow, None), (Verdict::Swallow, None)]);
         assert_eq!(out[4], (Verdict::Pass, None));
+    }
+
+    #[test]
+    fn volume_keys_never_reach_windows() {
+        let out = run(&[press(VK_VOLUME_UP, true), press(VK_VOLUME_UP, true), press(VK_VOLUME_UP, false), press(VK_VOLUME_DOWN, true)]);
+        let up = (Verdict::Swallow, Some(Action::Volume(1)));
+        assert_eq!(out, [up, up, (Verdict::Swallow, None), (Verdict::Swallow, Some(Action::Volume(-1)))]);
+        // Basılı tutulan sessiz tuşu sesi açıp kapayıp durmaz.
+        let mute = [press(VK_VOLUME_MUTE, true), press(VK_VOLUME_MUTE, true), press(VK_VOLUME_MUTE, false), press(VK_VOLUME_MUTE, true)];
+        let out: Vec<_> = run(&mute).into_iter().map(|(_, action)| action).collect();
+        assert_eq!(out, [Some(Action::Volume(0)), None, None, Some(Action::Volume(0))]);
+        // Alt+Tab ekranı açıkken de çalışır ve onu kapatmaz.
+        let mut state = State::default();
+        state.handle(alt(VK_TAB, true), ALL);
+        assert_eq!(state.handle(alt(VK_VOLUME_UP, true), ALL), up);
+        assert!(state.switching);
     }
 
     #[test]
@@ -540,7 +571,7 @@ mod tests {
         assert_eq!(state.handle(with_win(VK_OEM_PERIOD, true), ALL), (Verdict::Swallow, Some(Action::Emoji)));
         assert_eq!(state.handle(with_win(VK_OEM_PERIOD, false), ALL), (Verdict::Swallow, None));
         // Başlat Windows'taysa, Win bırakılınca açılmasın diye araya boş tuş girer.
-        let only = Taken { start: false, switch: false, clips: true };
+        let only = Taken { start: false, switch: false, clips: true, volume: false };
         assert_eq!(state.handle(with_win(VK_V, true), only), (Verdict::SwallowMask, Some(Action::Clips)));
         state.handle(with_win(VK_V, false), only);
         assert_eq!(state.handle(with_win(VK_1, true), only), (Verdict::Pass, None));

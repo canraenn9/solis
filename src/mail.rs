@@ -19,7 +19,7 @@ use crate::notice::News;
 use crate::store::Store;
 use crate::tls::{Reader, Side, Tls, Writer};
 use crate::widgets::{Card, Kind};
-use crate::{App, CardState, MailLetter, Line, catalog, mime, on_app, vault};
+use crate::{App, Flash, CardState, MailLetter, Line, catalog, mime, on_app, vault};
 
 /// Listede duran mektup sayısı.
 const SHOWN: u32 = 30;
@@ -559,7 +559,10 @@ impl Post {
             let fresh: Vec<&Mail> = mails.iter().filter(|m| m.uid > before && !m.seen).collect();
             if let Some(first) = fresh.first() {
                 let name = if fresh.len() > 1 { trf!("{} yeni posta", fresh.len()) } else { first.name.clone() };
-                app.notice.show(app, News { glyph: "\u{E715}", name, detail: first.subject.clone(), hue: 215.0, action: Some((tr("Oku"), open_newest)), ..Default::default() });
+                let flash = Flash { glyph: "\u{E715}".into(), title: name.as_str().into(), text: first.subject.as_str().into(), hue: 215.0, ..Default::default() };
+                if !app.live.news(app, flash, None, Some(Box::new(open_newest))) {
+                    app.notice.show(app, News { glyph: "\u{E715}", name, detail: first.subject.clone(), hue: 215.0, action: Some((tr("Oku"), open_newest)), ..Default::default() });
+                }
             }
         }
         self.bodies.borrow_mut().retain(|uid, _| mails.iter().any(|m| m.uid == *uid));

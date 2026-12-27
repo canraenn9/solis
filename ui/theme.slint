@@ -38,6 +38,8 @@ export global Theme {
     out property <color> hover: root.light ? #0b0d1420 : #ffffff1f;
     // Sürgü ve halkaların boş kısmı, kapalı düğmeler.
     out property <color> track: root.text.with-alpha(23%);
+    // Pencerenin dış çizgisi; camda onun yerini `Rim` tutar.
+    out property <color> edge: root.glass ? transparent : root.line;
     out property <color> line: root.glass && !root.light ? #ffffff2e : root.light ? #0b0d1418 : #ffffff17;
     out property <color> text: root.light ? #1a1b20 : #f2f3f7;
     out property <color> muted: root.glass ? (root.light ? #1a1b20d6 : #ffffffd0) : root.light ? #1a1b20a6 : #ffffff94;
@@ -177,6 +179,8 @@ export component DayPath inherits Rectangle {
 export component Glass inherits Rectangle {
     // Görüntü yokken tema renginin payı.
     in property <float> bare: 0.75;
+    // Üstten vuran ışığın gücü.
+    in property <float> sheen: 0.07;
     width: 100%;
     height: 100%;
     if Theme.glass: Image {
@@ -191,6 +195,17 @@ export component Glass inherits Rectangle {
         changed source => { self.seen = self.source.width; }
     }
     if Theme.glass: Rectangle { background: Theme.panel.with-alpha(Theme.behind.width > 0 ? Theme.veil : root.bare); }
+    // Işık üstten vurur ve kalın camın dibinde yeniden toplanır.
+    if Theme.glass: Rectangle {
+        y: 0px;
+        height: min(parent.height * 0.62, 120px);
+        background: @linear-gradient(180deg, #ffffff.with-alpha(Theme.light ? 0.34 : root.sheen) 0%, #ffffff.with-alpha(Theme.light ? 0.1 : root.sheen * 0.3) 55%, #ffffff00 100%);
+    }
+    if Theme.glass: Rectangle {
+        y: parent.height - self.height;
+        height: min(parent.height * 0.38, 70px);
+        background: @linear-gradient(0deg, Theme.accent.mix(#ffffff, 35%).with-alpha(Theme.light ? 0.14 : root.sheen * 0.75) 0%, Theme.accent.with-alpha(0) 100%);
+    }
 }
 
 component RimBand inherits Rectangle {
@@ -207,18 +222,68 @@ component RimBand inherits Rectangle {
     }
 }
 
+// Çerçevenin bir parçası; bütün çerçeve çizilir, yalnızca bu parçası görünür.
+component EdgePiece inherits Rectangle {
+    in property <length> full-width;
+    in property <length> full-height;
+    in property <length> corner;
+    in property <color> ink;
+    clip: true;
+    Rectangle {
+        x: -parent.x;
+        y: -parent.y;
+        width: root.full-width;
+        height: root.full-height;
+        border-radius: root.corner;
+        border-width: 1px;
+        border-color: root.ink;
+    }
+}
+
+// Kalın camın kenarı: ışık sol üst ve sağ alt köşede toplanır, kenarlar boyunca
+// söner; içeride kırılan ışığın iki soluk halkası kalır.
+component GlassEdge inherits Rectangle {
+    in property <length> corner;
+    // Camın içindeki kart ve düğmeler: ince ve daha sönük bir kenar.
+    in property <bool> thin;
+    property <float> power: (Theme.light ? 0.95 : 0.78) * (root.thin ? 0.55 : 1);
+    property <float> rest: (Theme.light ? 0.5 : 0.2) * (root.thin ? 0.7 : 1);
+    property <length> bend: min(max(root.corner, 6px), min(root.width, root.height) / 2);
+    property <length> run: max(0px, root.width - 2 * root.bend);
+    property <length> fall: max(0px, root.height - 2 * root.bend);
+    Rectangle { border-radius: root.corner; border-width: 1px; border-color: #ffffff.with-alpha(root.rest); }
+    if !root.thin: Rectangle { x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px; border-radius: max(0px, root.corner - 1px); border-width: 1px; border-color: #ffffff.with-alpha(root.rest * 0.45); }
+    if !root.thin: Rectangle { x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px; border-radius: max(0px, root.corner - 2px); border-width: 1px; border-color: #ffffff.with-alpha(root.rest * 0.18); }
+    EdgePiece { x: 0; y: 0; width: root.bend; height: root.bend; full-width: root.width; full-height: root.height; corner: root.corner; ink: #ffffff.with-alpha(root.power * 0.75); }
+    EdgePiece { x: root.width - root.bend; y: root.height - root.bend; width: root.bend; height: root.bend; full-width: root.width; full-height: root.height; corner: root.corner; ink: #ffffff.with-alpha(root.power * 0.6); }
+    Rectangle { x: root.bend; y: 0; width: root.run; height: 1px; background: @linear-gradient(90deg, #ffffff.with-alpha(root.power * 0.75) 0%, #ffffff.with-alpha(root.rest * 0.6) 55%, #ffffff00 100%); }
+    Rectangle { x: root.bend; y: root.height - 1px; width: root.run; height: 1px; background: @linear-gradient(270deg, #ffffff.with-alpha(root.power * 0.6) 0%, #ffffff.with-alpha(root.rest * 0.4) 55%, #ffffff00 100%); }
+    if root.fall > 0px: Rectangle { x: 0; y: root.bend; width: 1px; height: root.fall; background: @linear-gradient(180deg, #ffffff.with-alpha(root.power * 0.75) 0%, #ffffff00 100%); }
+    if root.fall > 0px: Rectangle { x: root.width - 1px; y: root.bend; width: 1px; height: root.fall; background: @linear-gradient(0deg, #ffffff.with-alpha(root.power * 0.6) 0%, #ffffff00 100%); }
+}
+
+// Pencerelerin kenarı; cam olmayan temada hiçbir şey çizmez.
+export component Bezel inherits Rectangle {
+    in property <length> corner;
+    in property <bool> thin;
+    if Theme.glass: GlassEdge { corner: root.corner; thin: root.thin; }
+}
+
 // Işığı yukarıdan alan ince kenar: üstte parlak, aşağı indikçe söner.
 export component Rim inherits Rectangle {
     in property <length> corner;
-    property <color> ink: Theme.light && !Theme.glass ? #0b0d14 : #ffffff;
-    property <float> power: Theme.glass ? (Theme.light ? 0.7 : 0.36) : 0.19;
+    in property <bool> thin;
+    property <color> ink: Theme.light ? #0b0d14 : #ffffff;
     property <length> top: round(root.height / 1px * 0.2) * 1px;
     property <length> middle: round(root.height / 1px * 0.45) * 1px;
     property <length> low: round(root.height / 1px * 0.75) * 1px;
-    RimBand { full: root.height; corner: root.corner; y: 0; height: root.top; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.07 : root.power); }
-    RimBand { full: root.height; corner: root.corner; y: root.top; height: root.middle - root.top; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.08 : root.power * 0.68); }
-    RimBand { full: root.height; corner: root.corner; y: root.middle; height: root.low - root.middle; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.1 : root.power * 0.42); }
-    RimBand { full: root.height; corner: root.corner; y: root.low; height: root.height - root.low; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.14 : root.power * 0.48); }
+    if Theme.glass: GlassEdge { corner: root.corner; thin: root.thin; }
+    if !Theme.glass: Rectangle {
+        RimBand { full: root.height; corner: root.corner; y: 0; height: root.top; ink: root.ink.with-alpha(Theme.light ? 0.07 : 0.19); }
+        RimBand { full: root.height; corner: root.corner; y: root.top; height: root.middle - root.top; ink: root.ink.with-alpha(Theme.light ? 0.08 : 0.13); }
+        RimBand { full: root.height; corner: root.corner; y: root.middle; height: root.low - root.middle; ink: root.ink.with-alpha(Theme.light ? 0.1 : 0.08); }
+        RimBand { full: root.height; corner: root.corner; y: root.low; height: root.height - root.low; ink: root.ink.with-alpha(Theme.light ? 0.14 : 0.091); }
+    }
 }
 
 // Solis'in işareti: dört parçalı bir pencere ve tam ortasında güneş. Parçaların

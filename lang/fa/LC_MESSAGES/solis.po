@@ -2747,12 +2747,6 @@ msgstr "زمان برنامه‌ها"
 msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
 msgstr "چقدر در هر برنامه بوده‌ای. از رایانه‌ات خارج نمی‌شود."
 
-msgid "Tilki"
-msgstr "روباه"
-
-msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
-msgstr "روباه کوچکی که روی نوار زندگی می‌کند. با کلیک خوشحال می‌شود، با موسیقی می‌رقصد و شب می‌خوابد."
-
 msgid "Bedava oyunlar"
 msgstr "بازی‌های رایگان"
 
@@ -2882,12 +2876,6 @@ msgstr "کار"
 msgid "Kaydet"
 msgstr "ذخیره"
 
-msgid "Anahtar kabul edilmedi"
-msgstr "کلید پذیرفته نشد"
-
-msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
-msgstr "سقف جستجوی ساعتی پر شد، کمی بعد دوباره امتحان کن"
-
 msgid "Aranıyor"
 msgstr "در حال جستجو"
 
@@ -2899,21 +2887,6 @@ msgstr "گروه ایموجی {}"
 
 msgid "Ten rengi"
 msgstr "رنگ پوست"
-
-msgid "GIF aramak için bir anahtar gerekiyor"
-msgstr "برای جستجوی GIF کلید لازم است"
-
-msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
-msgstr "GIFها از KLIPY می‌آیند. از سایتش کلید رایگان بگیر و اینجا بچسبان؛ کلید فقط در همین رایانه و در گاوصندوق ویندوز می‌ماند."
-
-msgid "Anahtarı yapıştır, Enter'a bas"
-msgstr "کلید را بچسبان و Enter بزن"
-
-msgid "Anahtar al"
-msgstr "گرفتن کلید"
-
-msgid "Anahtarı unut"
-msgstr "فراموش کردن کلید"
 
 msgid "Emoji"
 msgstr "ایموجی"
@@ -3085,3 +3058,27 @@ msgstr "یادآوری"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "کی؟ مثلاً فردا 9:00"
+
+msgid "GIF'lere şu an ulaşılamıyor"
+msgstr "اکنون دسترسی به GIFها ممکن نیست"
+
+msgid "Şu an çok arama yapılıyor, biraz sonra yine dene"
+msgstr "اکنون جستجوها زیاد است، کمی بعد دوباره امتحان کن"
+
+msgid "Güneş arkadaş"
+msgstr "دوست خورشیدی"
+
+msgid "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar."
+msgstr "خورشید Solis روی نوار زندگی می‌کند: می‌پرد، چشمک می‌زند، با موسیقی می‌رقصد و شب می‌خوابد. با کلیک ذوق می‌کند."
+
+msgid "Ses tuşlarında Solis göstergesi"
+msgstr "نشانگر Solis برای کلیدهای صدا"
+
+msgid "Windows'un ses kutusu çıkmaz, ses adada görünür"
+msgstr "کادر صدای Windows نمی‌آید، میزان صدا در جزیره دیده می‌شود"
+
+msgid "Bildirimler adada belirsin"
+msgstr "نمایش اعلان‌ها در جزیره"
+
+msgid "Gelen bildirim adada birkaç saniye görünür"
+msgstr "اعلان تازه چند ثانیه در جزیره دیده می‌شود"

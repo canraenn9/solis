@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, Mark, Field, Glass } from "theme.slint";
+import { Bezel, Theme, Motion, Icon, Mark, Field, Glass } from "theme.slint";
 
 export struct MenuRow {
     text: string,
@@ -121,12 +121,13 @@ export component Menu inherits Window {
         height: root.full + 12px;
         border-radius: 16px;
         background: Theme.ground;
-        border-width: 1px;
-        border-color: Theme.line;
+        border-width: Theme.glass ? 0px : 1px;
+        border-color: Theme.edge;
         opacity: root.open ? 1 : 0;
         animate opacity { duration: 90ms; }
         clip: true;
         Glass { }
+        Bezel { corner: parent.border-radius; }
 
         title := Field {
             visible: root.columns > 0 && root.foldered;

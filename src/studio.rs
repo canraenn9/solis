@@ -15,14 +15,14 @@ use crate::themes::{Accent, Shape, Surface, Theme};
 use crate::widgets::{GROUPS, Kind};
 use crate::{App, Bead, Studio, SwitchCard, ThemeCard, change_config, popup, quick, with_app};
 
-const SIZE: (f32, f32) = (960.0, 452.0);
+const SIZE: (f32, f32) = (960.0, 490.0);
 /// Geri alınabilen adım sayısı.
 const STEPS: usize = 60;
 
 /// Aç kapa ayarları: simge, ad, açıklama, şimdiki hali, değiştiren.
 pub type Switch = (&'static str, &'static str, &'static str, fn(&Config) -> bool, fn(&mut Config));
 
-pub const SWITCHES: [Switch; 13] = [
+pub const SWITCHES: [Switch; 15] = [
     ("\u{E90E}", "Windows görev çubuğunu gizle", "Solis kapanınca kendiliğinden geri gelir", |c| c.hide_windows_taskbar, |c| {
         c.hide_windows_taskbar = !c.hide_windows_taskbar
     }),
@@ -40,6 +40,8 @@ pub const SWITCHES: [Switch; 13] = [
     ("\u{E77F}", "Win+V'yi Solis açsın", "Kopyaladıkların bellekte durur, sabitlediklerin kalır", |c| c.replace_clipboard, |c| c.replace_clipboard = !c.replace_clipboard),
     ("\u{E722}", "Ekran görüntüsü dinamik adada belirsin", "Oradan istediğin yere sürüklenir", |c| c.show_captures, |c| c.show_captures = !c.show_captures),
     ("\u{F133}", "Yılbaşı efekti", "Bara kar yağar, adacıkların üstünde birikir", |c| c.snow, |c| c.snow = !c.snow),
+    ("\u{E995}", "Ses tuşlarında Solis göstergesi", "Windows'un ses kutusu çıkmaz, ses adada görünür", |c| c.replace_volume, |c| c.replace_volume = !c.replace_volume),
+    ("\u{EA8F}", "Bildirimler adada belirsin", "Gelen bildirim adada birkaç saniye görünür", |c| c.show_news, |c| c.show_news = !c.show_news),
 ];
 
 #[derive(Clone, PartialEq)]
@@ -187,6 +189,7 @@ impl StudioBox {
         let start = State { layout: app.board.layout(), config: app.bar.config() };
         self.history.replace(History { states: vec![start], at: 0 });
         self.ui.invoke_reset();
+        app.board.load_icons();
         self.ui.set_found(app.board.filter(self.ui.get_group() as usize, ""));
         self.show_steps();
         self.sync(app);

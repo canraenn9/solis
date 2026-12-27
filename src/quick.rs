@@ -407,7 +407,7 @@ impl QuickBox {
             .into_iter()
             .map(|kind| {
                 let info = kind.info();
-                QuickKey { glyph: info.glyph.into(), name: info.title.into(), hue: info.hue, chosen: chosen.contains(&kind) }
+                QuickKey { icon: kind.program().map(|program| app.cards.icon(program)).unwrap_or_default(), glyph: info.glyph.into(), name: info.title.into(), hue: info.hue, chosen: chosen.contains(&kind) }
             })
             .collect();
         self.ui.set_keys(cards::keep(&self.ui.get_keys(), cards::list(keys)));
@@ -665,6 +665,13 @@ impl QuickBox {
         self.audio.toggle_mute(device);
     }
 
+    /// Tuşlardan birinin simgesi hazır oldu.
+    pub fn icon_came(&self, app: &App) {
+        if self.ui.get_open() {
+            self.refresh(app);
+        }
+    }
+
     pub fn set_volume(&self, to: f32) {
         self.audio.set(Device::Speaker, to);
     }
@@ -681,7 +688,20 @@ impl QuickBox {
                 Device::Microphone if muted => "\u{F781}",
                 Device::Microphone => "\u{E720}",
             };
-            app.show_level(glyph, volume);
+            match device {
+                Device::Speaker => app.show_volume(glyph, volume),
+                Device::Microphone => app.show_level(glyph, volume),
+            }
+        }
+    }
+
+    /// Klavyenin sessiz tuşu.
+    pub fn mute_by_key(&self, app: &App) {
+        let level = self.audio.level(Device::Speaker);
+        if level.present {
+            self.audio.toggle_mute(Device::Speaker);
+            let level = Level { muted: !level.muted, ..level };
+            app.show_volume(volume_glyph(level), if level.muted { 0.0 } else { level.volume });
         }
     }
 

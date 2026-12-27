@@ -2747,12 +2747,6 @@ msgstr "Время в приложениях"
 msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
 msgstr "Сколько времени вы провели в каждом приложении. Данные не покидают компьютер."
 
-msgid "Tilki"
-msgstr "Лиса"
-
-msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
-msgstr "Лисёнок, живущий на панели. Радуется щелчку, танцует под музыку, ночью спит."
-
 msgid "Bedava oyunlar"
 msgstr "Бесплатные игры"
 
@@ -2882,12 +2876,6 @@ msgstr "Работа"
 msgid "Kaydet"
 msgstr "Сохранить"
 
-msgid "Anahtar kabul edilmedi"
-msgstr "Ключ не принят"
-
-msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
-msgstr "Лимит поисков в час исчерпан, попробуйте позже"
-
 msgid "Aranıyor"
 msgstr "Поиск"
 
@@ -2899,21 +2887,6 @@ msgstr "Группа эмодзи {}"
 
 msgid "Ten rengi"
 msgstr "Тон кожи"
-
-msgid "GIF aramak için bir anahtar gerekiyor"
-msgstr "Для поиска GIF нужен ключ"
-
-msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
-msgstr "GIF берутся из KLIPY. Получите бесплатный ключ на сайте и вставьте сюда; он хранится только на этом ПК, в хранилище Windows."
-
-msgid "Anahtarı yapıştır, Enter'a bas"
-msgstr "Вставьте ключ и нажмите Enter"
-
-msgid "Anahtar al"
-msgstr "Получить ключ"
-
-msgid "Anahtarı unut"
-msgstr "Забыть ключ"
 
 msgid "Emoji"
 msgstr "Эмодзи"
@@ -3085,3 +3058,27 @@ msgstr "Напомнить"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "Когда? Например, завтра 9:00"
+
+msgid "GIF'lere şu an ulaşılamıyor"
+msgstr "GIF сейчас недоступны"
+
+msgid "Şu an çok arama yapılıyor, biraz sonra yine dene"
+msgstr "Сейчас слишком много запросов, попробуй чуть позже"
+
+msgid "Güneş arkadaş"
+msgstr "Друг-солнышко"
+
+msgid "Solis'in güneşi barda yaşar: zıplar, göz kırpar, müzikte dans eder, gece uyur. Tıklayınca coşar."
+msgstr "Солнышко Solis живёт на панели: прыгает, подмигивает, танцует под музыку, спит ночью. От щелчка радуется."
+
+msgid "Ses tuşlarında Solis göstergesi"
+msgstr "Индикатор Solis для клавиш громкости"
+
+msgid "Windows'un ses kutusu çıkmaz, ses adada görünür"
+msgstr "Без окна громкости Windows, уровень виден в островке"
+
+msgid "Bildirimler adada belirsin"
+msgstr "Показывать уведомления в островке"
+
+msgid "Gelen bildirim adada birkaç saniye görünür"
+msgstr "Новое уведомление на несколько секунд появляется в островке"

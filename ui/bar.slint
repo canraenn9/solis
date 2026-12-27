@@ -1,6 +1,6 @@
 import { Theme, Motion, Glass, Rim } from "theme.slint";
 import { WidgetHost, WidgetItem, WidgetStyle, PillItem } from "widgets.slint";
-import { Data, AppItem, Tile, TodoItem, DayCell, ForecastDay, PlaceItem, Line, CardState, Setting, Hour } from "data.slint";
+import { Data, Flash, AppItem, Tile, TodoItem, DayCell, ForecastDay, PlaceItem, Line, CardState, Setting, Hour } from "data.slint";
 import { Panel, PanelData, CardKind, CardItem } from "panel.slint";
 import { Search, SearchRow, Letter } from "search.slint";
 import { Tooltip, Notice } from "popups.slint";
@@ -16,7 +16,7 @@ import { Welcome } from "welcome.slint";
 
 export { Panel, PanelData, CardKind, CardItem, TodoItem, DayCell, ForecastDay, PlaceItem, Line, CardState, Setting, Hour }
 export { Search, SearchRow, Letter, Switcher, SwitchItem, Preview, Lens, Quick, QuickTile, QuickRow, Menu, MenuRow, Clips, ClipRow, Capture, Welcome }
-export { Theme, Data, Tile, WidgetItem, WidgetStyle, PillItem, AppItem, Tooltip, Notice, Studio, PaletteItem, Bead, ThemeCard, SwitchCard }
+export { Theme, Data, Flash, Tile, WidgetItem, WidgetStyle, PillItem, AppItem, Tooltip, Notice, Studio, PaletteItem, Bead, ThemeCard, SwitchCard }
 
 // Tahta. Üstünde ne olacağını ve nerede duracağını kullanıcı belirler.
 export component Bar inherits Window {
@@ -119,7 +119,7 @@ export component Bar inherits Window {
             border-radius: Theme.corner;
             background: Theme.glass ? transparent : Theme.panel.with-alpha(Theme.solid);
             clip: Theme.glass;
-            Glass { bare: Theme.haze; }
+            Glass { bare: Theme.haze; sheen: 0.16; }
         }
         Rim { corner: Theme.corner; }
         if Theme.snow: Snowcap { inset: max(4px, Theme.corner * 0.7); }
