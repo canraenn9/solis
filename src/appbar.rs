@@ -327,9 +327,17 @@ impl AppBar {
         let own = !self.config.get().hide_for_maximized || self.screen.is_some();
         // Açılışta Windows'un çubuğu henüz gizlenmemişken yer alınırsa bar onun
         // üstünde asılı kalır; altında boşluk olur.
-        let hangs = self.config.get().hide_windows_taskbar && !place.touches(screen.area, self.config.get().edge);
+        // Bar yerindeyken bile Windows'un çubuğu yerini tutmayı sürdürebiliyor;
+        // o zaman büyütülmüş pencereyle bar arasında boşluk kalır.
+        let Config { edge, hide_windows_taskbar, .. } = self.config.get();
+        let hangs = hide_windows_taskbar && (!place.touches(screen.area, edge) || own && place.gap(screen.work, edge));
         if !hangs && (!own || !place.overlaps(screen.work)) {
             return self.space_tries.set(0);
+        }
+        // Tam ekran bir uygulama öndeyken Explorer yer hesabını tazelemiyor;
+        // o kapanınca yeniden bakılır.
+        if self.fullscreen.get() {
+            return;
         }
         let tries = self.space_tries.get();
         if tries == SPACE_TRIES {
@@ -444,6 +452,7 @@ unsafe extern "system" fn subclass(
                 ABN_FULLSCREENAPP => {
                     bar.covered.set(lparam.0 != 0);
                     bar.update_fullscreen();
+                    bar.check_space_soon();
                 }
                 _ => {}
             }

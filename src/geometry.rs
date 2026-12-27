@@ -29,6 +29,16 @@ impl Rect {
             Edge::Right => self.right >= screen.right,
         }
     }
+
+    /// Barla pencerelere kalan alan arasında boşluk var mı?
+    pub fn gap(self, work: Self, edge: Edge) -> bool {
+        match edge {
+            Edge::Top => work.top > self.bottom,
+            Edge::Bottom => work.bottom < self.top,
+            Edge::Left => work.left > self.right,
+            Edge::Right => work.right < self.left,
+        }
+    }
 }
 
 /// %100 ölçekteki yüksekliği ekranın ölçeğine çevirir.
@@ -106,7 +116,9 @@ mod tests {
     fn a_bar_left_hanging_is_noticed() {
         for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
             assert!(strip(SCREEN, edge, 45).touches(SCREEN, edge));
+            assert!(!strip(SCREEN, edge, 45).gap(SCREEN, edge));
         }
+        assert!(strip(SCREEN, Edge::Bottom, 45).gap(Rect { bottom: 987, ..SCREEN }, Edge::Bottom));
         let above_the_taskbar = strip(Rect { bottom: 1032, ..SCREEN }, Edge::Bottom, 45);
         assert!(!above_the_taskbar.touches(SCREEN, Edge::Bottom));
     }
