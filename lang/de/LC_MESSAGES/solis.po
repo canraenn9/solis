@@ -2749,3 +2749,9 @@ msgstr "Los geht's"
 
 msgid "Dosya Gezgini"
 msgstr "Explorer"
+
+msgid "Renk"
+msgstr "Farbe"
+
+msgid "Kendi rengi"
+msgstr "Eigene Farbe"

@@ -2749,3 +2749,9 @@ msgstr "Начать"
 
 msgid "Dosya Gezgini"
 msgstr "Проводник"
+
+msgid "Renk"
+msgstr "Цвет"
+
+msgid "Kendi rengi"
+msgstr "Собственный цвет"

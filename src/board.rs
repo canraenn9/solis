@@ -7,7 +7,7 @@ use std::rc::{Rc, Weak};
 use slint::{ComponentHandle, Global, Model, ModelRc, VecModel};
 
 use crate::config::Config;
-use crate::layout::{self, Align, Card, Kind, Layout, Switch, Zone};
+use crate::layout::{self, Accent, Align, Card, Kind, Layout, Switch, Zone};
 use crate::matching::fold;
 use crate::{Bar, CardItem, Data, PaletteItem, PillItem, WidgetItem};
 
@@ -98,6 +98,7 @@ impl Face {
                 item.dragging = dragged.is_some();
                 item.leaving = dragged.is_some_and(|drag| drag.leaving);
                 item.limit = layout.limit(kind).filter(|_| !upright || matches!(kind, Kind::Apps | Kind::Space | Kind::Space2)).map_or(0.0, |width| width as f32);
+                item.hue = layout.hue(kind);
                 item.resizing = resizing == Some(kind);
                 item.handle = match layout.zone(kind) {
                     Some(zone) if kind.widths().is_some() && !upright => if layout.growth(zone) < 0.0 { -1 } else { 1 },
@@ -447,6 +448,14 @@ impl Board {
 
     pub fn set_limit(&self, kind: Kind, width: Option<u32>) {
         self.change(|layout| layout.set_limit(kind, width));
+    }
+
+    pub fn color(&self, kind: Kind) -> Accent {
+        self.layout.borrow().colors.get(&kind).copied().unwrap_or_default()
+    }
+
+    pub fn set_color(&self, kind: Kind, color: Accent) {
+        self.change(|layout| layout.set_color(kind, color));
     }
 
     fn resize_started(&self, kind: Kind) {

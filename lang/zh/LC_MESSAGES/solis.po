@@ -2749,3 +2749,9 @@ msgstr "开始"
 
 msgid "Dosya Gezgini"
 msgstr "文件资源管理器"
+
+msgid "Renk"
+msgstr "颜色"
+
+msgid "Kendi rengi"
+msgstr "默认颜色"

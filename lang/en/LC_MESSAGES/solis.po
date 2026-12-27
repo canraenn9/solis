@@ -2749,3 +2749,9 @@ msgstr "Start"
 
 msgid "Dosya Gezgini"
 msgstr "File Explorer"
+
+msgid "Renk"
+msgstr "Color"
+
+msgid "Kendi rengi"
+msgstr "Its own color"

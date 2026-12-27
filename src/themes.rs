@@ -188,6 +188,24 @@ fn choose(variable: bool, fluent: bool) -> [&'static str; 3] {
     [text, display, if fluent { "Segoe Fluent Icons" } else { "Segoe MDL2 Assets" }]
 }
 
+impl Accent {
+    /// Bir widget'a seçilince arayüzdeki tonu; `theme.slint` ile aynı sayılar.
+    pub fn hue(self) -> Option<f32> {
+        Some(match self {
+            Self::Auto => return None,
+            Self::Red => 1025.0,
+            Self::Orange => 1055.0,
+            Self::Yellow => 1092.0,
+            Self::Green => 1148.0,
+            Self::Teal => 1188.0,
+            Self::Blue => 1250.0,
+            Self::Violet => 1300.0,
+            Self::Pink => 1350.0,
+            Self::Plain => 2000.0,
+        })
+    }
+}
+
 impl Shape {
     /// `height` boyundaki bir kutunun köşesi.
     pub fn radius(self, height: f32) -> f32 {

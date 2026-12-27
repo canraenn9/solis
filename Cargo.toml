@@ -1,6 +1,6 @@
 [package]
 name = "solis"
-version = "1.0.6"
+version = "1.0.7"
 description = "Windows 11 görev çubuğunun yerine geçen, düzenini senin kurduğun bar"
 license = "GPL-3.0-only"
 repository = "https://github.com/canraenn9/solis"

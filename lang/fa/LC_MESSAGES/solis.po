@@ -2749,3 +2749,9 @@ msgstr "شروع"
 
 msgid "Dosya Gezgini"
 msgstr "کاوشگر فایل"
+
+msgid "Renk"
+msgstr "رنگ"
+
+msgid "Kendi rengi"
+msgstr "رنگ خودش"

@@ -10,6 +10,7 @@ use serde::de::value::StringDeserializer;
 use serde::{Deserialize, Deserializer, Serialize};
 
 pub use crate::config::Align;
+pub use crate::themes::Accent;
 pub use crate::widgets::{Card, Kind};
 
 /// Barın kenarındaki boşluk.
@@ -112,6 +113,10 @@ fn known_widths<'de, D: Deserializer<'de>>(from: D) -> Result<BTreeMap<Kind, u32
     Ok(BTreeMap::<String, u32>::deserialize(from)?.into_iter().filter_map(|(name, width)| Some((meaning(name)?, width))).collect())
 }
 
+fn known_colors<'de, D: Deserializer<'de>>(from: D) -> Result<BTreeMap<Kind, Accent>, D::Error> {
+    Ok(BTreeMap::<String, String>::deserialize(from)?.into_iter().filter_map(|(name, color)| Some((meaning(name)?, meaning(color)?))).collect())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Zone {
     Left,
@@ -136,6 +141,9 @@ pub struct Layout {
     /// Kullanıcının seçtiği genişlikler, mantıksal piksel. Yazılmayanlar içeriğine göre.
     #[serde(default, deserialize_with = "known_widths", skip_serializing_if = "BTreeMap::is_empty")]
     pub widths: BTreeMap<Kind, u32>,
+    /// Kullanıcının widget'lara kendi seçtiği renkler. Yazılmayanlar temaya uyar.
+    #[serde(default, deserialize_with = "known_colors", skip_serializing_if = "BTreeMap::is_empty")]
+    pub colors: BTreeMap<Kind, Accent>,
     /// Klasik düzen: grupların kendi zemini olmadığı için aralarında boşluk da olmaz.
     #[serde(skip)]
     pub classic: bool,
@@ -149,7 +157,7 @@ impl Default for Layout {
     /// kalanı kullanıcıya kalmış.
     fn default() -> Self {
         use Kind::*;
-        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), widths: BTreeMap::new(), classic: false, align: Align::Center }
+        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center }
     }
 }
 
@@ -195,12 +203,14 @@ impl Layout {
             let names: Vec<String> = all.iter().map(|item| format!("{item:?}").to_lowercase()).collect();
             names.chunks(10).map(|row| format!("#   {}\n", row.join(", "))).collect()
         }
+        let colors = Accent::ALL[1..].iter().map(|color| color.id()).collect::<Vec<_>>().join(", ");
         crate::config::write(
             path,
             &format!(
                 "# Barın yerleşimi. Sağ tık > Düzenle bu dosyayı yazar.\n# Widget'lar:\n{}\
                  # Ada panelinin kartları (panel):\n{}# Hızlı panelin kutuları (quick):\n{}\
-                 # Widget genişlikleri (piksel): [widths] altına todo = 120 gibi.\n\n{body}",
+                 # Widget genişlikleri (piksel): [widths] altına todo = 120 gibi.\n\
+                 # Widget renkleri: [colors] altına clock = \"red\" gibi ({colors}).\n\n{body}",
                 names(Kind::ALL),
                 names(Card::ALL),
                 names(&Switch::ALL),
@@ -218,6 +228,18 @@ impl Layout {
         match (width, kind.widths()) {
             (Some(width), Some((least, most))) => drop(self.widths.insert(kind, width.clamp(least, most))),
             _ => drop(self.widths.remove(&kind)),
+        }
+    }
+
+    /// Widget'ın tonu: seçilen renk, seçilmediyse kendisininki.
+    pub fn hue(&self, kind: Kind) -> f32 {
+        self.colors.get(&kind).and_then(|color| color.hue()).unwrap_or(kind.info().hue)
+    }
+
+    pub fn set_color(&mut self, kind: Kind, color: Accent) {
+        match color {
+            Accent::Auto => drop(self.colors.remove(&kind)),
+            _ => drop(self.colors.insert(kind, color)),
         }
     }
 
@@ -476,6 +498,22 @@ mod tests {
         let right = |text: &str| Layout::parse(&format!("right = [{text}]")).unwrap().right;
         assert_eq!(right(r#""tray", "status", "clock""#), [Tray, QuickPanel, Clock]);
         assert_eq!(right(r#""quickpanel", "status", "tray""#), [QuickPanel, Tray]);
+    }
+
+    #[test]
+    fn a_widget_keeps_the_color_it_was_given() {
+        let mut layout = sample();
+        layout.set_color(Clock, Accent::Red);
+        layout.set_color(Ram, Accent::Plain);
+        let read = Layout::parse(&toml::to_string(&layout).unwrap()).unwrap();
+        assert_eq!((read.hue(Clock), read.hue(Ram), read.hue(Battery)), (1025.0, 2000.0, Battery.info().hue));
+        assert_eq!(read.to_classic().colors, layout.colors);
+        layout.set_color(Clock, Accent::Auto);
+        layout.set_color(Ram, Accent::Auto);
+        assert_eq!(layout, sample());
+        // Bilinmeyen ad ya da renk yerleşimin geri kalanını bozmaz.
+        let odd = Layout::parse("left = [\"clock\"]\n[colors]\nclock = \"kirmizi\"\nyok = \"red\"\nram = \"teal\"\n").unwrap();
+        assert_eq!((odd.left, odd.colors.len()), (vec![Clock], 1));
     }
 
     #[test]

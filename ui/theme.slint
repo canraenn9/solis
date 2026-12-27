@@ -9,6 +9,11 @@ export global Theme {
     // Barın biçimi: köşeler, zeminin doluluğu, tek şerit ya da zeminsiz.
     in-out property <length> corner: 13px;
     out property <length> inner: max(4px, root.corner - 3px);
+    // Üstüne gelinen simgenin zemini: köşeli barda köşeli, ötekilerde hap biçiminde.
+    public pure function pod(width: length, height: length) -> length {
+        root.plain || root.corner <= 5px ? root.inner : min(width, height) / 2
+    }
+    out property <length> pod-gap: root.plain ? 0px : 2px;
     in-out property <float> solid: 1;
     in-out property <bool> strip;
     in-out property <bool> bare;
@@ -46,16 +51,21 @@ export global Theme {
     in-out property <string> icons: "Segoe Fluent Icons";
 
     // Bir widget'ın renk tonundan şeması: vurgu, vurgunun üstündeki yazı, zemin.
-    // Eksi ton renksiz demektir.
+    // Eksi ton renksiz demektir. Kullanıcının o widget'a kendi seçtiği renk 1000
+    // fazlasıyla gelir (2000: renksiz) ve temanın ayarlarından önce sayılır.
     public pure function tint(hue: float) -> color {
-        root.plain ? root.text : hue < 0 || !root.colorful ? root.accent : root.light ? oklch(0.5, 0.13, hue) : oklch(0.84, 0.125, hue)
+        hue >= 2000 ? root.text : hue >= 1000 ? (root.light ? oklch(0.5, 0.13, hue - 1000) : oklch(0.84, 0.125, hue - 1000))
+            : root.plain ? root.text : hue < 0 || !root.colorful ? root.accent : root.light ? oklch(0.5, 0.13, hue) : oklch(0.84, 0.125, hue)
     }
     public pure function on-tint(hue: float) -> color {
-        root.plain ? root.panel : hue < 0 || !root.colorful ? root.on-accent : root.light ? oklch(0.985, 0.012, hue) : oklch(0.22, 0.06, hue)
+        hue >= 2000 ? root.panel : hue >= 1000 ? (root.light ? oklch(0.985, 0.012, hue - 1000) : oklch(0.22, 0.06, hue - 1000))
+            : root.plain ? root.panel : hue < 0 || !root.colorful ? root.on-accent : root.light ? oklch(0.985, 0.012, hue) : oklch(0.22, 0.06, hue)
     }
     public pure function surface(hue: float) -> brush {
-        root.plain ? root.pill : root.glass ? root.pane(hue) : hue < 0 || !root.colorful ? root.panel
-            : root.light ? @linear-gradient(160deg, oklch(0.955, 0.028, hue) 0%, oklch(0.975, 0.015, hue) 45%, oklch(0.985, 0.008, hue) 100%)
+        root.plain && hue < 1000 ? root.pill : root.glass ? root.pane(hue) : hue >= 2000 ? root.panel : hue >= 1000 ? root.ground-of(hue - 1000) : hue < 0 || !root.colorful ? root.panel : root.ground-of(hue)
+    }
+    pure function ground-of(hue: float) -> brush {
+        root.light ? @linear-gradient(160deg, oklch(0.955, 0.028, hue) 0%, oklch(0.975, 0.015, hue) 45%, oklch(0.985, 0.008, hue) 100%)
             : @linear-gradient(160deg, oklch(0.285, 0.04, hue) 0%, oklch(0.23, 0.026, hue) 45%, oklch(0.205, 0.018, hue) 100%)
     }
     // Camın üstündeki kart: arkası görünen, rengini hafifçe taşıyan bir katman.
@@ -177,6 +187,34 @@ export component Glass inherits Rectangle {
         changed source => { self.seen = self.source.width; }
     }
     if Theme.glass: Rectangle { background: Theme.panel.with-alpha(Theme.behind.width > 0 ? Theme.veil : root.bare); }
+}
+
+component RimBand inherits Rectangle {
+    in property <length> full;
+    in property <length> corner;
+    in property <color> ink;
+    clip: true;
+    Rectangle {
+        y: -parent.y;
+        height: root.full;
+        border-radius: root.corner;
+        border-width: 1px;
+        border-color: root.ink;
+    }
+}
+
+// Işığı yukarıdan alan ince kenar: üstte parlak, aşağı indikçe söner.
+export component Rim inherits Rectangle {
+    in property <length> corner;
+    property <color> ink: Theme.light && !Theme.glass ? #0b0d14 : #ffffff;
+    property <float> power: Theme.glass ? (Theme.light ? 1 : 0.62) : 0.34;
+    property <length> top: round(root.height / 1px * 0.2) * 1px;
+    property <length> middle: round(root.height / 1px * 0.45) * 1px;
+    property <length> low: round(root.height / 1px * 0.75) * 1px;
+    RimBand { full: root.height; corner: root.corner; y: 0; height: root.top; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.07 : root.power); }
+    RimBand { full: root.height; corner: root.corner; y: root.top; height: root.middle - root.top; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.08 : root.power * 0.68); }
+    RimBand { full: root.height; corner: root.corner; y: root.middle; height: root.low - root.middle; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.1 : root.power * 0.42); }
+    RimBand { full: root.height; corner: root.corner; y: root.low; height: root.height - root.low; ink: root.ink.with-alpha(Theme.light && !Theme.glass ? 0.14 : root.power * 0.48); }
 }
 
 // Solis'in işareti: dört parçalı bir pencere ve tam ortasında güneş. Parçaların

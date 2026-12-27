@@ -6,7 +6,7 @@ use std::os::windows::process::CommandExt;
 use std::rc::Rc;
 use std::time::Duration;
 
-use slint::{ComponentHandle, Image, Model, ModelRc, Timer, TimerMode, VecModel};
+use slint::{ComponentHandle, Global, Image, Model, ModelRc, Timer, TimerMode, VecModel};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
@@ -14,6 +14,7 @@ use crate::lang::tr;
 use crate::config::Edge;
 use crate::geometry::Spot;
 use crate::jumps::{Jump, Jumps};
+use crate::themes::Accent;
 use crate::widgets::{Card, Kind};
 use crate::{App, Menu, MenuRow, apps, launch, popup, search, with_app};
 
@@ -87,8 +88,8 @@ pub struct MenuBox {
     corner: Cell<(i32, i32)>,
     /// Alt sayfadan geri dönünce gösterilecek menü.
     parent: Cell<Option<Page>>,
-    /// Genişliği seçilen widget.
-    width_of: Cell<Kind>,
+    /// Genişliği ya da rengi seçilen widget.
+    page_of: Cell<Kind>,
     /// Açık olan uygulama klasörü.
     folder: RefCell<Option<String>>,
     /// Tepsi okuyla mı açıldı?
@@ -161,7 +162,7 @@ impl MenuBox {
             rows,
             corner: Cell::default(),
             parent: Cell::default(),
-            width_of: Cell::new(Kind::Apps),
+            page_of: Cell::new(Kind::Apps),
             folder: RefCell::default(),
             of_tray: Cell::default(),
             turn: Cell::default(),
@@ -491,6 +492,34 @@ fn width_items(app: &App, kind: Kind) -> Vec<Item> {
     items
 }
 
+/// Rengin kendisini gösteren yuvarlak.
+fn dot(color: Accent, light: bool) -> Image {
+    let ink = match color.hue() {
+        Some(hue) if hue < 2000.0 => slint::Color::from_oklch(if light { 0.5 } else { 0.84 }, if light { 0.13 } else { 0.125 }, hue - 1000.0, 1.0),
+        _ => slint::Color::from_rgb_u8(128, 128, 134),
+    };
+    let mut pixels = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(44, 44);
+    for (i, pixel) in pixels.make_mut_slice().iter_mut().enumerate() {
+        let (x, y) = ((i % 44) as f32 - 21.5, (i / 44) as f32 - 21.5);
+        let cover = (15.5 - x.hypot(y)).clamp(0.0, 1.0);
+        *pixel = slint::Rgba8Pixel::new(ink.red(), ink.green(), ink.blue(), (cover * 255.0) as u8);
+    }
+    Image::from_rgba8(pixels)
+}
+
+fn color_items(app: &App, kind: Kind) -> Vec<Item> {
+    let info = kind.info();
+    let (now, light) = (app.board.color(kind), crate::Theme::get(&app.menu.ui).get_light());
+    let mut items = vec![header(Image::default(), info.glyph, info.title)];
+    items.push(item("\u{E790}", tr("Kendi rengi"), move |app| app.board.set_color(kind, Accent::Auto)).check(now == Accent::Auto));
+    for &color in &Accent::ALL[1..] {
+        let mut choice = item("", color.title(), move |app| app.board.set_color(kind, color)).check(now == color);
+        choice.row.icon = dot(color, light);
+        items.push(choice);
+    }
+    items
+}
+
 fn widget_items(app: &App, kind: Kind) -> Vec<Item> {
     let info = kind.info();
     let mut items = vec![header(Image::default(), info.glyph, info.title)];
@@ -519,8 +548,14 @@ fn widget_items(app: &App, kind: Kind) -> Vec<Item> {
     }
     if kind.widths().is_some() {
         items.push(item("\u{E9A6}", tr("Genişlik"), move |app| {
-            app.menu.width_of.set(kind);
-            app.menu.show_page(Some(|app| pointer_items(app, Some(app.menu.width_of.get()))), width_items(app, kind));
+            app.menu.page_of.set(kind);
+            app.menu.show_page(Some(|app| pointer_items(app, Some(app.menu.page_of.get()))), width_items(app, kind));
+        }).page());
+    }
+    if kind.has_color() {
+        items.push(item("\u{E790}", tr("Renk"), move |app| {
+            app.menu.page_of.set(kind);
+            app.menu.show_page(Some(|app| pointer_items(app, Some(app.menu.page_of.get()))), color_items(app, kind));
         }).page());
     }
     items.push(item("\u{E711}", tr("Bardan kaldır"), move |app| app.board.remove(kind)));

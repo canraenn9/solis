@@ -2749,3 +2749,9 @@ msgstr "Commencer"
 
 msgid "Dosya Gezgini"
 msgstr "Explorateur de fichiers"
+
+msgid "Renk"
+msgstr "Couleur"
+
+msgid "Kendi rengi"
+msgstr "Sa propre couleur"

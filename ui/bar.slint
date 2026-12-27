@@ -1,4 +1,4 @@
-import { Theme, Motion, Glass } from "theme.slint";
+import { Theme, Motion, Glass, Rim } from "theme.slint";
 import { WidgetHost, WidgetItem, WidgetStyle, PillItem } from "widgets.slint";
 import { Data, AppItem, Tile, TodoItem, DayCell, ForecastDay, PlaceItem, Line, CardState, Setting, Hour } from "data.slint";
 import { Panel, PanelData, CardKind, CardItem } from "panel.slint";
@@ -101,13 +101,24 @@ export component Bar inherits Window {
         y: root.upright ? pill.x : 4px;
         width: root.upright ? root.depth : pill.width;
         height: root.upright ? pill.width : root.depth;
-        border-radius: Theme.corner;
-        background: Theme.glass ? transparent : Theme.panel.with-alpha(Theme.solid);
-        clip: Theme.glass;
-        border-width: 1px;
-        border-color: Theme.line;
         animate x, y, width, height { duration: 340ms; easing: Motion.soft; }
-        Glass { bare: Theme.haze; }
+        // Altına düşen yumuşak gölge; barın payı dört nokta olduğu için iki ince halka.
+        for ring in [1, 2]: Rectangle {
+            x: -ring * 1px;
+            y: -ring * 1px;
+            width: parent.width + 2px * ring;
+            height: parent.height + 2px * ring;
+            border-radius: Theme.corner + ring * 1px;
+            border-width: 1px;
+            border-color: #000000.with-alpha(ring == 1 ? 20% : 9%);
+        }
+        Rectangle {
+            border-radius: Theme.corner;
+            background: Theme.glass ? transparent : Theme.panel.with-alpha(Theme.solid);
+            clip: Theme.glass;
+            Glass { bare: Theme.haze; }
+        }
+        Rim { corner: Theme.corner; }
     }
 
     // Düzenlerken sol, orta ve sağ bölgenin sınırları.

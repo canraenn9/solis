@@ -357,7 +357,11 @@ fn gallery() {
         boards.push((name.into(), [Headset, Tomorrow, Bars, Apps, Island, TaskView, Start, Explorer, QuickPanel, Clock, Tray, Todo].iter().map(tall).collect()));
     }
     boards.push(("klasik".into(), [Start, SearchBox, Apps, Tray, QuickPanel, Clock, Weather, Island].map(|k| (k, 0.0)).to_vec()));
+    for name in ["sekil", "sekil-acik", "sekil-cam", "sekil-cam-acik"] {
+        boards.push((name.into(), [Apps, Clock, QuickPanel, Volume, Ram, Net, Bars, Island, Date].map(|k| (k, 0.0)).to_vec()));
+    }
     for (name, kinds) in boards {
+        let shaped = name.starts_with("sekil");
         let editing = name == "edit";
         let bar = Bar::new().unwrap();
         tint(Theme::get(&bar));
@@ -366,7 +370,16 @@ fn gallery() {
         bar.set_editing(editing || name == "dik-duzen");
         let upright = name.starts_with("dik");
         Data::get(&bar).set_upright(upright);
-        let (width, height) = if upright { (64, 1080) } else { (1920, 40) };
+        let (width, height) = if upright { (64, 1080) } else { (1920, if shaped { 48 } else { 40 }) };
+        if shaped {
+            let theme = Theme::get(&bar);
+            theme.set_corner(20.0);
+            theme.set_glass(name.contains("cam"));
+            if name.contains("acik") {
+                theme.set_light(true);
+                theme.set_panel(slint::Color::from_rgb_u8(246, 247, 250));
+            }
+        }
         if name == "klasik" {
             Theme::get(&bar).set_strip(true);
             Theme::get(&bar).set_plain(true);
@@ -383,6 +396,7 @@ fn gallery() {
             "ustunde0" => 110.0,
             "ustunde1" => 290.0,
             "ustunde2" => 366.0,
+            _ if shaped => 110.0,
             _ => -1.0,
         };
         let aimed = Rc::new(std::cell::Cell::new(-1));
@@ -398,7 +412,14 @@ fn gallery() {
                 let mut items = vec![];
                 for ((kind, limit), width) in kinds.iter().zip(widths.borrow().iter()) {
                     let handle = (editing && kind.widths().is_some()) as i32;
-                    items.push(WidgetItem { style: kind.info().style, hue: kind.info().hue, x, shown: true, limit: *limit, handle, ..Default::default() });
+                    // Şekil örneklerinde üç widget'a elle renk verilmiştir.
+                    let color = match kind {
+                        Clock | QuickPanel if shaped => themes::Accent::Red,
+                        Ram if shaped => themes::Accent::Yellow,
+                        Bars if shaped => themes::Accent::Plain,
+                        _ => themes::Accent::Auto,
+                    };
+                    items.push(WidgetItem { style: kind.info().style, hue: color.hue().unwrap_or(kind.info().hue), x, shown: true, limit: *limit, handle, ..Default::default() });
                     x += width + if editing { 12.0 } else { 4.0 };
                 }
                 bar.set_pills(list(vec![PillItem { x: 8.0, width: x + 2.0 }]));

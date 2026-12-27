@@ -2749,3 +2749,9 @@ msgstr "ابدأ"
 
 msgid "Dosya Gezgini"
 msgstr "مستكشف الملفات"
+
+msgid "Renk"
+msgstr "اللون"
+
+msgid "Kendi rengi"
+msgstr "لونه الأصلي"

@@ -72,6 +72,12 @@ impl Kind {
         })
     }
 
+    /// Çiziminde kendi rengini kullanıyor mu? Ötekilerde renk seçmek bir şey değiştirmez.
+    pub fn has_color(self) -> bool {
+        use WidgetStyle::*;
+        !matches!(self.info().style, Start | Search | Apps | Space | Separator | Tray | Moon | Weather | Hours | Music)
+    }
+
     /// Yalnızca yazıdan oluşan, simgeye indirilemeyen widget'lar.
     pub fn is_plain(self) -> bool {
         use Kind::*;

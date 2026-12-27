@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, IconButton, Badge, Pop, Lift, WinLogo, Ring, ClockFace, MoonFace, DayPath } from "theme.slint";
+import { Theme, Rim, Motion, Icon, IconButton, Badge, Pop, Lift, WinLogo, Ring, ClockFace, MoonFace, DayPath } from "theme.slint";
 import { Data, AppItem, Tile, Hour, Equalizer } from "data.slint";
 import { SkyIcon } from "sky.slint";
 
@@ -66,9 +66,16 @@ component Cell inherits Rectangle {
     out property <bool> held: touch.pressed;
     // Farenin widget içindeki yeri.
     out property <length> pointer: touch.mouse-x;
-    border-radius: Theme.inner;
-    background: touch.pressed ? root.tint.with-alpha(10%) : touch.has-hover ? root.tint.with-alpha(16%) : transparent;
-    animate background { duration: 120ms; }
+    // Arama kutusunun kendi zemini var.
+    in property <bool> skinless;
+    if !root.skinless: Rectangle {
+        y: Theme.pod-gap;
+        height: parent.height - 2 * self.y;
+        border-radius: Theme.pod(self.width, self.height);
+        background: touch.pressed ? root.tint.with-alpha(10%) : touch.has-hover ? root.tint.with-alpha(Theme.glass ? 22% : 16%) : transparent;
+        animate background { duration: 120ms; }
+        if !Theme.plain: Rim { corner: parent.border-radius; opacity: touch.has-hover ? 1 : 0; visible: self.opacity > 0; animate opacity { duration: 120ms; } }
+    }
     touch := TouchArea {
         clicked => { Data.tile-clicked(root.index); }
         pointer-event(event) => {
@@ -124,7 +131,8 @@ component TileWidget inherits Cell {
         min-width: root.tight ? 0px : tile.chars * 7.8px;
         max-width: root.tight ? 1000px : 220px;
         overflow: elide;
-        color: tile.warn ? Theme.warning : Theme.text;
+        // Yalnızca yazıdan oluşan widget'ta seçilen renk yazının kendisindedir.
+        color: tile.warn ? Theme.warning : root.hue >= 1000 && tile.glyph == "" && tile.sub == "" ? root.tint : Theme.text;
     }
     if tile.sub != "" && !root.stacked && !root.brief: Small { text: tile.sub; tight: root.tight; }
 }
@@ -157,7 +165,7 @@ component StartWidget inherits Cell {
 
 component SearchWidget inherits Cell {
     pad: 3px;
-    background: transparent;
+    skinless: true;
     VerticalLayout {
         alignment: center;
         Rectangle {
@@ -343,6 +351,8 @@ component NetWidget inherits Cell {
 
 component BatteryGlyph inherits Rectangle {
     in property <color> tint: Theme.accent;
+    // Rengi kullanıcı seçti: şarj olurken değil hep görünür.
+    in property <bool> chosen;
     width: 24px;
     height: 12px;
     Rectangle {
@@ -357,14 +367,14 @@ component BatteryGlyph inherits Rectangle {
             width: (parent.width - 4px) * clamp(Data.battery-percent, 0, 100) / 100;
             height: parent.height - 4px;
             border-radius: 2px;
-            background: Data.battery-charging ? root.tint : Data.battery-percent <= 20 ? Theme.warning : Theme.text;
+            background: Data.battery-charging ? root.tint : Data.battery-percent <= 20 ? Theme.warning : root.chosen ? root.tint : Theme.text;
         }
     }
     Rectangle { x: 22px; width: 2px; height: 4px; border-radius: 1px; background: Theme.muted; }
 }
 
 component BatteryWidget inherits Cell {
-    VerticalLayout { alignment: center; BatteryGlyph { tint: root.tint; } }
+    VerticalLayout { alignment: center; BatteryGlyph { tint: root.tint; chosen: root.hue >= 1000; } }
     if Data.battery-present && !root.bare: Label { text: @tr("%{}", Data.battery-percent); }
     if !Data.battery-present && !root.bare: Small { text: @tr("Pil yok"); tight: root.tight; }
 }
@@ -572,8 +582,10 @@ component AppButton inherits Rectangle {
     Rectangle {
         x: 1.5px;
         width: parent.width - 3px;
+        y: Theme.pod-gap;
+        height: parent.height - 2 * self.y;
         visible: !root.lifted;
-        border-radius: Theme.inner;
+        border-radius: Theme.pod(self.width, self.height);
         background: root.joining ? Theme.accent.with-alpha(30%) : touch.pressed ? Theme.pill : app.active ? (Theme.plain ? Theme.text.with-alpha(9%) : Theme.accent.with-alpha(16%)) : transparent;
         border-width: root.joining ? 1.5px : 0px;
         border-color: Theme.accent;
@@ -581,7 +593,7 @@ component AppButton inherits Rectangle {
 
         // Dikkat isteyen uygulama birkaç kez yanıp söner, bakılana kadar renkli kalır.
         Rectangle {
-            border-radius: Theme.inner;
+            border-radius: parent.border-radius;
             background: Theme.warning.with-alpha(38%);
             border-width: 1px;
             border-color: Theme.warning.with-alpha(70%);
@@ -591,11 +603,12 @@ component AppButton inherits Rectangle {
 
         // Simgenin kendi renginden, alttan vuran ışık.
         Rectangle {
-            border-radius: Theme.inner;
+            border-radius: parent.border-radius;
             background: @linear-gradient(0deg, root.glow.with-alpha(46%) 0%, root.glow.with-alpha(10%) 100%);
             opacity: root.away != 0 ? 0 : Theme.plain ? 0.3 : 1;
             animate opacity { duration: 140ms; }
         }
+        if !Theme.plain: Rim { corner: parent.border-radius; opacity: root.away == 0 ? 1 : app.active ? 0.7 : 0; visible: self.opacity > 0; animate opacity { duration: 140ms; } }
 
         AppFace {
             y: root.away == 0 && !touch.pressed && !Theme.plain ? -2px : 0px;
@@ -607,8 +620,9 @@ component AppButton inherits Rectangle {
 
         if app.progress-state != 0: Rectangle {
             property <color> ink: app.progress-state == 4 ? Theme.bad : app.progress-state == 8 ? Theme.warning : Theme.good;
-            y: parent.height - self.height - 1px;
-            width: 28px;
+            y: parent.height - self.height - (Theme.plain ? 1px : 2px);
+            // Hap biçimli zeminin alt kavisine sığar.
+            width: Theme.plain ? 28px : 20px;
             height: 4px;
             border-radius: 2px;
             background: Theme.track;
@@ -621,8 +635,8 @@ component AppButton inherits Rectangle {
             }
             // Ne kadar kaldığı bilinmiyor: üç kısa parça.
             for i in app.progress-state == 1 ? 3 : 0: Rectangle {
-                x: i * 10px;
-                width: 8px;
+                x: i * (Theme.plain ? 10px : 7px);
+                width: Theme.plain ? 8px : 6px;
                 border-radius: 2px;
                 background: parent.ink;
             }
@@ -810,9 +824,10 @@ component IslandWidget inherits Rectangle {
         border-radius: self.height / 2;
         background: Data.timer-over ? Theme.accent : root.surface;
         border-width: 1px;
-        border-color: root.hovered ? Theme.hover : Theme.line;
+        border-color: root.hovered ? Theme.hover : Theme.plain ? Theme.line : transparent;
         clip: true;
         animate border-color { duration: 200ms; }
+        if !Theme.plain: Rim { corner: parent.border-radius; }
 
         touch := TouchArea {
             clicked => { if (Data.timer-over) { Data.timer-cancel(); } }
@@ -953,8 +968,9 @@ component UprightIsland inherits Rectangle {
     border-radius: min(18px, self.width / 2);
     background: Data.timer-over ? Theme.accent : root.surface;
     border-width: 1px;
-    border-color: root.hovered ? Theme.hover : Theme.line;
+    border-color: root.hovered ? Theme.hover : Theme.plain ? Theme.line : transparent;
     animate border-color { duration: 200ms; }
+    if !Theme.plain: Rim { corner: root.border-radius; }
 
     touch := TouchArea {
         clicked => { if (Data.timer-over) { Data.timer-cancel(); } }
@@ -1081,7 +1097,7 @@ component UprightWidget inherits VerticalLayout {
                 if root.style == WidgetStyle.analog: ClockFace { hour: Data.hour; minute: Data.minute; tint: cell.tint; }
                 if root.style == WidgetStyle.weather: SkyIcon { sky: tile.value; width: 24px; height: 24px; }
                 if root.style == WidgetStyle.moon: MoonFace { width: 20px; height: 20px; phase: tile.value; }
-                if root.style == WidgetStyle.battery: BatteryGlyph { tint: cell.tint; }
+                if root.style == WidgetStyle.battery: BatteryGlyph { tint: cell.tint; chosen: item.hue >= 1000; }
                 if root.style == WidgetStyle.tray: Lift { glyph: "\u{E70E}"; size: 12px; tint: cell.has-hover ? Theme.text : Theme.muted; up: cell.has-hover; }
                 if root.style == WidgetStyle.quick && !Theme.plain: Lift { glyph: "\u{E9E9}"; tint: cell.tint; up: cell.has-hover; }
                 if root.style == WidgetStyle.quick && Theme.plain: VerticalLayout {
@@ -1177,12 +1193,12 @@ component UprightWidget inherits VerticalLayout {
                 }
             }
             if root.style == WidgetStyle.net: Caption { text: "\u{2193} " + tile.text; font-size: 9px; }
-            if root.style == WidgetStyle.net: Caption { text: "\u{2191} " + tile.sub; font-size: 9px; color: Theme.muted; }
+            if root.style == WidgetStyle.net: Caption { text: "\u{2191} " + tile.sub; font-size: 9px; color: item.hue >= 1000 ? cell.tint : Theme.muted; }
             for hour[i] in root.style == WidgetStyle.hours ? Data.hours : []: VerticalLayout {
                 if i < 3: Caption { text: hour.name; font-size: 9px; color: Theme.muted; }
                 if i < 3: HorizontalLayout { alignment: center; spacing: 3px; SkyIcon { sky: hour.sky; width: 16px; height: 16px; } Text { text: hour.degrees; color: Theme.text; font-size: 11px; font-weight: 600; vertical-alignment: center; } }
             }
-            if cell.worded && tile.text != "": Caption { text: tile.text; color: tile.warn && root.style != WidgetStyle.quote ? Theme.warning : Theme.text; font-size: root.style == WidgetStyle.date ? 17px : cell.drawn ? 11px : 13px; }
+            if cell.worded && tile.text != "": Caption { text: tile.text; color: tile.warn && root.style != WidgetStyle.quote ? Theme.warning : item.hue >= 1000 && !cell.drawn && tile.sub == "" ? cell.tint : Theme.text; font-size: root.style == WidgetStyle.date ? 17px : cell.drawn ? 11px : 13px; }
             if root.style == WidgetStyle.battery: Caption { text: Data.battery-present ? @tr("%{}", Data.battery-percent) : @tr("Pil yok"); }
             if root.style == WidgetStyle.tile && tile.sub != "": Caption { text: tile.sub; font-size: 9px; font-weight: 500; color: tile.glyph == "" ? cell.tint : Theme.muted; }
         }

@@ -1,7 +1,7 @@
 //! Aramanın kaynakları: kurulu uygulamalar ve Windows ayarları. Uygulama
 //! listesi ve simgeler ayrı iş parçacığında okunur.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, mpsc};
@@ -255,7 +255,7 @@ pub fn id_of(program: &str) -> Option<String> {
     name(items.iter().find(mine)?, SIGDN_PARENTRELATIVEPARSING)
 }
 
-type IconJob = (Vec<String>, Box<dyn Fn(String, Option<Pixels>) + Send>);
+type IconJob = (VecDeque<String>, Box<dyn Fn(String, Option<Pixels>) + Send>);
 
 /// Verilen kabuk adlarının simgelerini tek bir STA iş parçacığında sırayla okur;
 /// eşzamanlı `GetImage` çağrıları Windows'tan `E_PENDING` dönebiliyor.
@@ -263,16 +263,25 @@ pub fn icons(names: Vec<String>, each: impl Fn(String, Option<Pixels>) + Send + 
     static QUEUE: LazyLock<mpsc::Sender<IconJob>> = LazyLock::new(|| {
         let (send, receive) = mpsc::channel::<IconJob>();
         worker(move || {
-            while let Ok((names, each)) = receive.recv() {
-                for name in names {
-                    let pixels = icon::shell_pixels(&name, 48);
-                    each(name, pixels);
+            // Her istekten sırayla bir simge okunur: aramanın yüzlerce simgesi
+            // barınkileri bekletmez.
+            let mut jobs = VecDeque::new();
+            loop {
+                if jobs.is_empty() {
+                    let Ok(job) = receive.recv() else { return };
+                    jobs.push_back(job);
                 }
+                jobs.extend(receive.try_iter());
+                let Some((mut names, each)): Option<IconJob> = jobs.pop_front() else { continue };
+                let Some(name) = names.pop_front() else { continue };
+                let pixels = icon::shell_pixels(&name, 48);
+                each(name, pixels);
+                jobs.push_back((names, each));
             }
         });
         send
     });
-    let _ = QUEUE.send((names, Box::new(each)));
+    let _ = QUEUE.send((names.into(), Box::new(each)));
 }
 
 pub struct Setting {

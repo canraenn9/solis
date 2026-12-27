@@ -129,37 +129,38 @@ pub fn header(width: i32, height: i32) -> BITMAPINFO {
 const BYTES: usize = (SIZE_PX * SIZE_PX * 4) as usize;
 
 fn shell_image(name: &str) -> Option<Image> {
-    shell_pixels(name, SIZE_PX).map(Image::from_rgba8_premultiplied)
+    square(name, SIZE_PX, SIIGBF_ICONONLY, 1).map(Image::from_rgba8_premultiplied)
 }
 
-/// Dosyanın veya `shell:` adının simgesi. Her iş parçacığından çağrılabilir.
+/// Dosyanın veya `shell:` adının simgesi. Windows hazır değilse kısa süre bekler;
+/// arayüzün iş parçacığından çağrılmaz.
 pub fn shell_pixels(name: &str, size: i32) -> Option<Pixels> {
-    square(name, size, SIIGBF_ICONONLY)
+    square(name, size, SIIGBF_ICONONLY, 3)
 }
 
 /// Resim dosyasının ortasından kare bir küçük görüntü.
 pub fn thumbnail(path: &str, size: i32) -> Option<Pixels> {
-    square(path, size, SIIGBF_CROPTOSQUARE)
+    square(path, size, SIIGBF_CROPTOSQUARE, 1)
 }
 
 /// `E_PENDING`: kabuk simgeyi henüz hazırlamadı.
 const E_PENDING: HRESULT = HRESULT(0x8000_000Au32 as i32);
 
-fn get_image(factory: &IShellItemImageFactory, size: i32, flags: SIIGBF) -> Option<HBITMAP> {
-    for attempt in 0..3 {
+fn get_image(factory: &IShellItemImageFactory, size: i32, flags: SIIGBF, tries: u32) -> Option<HBITMAP> {
+    for attempt in 1..=tries {
         match unsafe { factory.GetImage(SIZE { cx: size, cy: size }, flags) } {
             Ok(bitmap) => return Some(bitmap),
-            Err(e) if e.code() == E_PENDING && attempt < 2 => std::thread::sleep(std::time::Duration::from_millis(25)),
+            Err(e) if e.code() == E_PENDING && attempt < tries => std::thread::sleep(std::time::Duration::from_millis(25)),
             Err(_) => return None,
         }
     }
     None
 }
 
-fn square(name: &str, size: i32, flags: SIIGBF) -> Option<Pixels> {
+fn square(name: &str, size: i32, flags: SIIGBF, tries: u32) -> Option<Pixels> {
     unsafe {
         let factory: IShellItemImageFactory = SHCreateItemFromParsingName(&HSTRING::from(name), None).ok()?;
-        let bitmap = get_image(&factory, size, flags)?;
+        let bitmap = get_image(&factory, size, flags, tries)?;
         let dc = CreateCompatibleDC(None);
         let mut pixels = vec![0u8; (size * size * 4) as usize];
         let mut info = header(size, size);

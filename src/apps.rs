@@ -21,6 +21,8 @@ use crate::{AppItem, icon, popup};
 
 /// `HSHELL_REDRAW`, pencere dikkat isterken gelen biçimi.
 const HSHELL_FLASH: u32 = HSHELL_REDRAW | 0x8000;
+/// Windows bir simgeyi veremediyse yeniden denemeden önceki bekleme.
+const FACE_RETRY: Duration = Duration::from_secs(4);
 const LOOK_AGAIN: Duration = Duration::from_secs(60);
 
 struct Window {
@@ -221,6 +223,22 @@ pub struct Apps {
 
 thread_local! {
     static APPS: OnceCell<Rc<Apps>> = const { OnceCell::new() };
+}
+
+/// Sabitlenmiş programın simgesini okur; Windows veremezse `left` kez daha dener.
+fn read_face(program: String, left: u32) {
+    crate::catalog::icons(vec![program], move |program, pixels| {
+        // Uygulamanın geri kalanı beklenmez: bar ondan önce görünür.
+        let _ = slint::invoke_from_event_loop(move || match pixels {
+            Some(pixels) => with(|apps| {
+                apps.pin_faces.borrow_mut().insert(program, Face::of(&Image::from_rgba8_premultiplied(pixels)));
+                apps.publish();
+                crate::with_app(crate::folders::refresh);
+            }),
+            None if left > 0 => Timer::single_shot(FACE_RETRY, move || read_face(program, left - 1)),
+            None => {}
+        });
+    });
 }
 
 impl Apps {
@@ -540,18 +558,7 @@ impl Apps {
             return face.clone();
         }
         self.pin_faces.borrow_mut().insert(program.to_owned(), Face::default());
-        crate::catalog::icons(vec![program.to_owned()], |program, pixels| {
-            // Uygulamanın geri kalanı beklenmez: bar ondan önce görünür.
-            let _ = slint::invoke_from_event_loop(move || {
-                with(|apps| {
-                    if let Some(pixels) = pixels {
-                        apps.pin_faces.borrow_mut().insert(program, Face::of(&Image::from_rgba8_premultiplied(pixels)));
-                        apps.publish();
-                        crate::with_app(crate::folders::refresh);
-                    }
-                });
-            });
-        });
+        read_face(program.to_owned(), 3);
         Face::default()
     }
 
