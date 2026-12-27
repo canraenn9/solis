@@ -3,8 +3,7 @@
 use std::ffi::c_void;
 
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
-use windows::Win32::Foundation::PROPERTYKEY;
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, SIZE, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, PROPERTYKEY, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
 use windows::Win32::Storage::Packaging::Appx::GetApplicationUserModelId;
@@ -14,7 +13,7 @@ use windows::Win32::System::Threading::*;
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::UI::Shell::{IShellItemImageFactory, SHCreateItemFromParsingName, SIIGBF, SIIGBF_CROPTOSQUARE, SIIGBF_ICONONLY};
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{HSTRING, PWSTR};
+use windows::core::{HRESULT, HSTRING, PWSTR};
 
 const SIZE_PX: i32 = 32;
 /// Pencere simgelerinin arayüzdeki boyu.
@@ -143,10 +142,24 @@ pub fn thumbnail(path: &str, size: i32) -> Option<Pixels> {
     square(path, size, SIIGBF_CROPTOSQUARE)
 }
 
+/// `E_PENDING`: kabuk simgeyi henüz hazırlamadı.
+const E_PENDING: HRESULT = HRESULT(0x8000_000Au32 as i32);
+
+fn get_image(factory: &IShellItemImageFactory, size: i32, flags: SIIGBF) -> Option<HBITMAP> {
+    for attempt in 0..3 {
+        match unsafe { factory.GetImage(SIZE { cx: size, cy: size }, flags) } {
+            Ok(bitmap) => return Some(bitmap),
+            Err(e) if e.code() == E_PENDING && attempt < 2 => std::thread::sleep(std::time::Duration::from_millis(25)),
+            Err(_) => return None,
+        }
+    }
+    None
+}
+
 fn square(name: &str, size: i32, flags: SIIGBF) -> Option<Pixels> {
     unsafe {
         let factory: IShellItemImageFactory = SHCreateItemFromParsingName(&HSTRING::from(name), None).ok()?;
-        let bitmap = factory.GetImage(SIZE { cx: size, cy: size }, flags).ok()?;
+        let bitmap = get_image(&factory, size, flags)?;
         let dc = CreateCompatibleDC(None);
         let mut pixels = vec![0u8; (size * size * 4) as usize];
         let mut info = header(size, size);

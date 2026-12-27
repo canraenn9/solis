@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{LazyLock, Mutex, mpsc};
 use std::thread;
 use std::time::SystemTime;
 
@@ -255,14 +255,24 @@ pub fn id_of(program: &str) -> Option<String> {
     name(items.iter().find(mine)?, SIGDN_PARENTRELATIVEPARSING)
 }
 
-/// Verilen kabuk adlarının simgelerini sırayla okur.
+type IconJob = (Vec<String>, Box<dyn Fn(String, Option<Pixels>) + Send>);
+
+/// Verilen kabuk adlarının simgelerini tek bir STA iş parçacığında sırayla okur;
+/// eşzamanlı `GetImage` çağrıları Windows'tan `E_PENDING` dönebiliyor.
 pub fn icons(names: Vec<String>, each: impl Fn(String, Option<Pixels>) + Send + 'static) {
-    worker(move || {
-        for name in names {
-            let pixels = icon::shell_pixels(&name, 48);
-            each(name, pixels);
-        }
+    static QUEUE: LazyLock<mpsc::Sender<IconJob>> = LazyLock::new(|| {
+        let (send, receive) = mpsc::channel::<IconJob>();
+        worker(move || {
+            while let Ok((names, each)) = receive.recv() {
+                for name in names {
+                    let pixels = icon::shell_pixels(&name, 48);
+                    each(name, pixels);
+                }
+            }
+        });
+        send
     });
+    let _ = QUEUE.send((names, Box::new(each)));
 }
 
 pub struct Setting {
@@ -373,5 +383,29 @@ mod tests {
         if std::env::var_os("SOLIS_LISTE").is_some() {
             all.iter().for_each(|p| println!("{} | {}", p.name, p.id));
         }
+    }
+
+    #[test]
+    fn burst_icon_requests_all_resolve() {
+        let windir = std::env::var("windir").unwrap();
+        let exes = [
+            format!("{windir}\\explorer.exe"),
+            format!("{windir}\\notepad.exe"),
+            format!("{windir}\\System32\\cmd.exe"),
+            format!("{windir}\\System32\\taskmgr.exe"),
+        ];
+        let (send, receive) = mpsc::channel();
+        for _ in 0..4 {
+            for exe in &exes {
+                let send = send.clone();
+                icons(vec![exe.clone()], move |name, pixels| {
+                    send.send((name, pixels.is_some())).unwrap();
+                });
+            }
+        }
+        drop(send);
+        let results: Vec<_> = receive.iter().collect();
+        assert_eq!(results.len(), exes.len() * 4);
+        assert!(results.iter().all(|(_, ok)| *ok), "eksik simge: {results:?}");
     }
 }
