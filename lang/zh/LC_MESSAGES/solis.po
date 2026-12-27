@@ -1154,9 +1154,6 @@ msgstr "{} 个窗口"
 msgid "Düzene ad ver, Enter'a bas"
 msgstr "为布局命名，按 Enter"
 
-msgid "Pencerelerini yerleştir ve bir ad yaz. Tıklayınca hepsi aynı yere döner, kapalı olanlar açılır."
-msgstr "排好窗口并输入名称。点击一次即可全部归位，并打开已关闭的窗口。"
-
 msgid "Yalnızca bu ekran"
 msgstr "仅电脑屏幕"
 
@@ -2018,9 +2015,6 @@ msgstr "剪贴板中的文字。仅保存在内存中，点击查看历史记录
 msgid "Not"
 msgstr "笔记"
 
-msgid "Not defterin. Tıkla, yaz, kendiliğinden kaydolur."
-msgstr "你的记事本。点击即写，自动保存。"
-
 msgid "Su"
 msgstr "喝水"
 
@@ -2282,9 +2276,6 @@ msgstr "上一首、暂停、下一首。"
 msgid "Windows ayarlarını açar."
 msgstr "打开 Windows 设置。"
 
-msgid "Windows'un bildirim merkezini açar."
-msgstr "打开 Windows 通知中心。"
-
 msgid "Bilgisayarı kilitler."
 msgstr "锁定电脑。"
 
@@ -2302,9 +2293,6 @@ msgstr "剪贴板历史记录"
 
 msgid "Kopyaladıklarının listesini açar."
 msgstr "打开你复制过的内容列表。"
-
-msgid "Emoji penceresini açar."
-msgstr "打开表情符号面板。"
 
 msgid "Şifre üret"
 msgstr "生成密码"
@@ -2326,9 +2314,6 @@ msgstr "拿不定主意时点一下：是还是否？"
 
 msgid "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç."
 msgstr "工作、游戏、学习：各有一套任务栏。滚轮切换，点击查看列表。"
-
-msgid "Pencerelerin yerini sakla, tek tıkla geri getir."
-msgstr "保存窗口位置，一键恢复。"
 
 msgid "Dosya rafı"
 msgstr "文件架"
@@ -2431,12 +2416,6 @@ msgstr "{} 的任务"
 
 msgid "Liste boş."
 msgstr "列表为空。"
-
-msgid "Bu gün boş. Aşağıya yaz, istersen saatiyle başla."
-msgstr "这一天没有安排。在下方输入，可以时间开头。"
-
-msgid "Yeni iş. Saatli olsun dersen: 14:30 toplantı"
-msgstr "新任务。带时间：14:30 会议"
 
 msgid "Aklındakini yaz, kendiliğinden kaydolur."
 msgstr "写下你的想法，自动保存。"
@@ -2960,47 +2939,11 @@ msgstr "读取 Windows 通知的权限已关闭"
 msgid "{} bildirim"
 msgstr "{} 条通知"
 
-msgid "Telefondaki KDE Connect eski, önce onu güncelle"
-msgstr "手机上的 KDE Connect 版本过旧，请先更新"
-
-msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
-msgstr "无法建立连接，此电脑上可能也在运行 KDE Connect"
-
-msgid "Telefon eşleşmeyi kaldırdı"
-msgstr "手机已取消配对"
-
-msgid "Telefon isteği kabul etmedi"
-msgstr "手机未接受请求"
-
-msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
-msgstr "手机与电脑的时间不一致，配对失败"
-
-msgid "Telefon çalıyor"
-msgstr "手机正在响铃"
-
-msgid "Telefon bağlı değil"
-msgstr "手机未连接"
-
-msgid "Telefon cevap vermedi"
-msgstr "手机没有响应"
-
 msgid "Gönderildi"
 msgstr "已发送"
 
-msgid "Dosya gönderilemedi"
-msgstr "无法发送文件"
-
 msgid "Gönderiliyor"
 msgstr "正在发送"
-
-msgid "Telefon dosyayı almadı"
-msgstr "手机未接收文件"
-
-msgid "{} dosya gönderildi"
-msgstr "已发送 {} 个文件"
-
-msgid "%{} · şarj oluyor"
-msgstr "{}% · 充电中"
 
 msgid "Sunucu bulunamadı"
 msgstr "找不到服务器"
@@ -3037,9 +2980,6 @@ msgstr "{} 封新邮件"
 
 msgid "Ekler: {}"
 msgstr "附件：{}"
-
-msgid "{} için cevap yaz"
-msgstr "回复 {}"
 
 msgid "Gönder"
 msgstr "发送"
@@ -3092,48 +3032,6 @@ msgstr "回复"
 msgid "Yazını buraya yaz"
 msgstr "在此输入内容"
 
-msgid "Telefonunu bağla"
-msgstr "连接您的手机"
-
-msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
-msgstr "在手机上安装并打开 KDE Connect，连接同一网络。一切都留在您的家庭网络内。"
-
-msgid "Telefonu ara"
-msgstr "查找手机"
-
-msgid "Uygulamayı bul"
-msgstr "获取应用"
-
-msgid "Telefon aranıyor"
-msgstr "正在查找手机"
-
-msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
-msgstr "在手机上打开 KDE Connect。若 Windows 询问网络访问权限，请允许。点击找到的手机。"
-
-msgid "Telefonda da bu kod yazıyorsa orada kabul et"
-msgstr "若手机显示相同代码，请在手机上接受"
-
-msgid "Telefonda da bu kod yazıyorsa kabul et"
-msgstr "若手机显示相同代码，请接受"
-
-msgid "Kabul et"
-msgstr "接受"
-
-msgid "Eşleşmeyi kaldır"
-msgstr "取消配对"
-
-msgid "Telefonu çaldır"
-msgstr "让手机响铃"
-
-msgid "Dosya gönder"
-msgstr "发送文件"
-
-msgid "Telefonda bildirim yok"
-msgstr "手机上没有通知"
-
-msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
-msgstr "在手机上打开 KDE Connect，会自动连接"
-
 msgid "Her şeye baktın"
 msgstr "已全部看完"
 
@@ -3155,23 +3053,17 @@ msgstr "打开权限页面"
 msgid "Bildirimi kaldır"
 msgstr "移除通知"
 
-msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
-msgstr "电脑、手机和邮件的通知集中一处。"
+msgid "Bilgisayarın ve postanın bildirimleri tek yerde."
+msgstr "电脑和邮件的通知集中在一处。"
 
 msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
 msgstr "您的收件箱：阅读、回复、写新邮件。"
-
-msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
-msgstr "回复消息、让手机响铃、发送文件。"
 
 msgid "Emoji, GIF ve sembol penceresini açar."
 msgstr "打开表情、GIF 和符号窗口。"
 
 msgid "Posta"
 msgstr "邮件"
-
-msgid "Telefon"
-msgstr "手机"
 
 msgid "Bilgisayar"
 msgstr "电脑"
@@ -3193,27 +3085,3 @@ msgstr "提醒"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "什么时候？例如 明天 9:00"
-
-msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
-msgstr "在这里查看通知、发送文件，找不到时让它响铃。"
-
-msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
-msgstr "在 Windows 的蓝牙页面添加 iPhone，在手机上允许通知，然后连接。Apple 不允许回复。"
-
-msgid "Bluetooth sayfasını aç"
-msgstr "打开蓝牙页面"
-
-msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
-msgstr "要发送文件和响铃，iPhone 上必须打开 KDE Connect。"
-
-msgid "Bağla"
-msgstr "连接"
-
-msgid "iPhone yakına gelince kendiliğinden bağlanır"
-msgstr "iPhone 靠近时自动连接"
-
-msgid "iPhone aranıyor"
-msgstr "正在查找 iPhone"
-
-msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
-msgstr "未找到 iPhone。请在蓝牙页面配对，在手机上允许通知，然后重试。"

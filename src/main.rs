@@ -20,7 +20,6 @@ macro_rules! fit {
 mod lang;
 mod almanac;
 mod appbar;
-mod apple;
 mod appearance;
 mod apps;
 mod audio;
@@ -38,7 +37,6 @@ mod clips;
 mod emoji;
 mod gifs;
 mod inbox;
-mod link;
 mod mail;
 mod mime;
 mod tls;
@@ -217,7 +215,6 @@ struct App {
     snippets: Snippets,
     usage: usage::Usage,
     mail: mail::Post,
-    link: link::Link,
     inbox: inbox::Inbox,
     studio: StudioBox,
     tuck: Tuck,
@@ -445,7 +442,6 @@ async fn setup(dir: PathBuf) -> Result<(), Box<dyn Error>> {
         snippets: Snippets::new(&dir),
         usage: usage::Usage::new(&dir),
         mail: mail::Post::new(&dir),
-        link: link::Link::new(&dir),
         inbox: inbox::Inbox::default(),
         studio,
         tuck: Tuck::default(),
@@ -474,7 +470,6 @@ async fn setup(dir: PathBuf) -> Result<(), Box<dyn Error>> {
         app.show_bar()?;
         app.board.refresh();
         app.mail.start();
-        app.link.start(app);
         app.tuck.sync(app);
         app.twins.sync(app);
         if let Some(welcome) = app.welcome.borrow().as_ref() {

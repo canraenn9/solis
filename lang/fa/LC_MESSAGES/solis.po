@@ -1154,9 +1154,6 @@ msgstr "‏{} پنجره"
 msgid "Düzene ad ver, Enter'a bas"
 msgstr "نام چیدمان را بنویسید، Enter را بزنید"
 
-msgid "Pencerelerini yerleştir ve bir ad yaz. Tıklayınca hepsi aynı yere döner, kapalı olanlar açılır."
-msgstr "پنجره‌ها را بچینید و نامی بنویسید. با یک کلیک همه به جای خود برمی‌گردند و بسته‌ها باز می‌شوند."
-
 msgid "Yalnızca bu ekran"
 msgstr "فقط صفحه رایانه"
 
@@ -2018,9 +2015,6 @@ msgstr "متن بریده‌دان. فقط در حافظه می‌ماند، ب�
 msgid "Not"
 msgstr "یادداشت"
 
-msgid "Not defterin. Tıkla, yaz, kendiliğinden kaydolur."
-msgstr "دفترچه شما. کلیک کنید و بنویسید، خودش ذخیره می‌شود."
-
 msgid "Su"
 msgstr "آب"
 
@@ -2282,9 +2276,6 @@ msgstr "قبلی، مکث، بعدی."
 msgid "Windows ayarlarını açar."
 msgstr "تنظیمات ویندوز را باز می‌کند."
 
-msgid "Windows'un bildirim merkezini açar."
-msgstr "مرکز اعلان ویندوز را باز می‌کند."
-
 msgid "Bilgisayarı kilitler."
 msgstr "رایانه را قفل می‌کند."
 
@@ -2302,9 +2293,6 @@ msgstr "تاریخچه بریده‌دان"
 
 msgid "Kopyaladıklarının listesini açar."
 msgstr "فهرست رونوشت‌های شما را باز می‌کند."
-
-msgid "Emoji penceresini açar."
-msgstr "پنل ایموجی را باز می‌کند."
 
 msgid "Şifre üret"
 msgstr "ساخت گذرواژه"
@@ -2326,9 +2314,6 @@ msgstr "وقتی دو دل هستید کلیک کنید: بله یا نه؟"
 
 msgid "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç."
 msgstr "کار، بازی، مدرسه: برای هر کدام یک نوار. چرخ برای تعویض، کلیک برای فهرست."
-
-msgid "Pencerelerin yerini sakla, tek tıkla geri getir."
-msgstr "جای پنجره‌ها را ذخیره کنید و با یک کلیک برگردانید."
 
 msgid "Dosya rafı"
 msgstr "قفسه پرونده"
@@ -2431,12 +2416,6 @@ msgstr "کار برای {}"
 
 msgid "Liste boş."
 msgstr "فهرست خالی است."
-
-msgid "Bu gün boş. Aşağıya yaz, istersen saatiyle başla."
-msgstr "این روز خالی است. پایین بنویسید، اگر خواستید با ساعت شروع کنید."
-
-msgid "Yeni iş. Saatli olsun dersen: 14:30 toplantı"
-msgstr "کار تازه. با ساعت: 14:30 جلسه"
 
 msgid "Aklındakini yaz, kendiliğinden kaydolur."
 msgstr "هرچه در ذهن دارید بنویسید، خودش ذخیره می‌شود."
@@ -2960,47 +2939,11 @@ msgstr "اجازهٔ خواندن اعلان‌های ویندوز خاموش ا
 msgid "{} bildirim"
 msgstr "{} اعلان"
 
-msgid "Telefondaki KDE Connect eski, önce onu güncelle"
-msgstr "KDE Connect گوشی قدیمی است، اول آن را به‌روز کن"
-
-msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
-msgstr "اتصال باز نشد، شاید KDE Connect روی این رایانه هم باز باشد"
-
-msgid "Telefon eşleşmeyi kaldırdı"
-msgstr "گوشی جفت‌سازی را لغو کرد"
-
-msgid "Telefon isteği kabul etmedi"
-msgstr "گوشی درخواست را نپذیرفت"
-
-msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
-msgstr "ساعت گوشی با رایانه فرق دارد، جفت‌سازی نشد"
-
-msgid "Telefon çalıyor"
-msgstr "گوشی زنگ می‌خورد"
-
-msgid "Telefon bağlı değil"
-msgstr "گوشی وصل نیست"
-
-msgid "Telefon cevap vermedi"
-msgstr "گوشی پاسخ نداد"
-
 msgid "Gönderildi"
 msgstr "فرستاده شد"
 
-msgid "Dosya gönderilemedi"
-msgstr "فایل فرستاده نشد"
-
 msgid "Gönderiliyor"
 msgstr "در حال فرستادن"
-
-msgid "Telefon dosyayı almadı"
-msgstr "گوشی فایل را نگرفت"
-
-msgid "{} dosya gönderildi"
-msgstr "{} فایل فرستاده شد"
-
-msgid "%{} · şarj oluyor"
-msgstr "{}٪ · در حال شارژ"
 
 msgid "Sunucu bulunamadı"
 msgstr "سرور پیدا نشد"
@@ -3037,9 +2980,6 @@ msgstr "{} نامهٔ تازه"
 
 msgid "Ekler: {}"
 msgstr "پیوست‌ها: {}"
-
-msgid "{} için cevap yaz"
-msgstr "پاسخ به {}"
 
 msgid "Gönder"
 msgstr "فرستادن"
@@ -3092,48 +3032,6 @@ msgstr "پاسخ"
 msgid "Yazını buraya yaz"
 msgstr "پیامت را اینجا بنویس"
 
-msgid "Telefonunu bağla"
-msgstr "گوشی‌ات را وصل کن"
-
-msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
-msgstr "KDE Connect را روی گوشی نصب و باز کن، در همان شبکه. همه‌چیز داخل شبکهٔ خانه می‌ماند."
-
-msgid "Telefonu ara"
-msgstr "جست‌وجوی گوشی"
-
-msgid "Uygulamayı bul"
-msgstr "دریافت برنامه"
-
-msgid "Telefon aranıyor"
-msgstr "در جست‌وجوی گوشی"
-
-msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
-msgstr "KDE Connect را روی گوشی باز کن. اگر ویندوز اجازهٔ شبکه خواست، بده. روی گوشی پیداشده کلیک کن."
-
-msgid "Telefonda da bu kod yazıyorsa orada kabul et"
-msgstr "اگر گوشی همین کد را نشان می‌دهد، همان‌جا بپذیر"
-
-msgid "Telefonda da bu kod yazıyorsa kabul et"
-msgstr "اگر گوشی همین کد را نشان می‌دهد، بپذیر"
-
-msgid "Kabul et"
-msgstr "پذیرفتن"
-
-msgid "Eşleşmeyi kaldır"
-msgstr "لغو جفت‌سازی"
-
-msgid "Telefonu çaldır"
-msgstr "زنگ زدن گوشی"
-
-msgid "Dosya gönder"
-msgstr "فرستادن فایل"
-
-msgid "Telefonda bildirim yok"
-msgstr "اعلانی روی گوشی نیست"
-
-msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
-msgstr "KDE Connect را روی گوشی باز کن، خودش وصل می‌شود"
-
 msgid "Her şeye baktın"
 msgstr "همه را دیده‌ای"
 
@@ -3155,23 +3053,17 @@ msgstr "باز کردن صفحهٔ اجازه"
 msgid "Bildirimi kaldır"
 msgstr "برداشتن اعلان"
 
-msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
-msgstr "اعلان‌های رایانه، گوشی و ایمیل در یک جا."
+msgid "Bilgisayarın ve postanın bildirimleri tek yerde."
+msgstr "اعلان‌های رایانه و ایمیل در یک جا."
 
 msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
 msgstr "صندوق ورودی: بخوان، پاسخ بده، نامهٔ تازه بنویس."
-
-msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
-msgstr "به پیام‌ها پاسخ بده، گوشی را زنگ بزن، فایل بفرست."
 
 msgid "Emoji, GIF ve sembol penceresini açar."
 msgstr "پنجرهٔ ایموجی، GIF و نمادها را باز می‌کند."
 
 msgid "Posta"
 msgstr "ایمیل"
-
-msgid "Telefon"
-msgstr "گوشی"
 
 msgid "Bilgisayar"
 msgstr "رایانه"
@@ -3193,27 +3085,3 @@ msgstr "یادآوری"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "کی؟ مثلاً فردا 9:00"
-
-msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
-msgstr "اعلان‌هایش را اینجا ببین، فایل بفرست و اگر گم شد زنگش بزن."
-
-msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
-msgstr "آیفون را از صفحهٔ بلوتوث ویندوز اضافه کن، در گوشی اجازهٔ اعلان بده و بعد وصل شو. اپل اجازهٔ پاسخ نمی‌دهد."
-
-msgid "Bluetooth sayfasını aç"
-msgstr "باز کردن صفحهٔ بلوتوث"
-
-msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
-msgstr "برای فرستادن فایل و زنگ زدن، KDE Connect باید در آیفون باز باشد."
-
-msgid "Bağla"
-msgstr "وصل کن"
-
-msgid "iPhone yakına gelince kendiliğinden bağlanır"
-msgstr "وقتی آیفون نزدیک شود خودش وصل می‌شود"
-
-msgid "iPhone aranıyor"
-msgstr "در جستجوی آیفون"
-
-msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
-msgstr "آیفون پیدا نشد. از صفحهٔ بلوتوث جفتش کن، در گوشی اجازهٔ اعلان بده و دوباره امتحان کن."

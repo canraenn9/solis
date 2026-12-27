@@ -1,7 +1,8 @@
-//! Şifreli bağlantı, Windows'un kendi katmanıyla (Schannel). Posta sunucuları
-//! ve telefon kullanır. Okuma ve yazma ayrı iş parçacıklarına bölünebilir.
+//! Şifreli bağlantı, Windows'un kendi katmanıyla (Schannel). Posta sunucularıyla
+//! kullanılır. Okuma ve yazma ayrı iş parçacıklarına bölünebilir.
+// Sertifikalı taraf ve sunucu yalnızca sınamalardaki sahte posta sunucusu için.
+#![cfg_attr(not(test), allow(dead_code))]
 
-use std::ffi::c_void;
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::sync::Arc;
@@ -24,7 +25,7 @@ fn failed(code: HRESULT) -> io::Error {
     wrong(format!("{} ({:#x})", error.message(), code.0))
 }
 
-/// Bilgisayarın telefona kendini tanıttığı sertifika. Özel anahtarı Windows'un
+/// Sınama sunucusunun kendini tanıttığı sertifika. Özel anahtarı Windows'un
 /// anahtar deposunda durur ve dışarı verilmez.
 pub struct Identity(*mut CERT_CONTEXT);
 
@@ -97,41 +98,12 @@ unsafe fn sign(name: &str, key: NCRYPT_KEY_HANDLE) -> windows::core::Result<*mut
         CertStrToNameW(X509_ASN_ENCODING, &subject, CERT_X500_NAME_STR, None, Some(encoded.as_mut_ptr()), &mut size, None)?;
         let subject = CRYPT_INTEGER_BLOB { cbData: size, pbData: encoded.as_mut_ptr() };
         let algorithm = CRYPT_ALGORITHM_IDENTIFIER { pszObjId: windows::core::PSTR(c"1.2.840.10045.4.3.2".as_ptr().cast_mut().cast()), ..Default::default() };
-        // Telefonun saati biraz geride olabilir.
         let mut from = windows::Win32::System::SystemInformation::GetSystemTime();
         let mut to = from;
         (from.wYear, from.wDay) = (from.wYear - 1, 1);
         (to.wYear, to.wDay) = (to.wYear + 10, 1);
         Ok(CertCreateSelfSignCertificate(Some(HCRYPTPROV_OR_NCRYPT_KEY_HANDLE(key.0)), &subject, CERT_CREATE_SELFSIGN_FLAGS(0), None, Some(&algorithm), Some(&from), Some(&to), None))
     }
-}
-
-/// Sertifikanın açık anahtarı, DER (SubjectPublicKeyInfo).
-pub fn public_key(certificate: &[u8]) -> Option<Vec<u8>> {
-    unsafe {
-        let context = CertCreateCertificateContext(X509_ASN_ENCODING, certificate);
-        if context.is_null() {
-            return None;
-        }
-        let info: *const CERT_PUBLIC_KEY_INFO = &(*(*context).pCertInfo).SubjectPublicKeyInfo;
-        let mut size = 0;
-        let encode = |to: Option<*mut c_void>, size: &mut u32| CryptEncodeObjectEx(X509_ASN_ENCODING, X509_PUBLIC_KEY_INFO, info.cast(), CRYPT_ENCODE_OBJECT_FLAGS(0), None, to, size);
-        let mut out = Vec::new();
-        let done = encode(None, &mut size).and_then(|()| {
-            out = vec![0u8; size as usize];
-            encode(Some(out.as_mut_ptr().cast()), &mut size)
-        });
-        let _ = CertFreeCertificateContext(Some(context));
-        done.ok()?;
-        out.truncate(size as usize);
-        Some(out)
-    }
-}
-
-pub fn sha256(data: &[u8]) -> [u8; 32] {
-    let mut hash = [0; 32];
-    let _ = unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, None, data, &mut hash) };
-    hash
 }
 
 /// Bağlantıdaki tarafımız ve karşıdakini nasıl tanıdığımız.
@@ -452,7 +424,6 @@ mod tests {
         let identity = Arc::new(Identity::new("deneme", &name, None).unwrap());
         let again = Identity::new("deneme", &name, Some(&identity.der())).unwrap();
         assert_eq!(again.der(), identity.der());
-        assert!(public_key(&identity.der()).is_some_and(|key| key.len() == 91));
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
         let other = identity.clone();

@@ -715,7 +715,6 @@ impl QuickBox {
         let old = self.status.replace(status.clone());
         if (old.name, old.online, old.wireless) != (status.name, status.online, status.wireless) {
             app.facts.network_changed(app);
-            app.link.network_changed();
         }
         // Sayfa açıkken Wi-Fi açıldıysa ağlar kendiliğinden aransın.
         if old.wifi != Some(true) && status.wifi == Some(true) && self.ui.get_open() && self.page.get() == Some(Page::Network) {

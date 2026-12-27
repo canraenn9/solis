@@ -308,9 +308,7 @@ impl Island {
     }
 
     pub fn close_if_left(&self) {
-        // Telefon eşleşirken göz telefonda, fare başka yerde olur.
-        let busy = with_app(|app| app.link.is_busy()).unwrap_or_default();
-        if !busy && !self.held.get() && !self.over_island.get() && !self.cursor_inside() && self.keyboard_from.get().is_none() && !self.panel.get_editing() {
+        if !self.held.get() && !self.over_island.get() && !self.cursor_inside() && self.keyboard_from.get().is_none() && !self.panel.get_editing() {
             self.close();
         }
     }
@@ -459,7 +457,6 @@ impl Island {
         with_app(|app| {
             app.scenes.leave();
             app.mail.leave();
-            app.link.leave(app);
         });
         // Yarım kalan arama, kart yeniden açılınca karşısına çıkmasın.
         if !self.places.borrow().is_empty() || !self.has_place() {
@@ -777,19 +774,11 @@ impl Island {
         data.set_mail_busy(busy);
     }
 
-    pub fn show_phone(&self, stage: i32, answer: String, files: bool) {
-        let data = PanelData::get(&self.panel);
-        data.set_phone_files(files);
-        data.set_phone_stage(stage);
-        data.set_phone_answer(answer.into());
-    }
-
-    pub fn show_inbox(&self, rows: ModelRc<NoticeRow>, filter: usize, quiet: bool, answer: String) {
+    pub fn show_inbox(&self, rows: ModelRc<NoticeRow>, filter: usize, quiet: bool) {
         let data = PanelData::get(&self.panel);
         data.set_inbox(crate::cards::keep(&data.get_inbox(), rows));
         data.set_inbox_filter(filter as i32);
         data.set_inbox_quiet(quiet);
-        data.set_phone_answer(answer.into());
     }
 
     pub fn show_agenda(&self, days: Vec<DayCell>) {

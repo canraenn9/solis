@@ -1154,9 +1154,6 @@ msgstr "{} window{s}"
 msgid "Düzene ad ver, Enter'a bas"
 msgstr "Name the layout, press Enter"
 
-msgid "Pencerelerini yerleştir ve bir ad yaz. Tıklayınca hepsi aynı yere döner, kapalı olanlar açılır."
-msgstr "Arrange your windows and type a name. One click brings them all back and opens the closed ones."
-
 msgid "Yalnızca bu ekran"
 msgstr "PC screen only"
 
@@ -2018,9 +2015,6 @@ msgstr "The text on the clipboard. Kept in memory only, click for the history."
 msgid "Not"
 msgstr "Note"
 
-msgid "Not defterin. Tıkla, yaz, kendiliğinden kaydolur."
-msgstr "Your notepad. Click and write, it saves itself."
-
 msgid "Su"
 msgstr "Water"
 
@@ -2282,9 +2276,6 @@ msgstr "Previous, pause, next."
 msgid "Windows ayarlarını açar."
 msgstr "Opens Windows settings."
 
-msgid "Windows'un bildirim merkezini açar."
-msgstr "Opens the Windows notification center."
-
 msgid "Bilgisayarı kilitler."
 msgstr "Locks the computer."
 
@@ -2302,9 +2293,6 @@ msgstr "Clipboard history"
 
 msgid "Kopyaladıklarının listesini açar."
 msgstr "Opens the list of what you copied."
-
-msgid "Emoji penceresini açar."
-msgstr "Opens the emoji panel."
 
 msgid "Şifre üret"
 msgstr "Generate password"
@@ -2326,9 +2314,6 @@ msgstr "Click when you cannot decide: yes or no?"
 
 msgid "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç."
 msgstr "Work, games, school: a bar for each. Scroll to switch, click for the list."
-
-msgid "Pencerelerin yerini sakla, tek tıkla geri getir."
-msgstr "Save where your windows are and bring them back with one click."
 
 msgid "Dosya rafı"
 msgstr "File shelf"
@@ -2431,12 +2416,6 @@ msgstr "Task for {}"
 
 msgid "Liste boş."
 msgstr "The list is empty."
-
-msgid "Bu gün boş. Aşağıya yaz, istersen saatiyle başla."
-msgstr "Nothing on this day. Write below, start with a time if you like."
-
-msgid "Yeni iş. Saatli olsun dersen: 14:30 toplantı"
-msgstr "New task. With a time: 14:30 meeting"
 
 msgid "Aklındakini yaz, kendiliğinden kaydolur."
 msgstr "Write what is on your mind, it saves itself."
@@ -2960,47 +2939,11 @@ msgstr "Permission to read Windows notifications is off"
 msgid "{} bildirim"
 msgstr "{} notifications"
 
-msgid "Telefondaki KDE Connect eski, önce onu güncelle"
-msgstr "KDE Connect on the phone is outdated, update it first"
-
-msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
-msgstr "Could not open the connection, KDE Connect may also be running on this PC"
-
-msgid "Telefon eşleşmeyi kaldırdı"
-msgstr "The phone removed the pairing"
-
-msgid "Telefon isteği kabul etmedi"
-msgstr "The phone did not accept the request"
-
-msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
-msgstr "The phone's clock differs from the PC's, pairing failed"
-
-msgid "Telefon çalıyor"
-msgstr "The phone is ringing"
-
-msgid "Telefon bağlı değil"
-msgstr "The phone is not connected"
-
-msgid "Telefon cevap vermedi"
-msgstr "The phone did not answer"
-
 msgid "Gönderildi"
 msgstr "Sent"
 
-msgid "Dosya gönderilemedi"
-msgstr "Could not send the file"
-
 msgid "Gönderiliyor"
 msgstr "Sending"
-
-msgid "Telefon dosyayı almadı"
-msgstr "The phone did not take the file"
-
-msgid "{} dosya gönderildi"
-msgstr "{} files sent"
-
-msgid "%{} · şarj oluyor"
-msgstr "{}% · charging"
 
 msgid "Sunucu bulunamadı"
 msgstr "Server not found"
@@ -3037,9 +2980,6 @@ msgstr "{} new mails"
 
 msgid "Ekler: {}"
 msgstr "Attachments: {}"
-
-msgid "{} için cevap yaz"
-msgstr "Reply to {}"
 
 msgid "Gönder"
 msgstr "Send"
@@ -3092,48 +3032,6 @@ msgstr "Reply"
 msgid "Yazını buraya yaz"
 msgstr "Write your message here"
 
-msgid "Telefonunu bağla"
-msgstr "Connect your phone"
-
-msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
-msgstr "Install and open KDE Connect on your phone, on the same network. Everything stays inside your home network."
-
-msgid "Telefonu ara"
-msgstr "Find the phone"
-
-msgid "Uygulamayı bul"
-msgstr "Get the app"
-
-msgid "Telefon aranıyor"
-msgstr "Looking for the phone"
-
-msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
-msgstr "Open KDE Connect on the phone. If Windows asks about network access, allow it. Click the phone when it appears."
-
-msgid "Telefonda da bu kod yazıyorsa orada kabul et"
-msgstr "If the phone shows the same code, accept it there"
-
-msgid "Telefonda da bu kod yazıyorsa kabul et"
-msgstr "If the phone shows the same code, accept"
-
-msgid "Kabul et"
-msgstr "Accept"
-
-msgid "Eşleşmeyi kaldır"
-msgstr "Unpair"
-
-msgid "Telefonu çaldır"
-msgstr "Ring the phone"
-
-msgid "Dosya gönder"
-msgstr "Send a file"
-
-msgid "Telefonda bildirim yok"
-msgstr "No notifications on the phone"
-
-msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
-msgstr "Open KDE Connect on the phone, it connects by itself"
-
 msgid "Her şeye baktın"
 msgstr "You are all caught up"
 
@@ -3155,23 +3053,17 @@ msgstr "Open the permission page"
 msgid "Bildirimi kaldır"
 msgstr "Dismiss the notification"
 
-msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
-msgstr "Notifications from your PC, phone and mail in one place."
+msgid "Bilgisayarın ve postanın bildirimleri tek yerde."
+msgstr "Notifications from your PC and mail in one place."
 
 msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
 msgstr "Your inbox: read, reply, write new mail."
-
-msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
-msgstr "Reply to messages, ring the phone, send files."
 
 msgid "Emoji, GIF ve sembol penceresini açar."
 msgstr "Opens the emoji, GIF and symbol window."
 
 msgid "Posta"
 msgstr "Mail"
-
-msgid "Telefon"
-msgstr "Phone"
 
 msgid "Bilgisayar"
 msgstr "PC"
@@ -3193,27 +3085,3 @@ msgstr "Remind"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "When? For example tomorrow 9:00"
-
-msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
-msgstr "See its notifications here, send files, ring it when it's lost."
-
-msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
-msgstr "Add your iPhone on Windows' Bluetooth page, allow notifications on the phone, then connect. Apple doesn't allow replying."
-
-msgid "Bluetooth sayfasını aç"
-msgstr "Open Bluetooth page"
-
-msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
-msgstr "To send files and ring it, KDE Connect must be open on the iPhone."
-
-msgid "Bağla"
-msgstr "Connect"
-
-msgid "iPhone yakına gelince kendiliğinden bağlanır"
-msgstr "Connects by itself when the iPhone is near"
-
-msgid "iPhone aranıyor"
-msgstr "Looking for iPhone"
-
-msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
-msgstr "iPhone not found. Pair it on the Bluetooth page, allow notifications on the phone, then try again."

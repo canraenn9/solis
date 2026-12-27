@@ -29,7 +29,6 @@ windows = { version = "0.101", features = [
     "Data_Xml_Dom",
     "ApplicationModel",
     "Devices_Bluetooth",
-    "Devices_Bluetooth_GenericAttributeProfile",
     "Devices_Enumeration",
     "Devices_Radios",
     "Devices_WiFi",

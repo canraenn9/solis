@@ -3,7 +3,7 @@ import { SkyIcon } from "sky.slint";
 import { Data, TodoItem, DayCell, ForecastDay, PlaceItem, CardState, Line, Setting, SceneItem, SlotItem, MailLetter, NoticeRow } from "data.slint";
 
 export enum CardKind { clock, world, calendar, sun, moon, year, hourly, weather, air, todos, timer, pomodoro, habits, notes, water, system, processes, disks, network, devices, markets, asset, convert, news, favorites, recent, music, alarm, workend, break, counter, stopwatch, agenda,
-    profiles, scenes, shelf, snippets, gifts, deals, usage, calculator, inbox, mail, phone }
+    profiles, scenes, shelf, snippets, gifts, deals, usage, calculator, inbox, mail }
 
 export global PanelData {
     in property <string> weather-city;
@@ -65,13 +65,6 @@ export global PanelData {
     callback mail-login(string, string, string, string);
     callback mail-send(string, string, string);
     callback mail-help(string);
-
-    // Telefon: 0 yok, 1 aranıyor, 2 telefondan onay bekliyor, 3 buradan onay bekliyor, 4 eşleşmiş.
-    in property <int> phone-stage;
-    // Dosya ve çaldırma için KDE Connect de eşleşmiş.
-    in property <bool> phone-files: true;
-    // Cevap yazılan kişi, yoksa boş.
-    in property <string> phone-answer;
 
     in property <[NoticeRow]> inbox;
     in property <int> inbox-filter;
@@ -1790,47 +1783,6 @@ component Paper inherits Rectangle {
     Trail { x: parent.width - 4px; view: scroll.height; full: scroll.content-height; at: scroll.content-y; }
 }
 
-// Simgesi ve altında adı olan düğme.
-component Act inherits Rectangle {
-    in property <string> glyph;
-    in property <string> text;
-    in property <color> tint;
-    callback clicked <=> touch.clicked;
-    accessible-role: button;
-    accessible-label: root.text;
-    accessible-action-default => { touch.clicked(); }
-    height: 54px;
-    border-radius: 14px;
-    background: touch.has-hover ? root.tint.with-alpha(24%) : Theme.pill;
-    animate background { duration: 120ms; }
-    VerticalLayout {
-        alignment: center;
-        spacing: 3px;
-        padding-left: 4px;
-        padding-right: 4px;
-        Icon { text: root.glyph; font-size: 16px; color: root.tint; }
-        Text { text: root.text; color: Theme.text; font-size: 10px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
-    }
-    touch := TouchArea { }
-}
-
-// Telefondaki bildirime cevap: yazılır, Enter'la gider.
-component Answer inherits HorizontalLayout {
-    in property <int> index;
-    in property <color> tint;
-    in property <color> on-tint;
-    height: 34px;
-    spacing: 6px;
-    init => { PanelData.wants-keyboard(); words.take-focus(); }
-    words := Entry {
-        horizontal-stretch: 1;
-        accent: root.tint;
-        placeholder: @tr("{} için cevap yaz", PanelData.phone-answer);
-        accepted(text) => { PanelData.card-text(root.index, text); }
-    }
-    IconButton { size: 34px; glyph: "\u{E724}"; label: @tr("Gönder"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-text(root.index, words.text); } }
-}
-
 component MailCard inherits StateCard {
     property <bool> servers;
     if PanelData.mail-stage == 0: VerticalLayout {
@@ -1967,104 +1919,6 @@ component MailCard inherits StateCard {
     }
 }
 
-component PhoneCard inherits StateCard {
-    // Başlangıçta hangi telefon: 0 seçilmedi, 1 Android, 2 iPhone.
-    property <int> make;
-    if PanelData.phone-stage == 0 && root.make != 1: VerticalLayout {
-        vertical-stretch: 1;
-        alignment: center;
-        spacing: 9px;
-        Icon { text: "\u{E8EA}"; font-size: 32px; color: root.tint; }
-        Title { text: root.make == 0 ? @tr("Telefonunu bağla") : "iPhone"; font-size: 16px; horizontal-alignment: center; }
-        Soft { text: root.make == 0 ? @tr("Bildirimleri burada gör, dosya gönder, kaybolunca çaldır.") : @tr("iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."); wrap: word-wrap; horizontal-alignment: center; }
-        VerticalLayout {
-            spacing: 6px;
-            if root.make == 0: Chip { text: "Android"; filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { root.make = 1; } }
-            if root.make == 0: Chip { text: "iPhone"; filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { root.make = 2; } }
-            if root.make == 2: Chip { text: @tr("Bağlan"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 9); } }
-            if root.make == 2: Chip { text: @tr("Bluetooth sayfasını aç"); clicked => { PanelData.card-action(root.index, 8); } }
-            if root.make == 2: Chip { text: @tr("Geri"); clicked => { root.make = 0; } }
-        }
-        if root.make == 2 && root.state.note != "": Soft { text: root.state.note; wrap: word-wrap; horizontal-alignment: center; }
-    }
-    if PanelData.phone-stage == 0 && root.make == 1: VerticalLayout {
-        vertical-stretch: 1;
-        alignment: center;
-        spacing: 9px;
-        Icon { text: "\u{E8EA}"; font-size: 32px; color: root.tint; }
-        Title { text: "Android"; font-size: 16px; horizontal-alignment: center; }
-        Soft { text: @tr("Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."); wrap: word-wrap; horizontal-alignment: center; }
-        VerticalLayout {
-            spacing: 6px;
-            Chip { text: @tr("Telefonu ara"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 0); } }
-            Chip { text: @tr("Uygulamayı bul"); clicked => { PanelData.card-action(root.index, 6); } }
-            Chip { text: @tr("Geri"); clicked => { root.make = 0; } }
-        }
-        if root.state.note != "": Soft { text: root.state.note; wrap: word-wrap; horizontal-alignment: center; }
-    }
-    if PanelData.phone-stage == 1: HorizontalLayout {
-        height: 28px;
-        Title { horizontal-stretch: 1; text: @tr("Telefon aranıyor"); }
-        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 7); } }
-    }
-    if PanelData.phone-stage == 1: Soft { text: root.state.note != "" ? root.state.note : @tr("Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."); wrap: word-wrap; }
-    if PanelData.phone-stage == 1: Lines { vertical-stretch: 1; card: root.index; lines: root.state.lines; tint: root.tint; }
-    if PanelData.phone-stage == 2 || PanelData.phone-stage == 3: VerticalLayout {
-        vertical-stretch: 1;
-        alignment: center;
-        spacing: 9px;
-        Title { text: root.state.title; font-size: 16px; horizontal-alignment: center; }
-        Text { text: root.state.big; color: root.tint; font-family: Theme.display; font-size: 28px; font-weight: 700; horizontal-alignment: center; letter-spacing: 3px; }
-        Soft { text: PanelData.phone-stage == 2 ? @tr("Telefonda da bu kod yazıyorsa orada kabul et") : @tr("Telefonda da bu kod yazıyorsa kabul et"); wrap: word-wrap; horizontal-alignment: center; }
-        VerticalLayout {
-            spacing: 6px;
-            if PanelData.phone-stage == 3: Chip { text: @tr("Kabul et"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 1); } }
-            Chip { text: @tr("Vazgeç"); clicked => { PanelData.card-action(root.index, 2); } }
-        }
-    }
-    if PanelData.phone-stage == 4: HorizontalLayout {
-        height: 34px;
-        spacing: 10px;
-        Rectangle {
-            width: 34px;
-            border-radius: 11px;
-            background: root.tint.with-alpha(root.state.warn ? 24% : 10%);
-            Icon { text: "\u{E8EA}"; font-size: 16px; color: root.state.warn ? root.tint : Theme.muted; }
-        }
-        VerticalLayout {
-            horizontal-stretch: 1;
-            alignment: center;
-            Title { text: root.state.title; height: 18px; overflow: elide; }
-            Soft { text: root.state.sub; }
-        }
-        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E711}"; label: @tr("Eşleşmeyi kaldır"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 5); } }
-    }
-    if PanelData.phone-stage == 4 && !PanelData.phone-files: VerticalLayout {
-        spacing: 6px;
-        Soft { text: @tr("Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."); wrap: word-wrap; }
-        HorizontalLayout {
-            spacing: 6px;
-            Chip { text: @tr("Bağla"); clicked => { PanelData.card-action(root.index, 0); } }
-            Chip { text: @tr("Uygulamayı bul"); clicked => { PanelData.card-action(root.index, 10); } }
-        }
-    }
-    if PanelData.phone-stage == 4 && PanelData.phone-files: HorizontalLayout {
-        spacing: 8px;
-        opacity: root.state.warn ? 1 : 0.5;
-        Act { horizontal-stretch: 1; tint: root.tint; glyph: "\u{EA8F}"; text: @tr("Telefonu çaldır"); clicked => { PanelData.card-action(root.index, 3); } }
-        Act { horizontal-stretch: 1; tint: root.tint; glyph: "\u{E898}"; text: @tr("Dosya gönder"); clicked => { PanelData.card-action(root.index, 4); } }
-    }
-    if PanelData.phone-stage == 4: Lines {
-        vertical-stretch: 1;
-        card: root.index;
-        lines: root.state.lines;
-        tint: root.tint;
-        if root.state.lines.length == 0: Soft { text: root.state.warn ? @tr("Telefonda bildirim yok") : PanelData.phone-files ? @tr("Telefonda KDE Connect'i aç, kendiliğinden bağlanır") : @tr("iPhone yakına gelince kendiliğinden bağlanır"); font-size: 12px; width: parent.width; horizontal-alignment: center; wrap: word-wrap; }
-    }
-    if PanelData.phone-stage == 4 && PanelData.phone-answer != "": Answer { index: root.index; tint: root.tint; on-tint: root.on-tint; }
-    if PanelData.phone-stage == 4 && PanelData.phone-answer == "" && root.state.note != "": Soft { text: root.state.note; horizontal-alignment: center; }
-}
-
 component InboxCard inherits StateCard {
     HorizontalLayout {
         height: 34px;
@@ -2083,7 +1937,7 @@ component InboxCard inherits StateCard {
     HorizontalLayout {
         alignment: start;
         spacing: 5px;
-        for name[i] in [@tr("Hepsi"), @tr("Bilgisayar"), @tr("Telefon"), @tr("Posta")]: Chip { height: 26px; text: name; filled: PanelData.inbox-filter == i; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, i); } }
+        for name[i] in [@tr("Hepsi"), @tr("Bilgisayar"), @tr("Posta")]: Chip { height: 26px; text: name; filled: PanelData.inbox-filter == i; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, i); } }
     }
     Rectangle {
         vertical-stretch: 1;
@@ -2108,7 +1962,7 @@ component InboxCard inherits StateCard {
                     accessible-description: item.text;
                     accessible-action-default => { row.clicked(); }
                     border-radius: 15px;
-                    background: tone.with-alpha((Theme.light ? 14% : 11%) + (row.has-hover || item.open ? 8% : 0%));
+                    background: tone.with-alpha((Theme.light ? 14% : 11%) + (row.has-hover ? 8% : 0%));
                     animate background { duration: 120ms; }
                     row := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
                     HorizontalLayout {
@@ -2132,7 +1986,6 @@ component InboxCard inherits StateCard {
                             spacing: 1px;
                             HorizontalLayout {
                                 spacing: 5px;
-                                if item.phone: Icon { text: "\u{E8EA}"; font-size: 9px; color: Theme.muted; }
                                 Text { horizontal-stretch: 1; text: item.app; color: Theme.muted; font-size: 10px; font-weight: 600; overflow: elide; vertical-alignment: center; }
                                 Text { text: item.time; color: Theme.muted; font-size: 10px; vertical-alignment: center; }
                             }
@@ -2150,7 +2003,6 @@ component InboxCard inherits StateCard {
         }
         Trail { x: parent.width - 3px; view: flick.height; full: flick.content-height; at: flick.content-y; }
     }
-    if PanelData.phone-answer != "": Answer { index: root.index; tint: root.tint; on-tint: root.on-tint; }
 }
 
 // Türüne göre kartın içeriği.
@@ -2173,7 +2025,6 @@ export component CardBody inherits Rectangle {
     if root.kind == CardKind.habits || root.kind == CardKind.profiles || root.kind == CardKind.shelf || root.kind == CardKind.snippets: KeepCard { index: root.index; hue: root.hue; name: root.name; drags: root.kind == CardKind.shelf; boxes: root.kind == CardKind.habits; }
     if root.kind == CardKind.scenes: ScenesCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.mail: MailCard { index: root.index; hue: root.hue; name: root.name; }
-    if root.kind == CardKind.phone: PhoneCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.inbox: InboxCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.notes: NotesCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.water: WaterCard { index: root.index; hue: root.hue; name: root.name; }

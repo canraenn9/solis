@@ -173,7 +173,7 @@ export component Panel inherits Window {
         : 2 * root.step - 10px + 28px;
     // Uygulama gibi kullanılan kartlar tek başınayken daha uzundur.
     property <CardKind> only: root.cards[root.solo].kind;
-    property <length> full-height: root.alone ? (root.only == CardKind.notes || root.only == CardKind.mail || root.only == CardKind.phone || root.only == CardKind.inbox || root.only == CardKind.scenes || root.only == CardKind.agenda ? min(root.room, 420px) : 290px)
+    property <length> full-height: root.alone ? (root.only == CardKind.notes || root.only == CardKind.mail || root.only == CardKind.inbox || root.only == CardKind.scenes || root.only == CardKind.agenda ? min(root.room, 420px) : 290px)
         : min(root.room, 860px, 28px + 104px + 10px + root.player + root.grid-height + root.tray-height);
 
     title: "Solis paneli";

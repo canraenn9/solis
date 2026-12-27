@@ -345,7 +345,6 @@ impl Tiles {
             self.show_profile(app);
             self.show_shelf(app);
             self.show_mail(app);
-            self.show_phone(app);
             app.inbox.sync(app);
             app.island.show_weather(app);
             if tray_changed {
@@ -1239,11 +1238,6 @@ impl Tiles {
 
     pub fn show_mail(&self, app: &App) {
         self.set(Kind::Mail, tile("\u{E715}", some(app.mail.unread())));
-    }
-
-    pub fn show_phone(&self, app: &App) {
-        let charge = app.link.battery().map(|(charge, _)| trf!("%{}", charge)).unwrap_or_default();
-        self.set(Kind::Phone, tile("\u{E8EA}", charge));
     }
 
     pub fn show_inbox(&self, count: usize) {

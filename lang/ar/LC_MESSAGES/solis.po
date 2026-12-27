@@ -1154,9 +1154,6 @@ msgstr "‏{} نافذة"
 msgid "Düzene ad ver, Enter'a bas"
 msgstr "سمِّ التخطيط واضغط Enter"
 
-msgid "Pencerelerini yerleştir ve bir ad yaz. Tıklayınca hepsi aynı yere döner, kapalı olanlar açılır."
-msgstr "رتّب نوافذك واكتب اسمًا. نقرة واحدة تعيدها كلها وتفتح المغلقة منها."
-
 msgid "Yalnızca bu ekran"
 msgstr "شاشة الحاسوب فقط"
 
@@ -2018,9 +2015,6 @@ msgstr "النص في الحافظة. يبقى في الذاكرة فقط، ان
 msgid "Not"
 msgstr "ملاحظة"
 
-msgid "Not defterin. Tıkla, yaz, kendiliğinden kaydolur."
-msgstr "دفتر ملاحظاتك. انقر واكتب، يُحفظ تلقائيًا."
-
 msgid "Su"
 msgstr "الماء"
 
@@ -2282,9 +2276,6 @@ msgstr "السابق، إيقاف مؤقت، التالي."
 msgid "Windows ayarlarını açar."
 msgstr "يفتح إعدادات Windows."
 
-msgid "Windows'un bildirim merkezini açar."
-msgstr "يفتح مركز إشعارات Windows."
-
 msgid "Bilgisayarı kilitler."
 msgstr "يقفل الحاسوب."
 
@@ -2302,9 +2293,6 @@ msgstr "سجل الحافظة"
 
 msgid "Kopyaladıklarının listesini açar."
 msgstr "يفتح قائمة ما نسخته."
-
-msgid "Emoji penceresini açar."
-msgstr "يفتح لوحة الرموز التعبيرية."
 
 msgid "Şifre üret"
 msgstr "إنشاء كلمة مرور"
@@ -2326,9 +2314,6 @@ msgstr "انقر حين تحتار: نعم أم لا؟"
 
 msgid "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç."
 msgstr "العمل واللعب والدراسة: شريط لكل منها. العجلة للتبديل، والنقر للقائمة."
-
-msgid "Pencerelerin yerini sakla, tek tıkla geri getir."
-msgstr "احفظ أماكن نوافذك وأعدها بنقرة واحدة."
 
 msgid "Dosya rafı"
 msgstr "رف الملفات"
@@ -2431,12 +2416,6 @@ msgstr "مهمة ليوم {}"
 
 msgid "Liste boş."
 msgstr "القائمة فارغة."
-
-msgid "Bu gün boş. Aşağıya yaz, istersen saatiyle başla."
-msgstr "لا شيء في هذا اليوم. اكتب أدناه، وابدأ بوقت إن شئت."
-
-msgid "Yeni iş. Saatli olsun dersen: 14:30 toplantı"
-msgstr "مهمة جديدة. مع وقت: 14:30 اجتماع"
 
 msgid "Aklındakini yaz, kendiliğinden kaydolur."
 msgstr "اكتب ما يدور في ذهنك، يُحفظ تلقائيًا."
@@ -2960,47 +2939,11 @@ msgstr "إذن قراءة إشعارات ويندوز معطّل"
 msgid "{} bildirim"
 msgstr "{} إشعارات"
 
-msgid "Telefondaki KDE Connect eski, önce onu güncelle"
-msgstr "تطبيق KDE Connect على الهاتف قديم، حدّثه أولًا"
-
-msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
-msgstr "تعذّر فتح الاتصال، ربما يعمل KDE Connect على هذا الحاسوب أيضًا"
-
-msgid "Telefon eşleşmeyi kaldırdı"
-msgstr "ألغى الهاتف الاقتران"
-
-msgid "Telefon isteği kabul etmedi"
-msgstr "لم يقبل الهاتف الطلب"
-
-msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
-msgstr "ساعة الهاتف تختلف عن ساعة الحاسوب، فشل الاقتران"
-
-msgid "Telefon çalıyor"
-msgstr "الهاتف يرن"
-
-msgid "Telefon bağlı değil"
-msgstr "الهاتف غير متصل"
-
-msgid "Telefon cevap vermedi"
-msgstr "لم يستجب الهاتف"
-
 msgid "Gönderildi"
 msgstr "تم الإرسال"
 
-msgid "Dosya gönderilemedi"
-msgstr "تعذّر إرسال الملف"
-
 msgid "Gönderiliyor"
 msgstr "جارٍ الإرسال"
-
-msgid "Telefon dosyayı almadı"
-msgstr "لم يستلم الهاتف الملف"
-
-msgid "{} dosya gönderildi"
-msgstr "تم إرسال {} ملفات"
-
-msgid "%{} · şarj oluyor"
-msgstr "{}% · يشحن"
 
 msgid "Sunucu bulunamadı"
 msgstr "لم يُعثر على الخادم"
@@ -3037,9 +2980,6 @@ msgstr "{} رسائل جديدة"
 
 msgid "Ekler: {}"
 msgstr "المرفقات: {}"
-
-msgid "{} için cevap yaz"
-msgstr "الرد على {}"
 
 msgid "Gönder"
 msgstr "إرسال"
@@ -3092,48 +3032,6 @@ msgstr "رد"
 msgid "Yazını buraya yaz"
 msgstr "اكتب رسالتك هنا"
 
-msgid "Telefonunu bağla"
-msgstr "اربط هاتفك"
-
-msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
-msgstr "ثبّت KDE Connect على هاتفك وافتحه على الشبكة نفسها. كل شيء يبقى داخل شبكتك."
-
-msgid "Telefonu ara"
-msgstr "البحث عن الهاتف"
-
-msgid "Uygulamayı bul"
-msgstr "الحصول على التطبيق"
-
-msgid "Telefon aranıyor"
-msgstr "جارٍ البحث عن الهاتف"
-
-msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
-msgstr "افتح KDE Connect على الهاتف. إذا طلب ويندوز إذن الشبكة فاسمح به. انقر على الهاتف الذي يظهر."
-
-msgid "Telefonda da bu kod yazıyorsa orada kabul et"
-msgstr "إذا ظهر الرمز نفسه على الهاتف فاقبله هناك"
-
-msgid "Telefonda da bu kod yazıyorsa kabul et"
-msgstr "إذا ظهر الرمز نفسه على الهاتف فاقبل"
-
-msgid "Kabul et"
-msgstr "قبول"
-
-msgid "Eşleşmeyi kaldır"
-msgstr "إلغاء الاقتران"
-
-msgid "Telefonu çaldır"
-msgstr "رنّ الهاتف"
-
-msgid "Dosya gönder"
-msgstr "إرسال ملف"
-
-msgid "Telefonda bildirim yok"
-msgstr "لا إشعارات على الهاتف"
-
-msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
-msgstr "افتح KDE Connect على الهاتف وسيتصل تلقائيًا"
-
 msgid "Her şeye baktın"
 msgstr "اطلعت على كل شيء"
 
@@ -3155,23 +3053,17 @@ msgstr "فتح صفحة الإذن"
 msgid "Bildirimi kaldır"
 msgstr "إزالة الإشعار"
 
-msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
-msgstr "إشعارات الحاسوب والهاتف والبريد في مكان واحد."
+msgid "Bilgisayarın ve postanın bildirimleri tek yerde."
+msgstr "إشعارات الكمبيوتر والبريد في مكان واحد."
 
 msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
 msgstr "بريدك الوارد: اقرأ ورد واكتب رسالة جديدة."
-
-msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
-msgstr "رد على الرسائل ورنّ الهاتف وأرسل الملفات."
 
 msgid "Emoji, GIF ve sembol penceresini açar."
 msgstr "يفتح نافذة الإيموجي وصور GIF والرموز."
 
 msgid "Posta"
 msgstr "البريد"
-
-msgid "Telefon"
-msgstr "الهاتف"
 
 msgid "Bilgisayar"
 msgstr "الحاسوب"
@@ -3193,27 +3085,3 @@ msgstr "ذكّرني"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "متى؟ مثلًا غدًا 9:00"
-
-msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
-msgstr "شاهد إشعاراته هنا، وأرسل الملفات، واجعله يرن عند ضياعه."
-
-msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
-msgstr "أضف جهاز iPhone من صفحة Bluetooth في Windows، واسمح بالإشعارات على الهاتف، ثم اتصل. لا تسمح Apple بالرد."
-
-msgid "Bluetooth sayfasını aç"
-msgstr "افتح صفحة Bluetooth"
-
-msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
-msgstr "لإرسال الملفات والرنين يجب أن يكون KDE Connect مفتوحًا على iPhone."
-
-msgid "Bağla"
-msgstr "اتصال"
-
-msgid "iPhone yakına gelince kendiliğinden bağlanır"
-msgstr "يتصل تلقائيًا عند اقتراب iPhone"
-
-msgid "iPhone aranıyor"
-msgstr "جارٍ البحث عن iPhone"
-
-msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
-msgstr "لم يُعثر على iPhone. اقرنه من صفحة Bluetooth، واسمح بالإشعارات على الهاتف، ثم أعد المحاولة."

@@ -1154,9 +1154,6 @@ msgstr "{} ventana{s}"
 msgid "Düzene ad ver, Enter'a bas"
 msgstr "Ponle nombre al diseño, pulsa Intro"
 
-msgid "Pencerelerini yerleştir ve bir ad yaz. Tıklayınca hepsi aynı yere döner, kapalı olanlar açılır."
-msgstr "Coloca tus ventanas y escribe un nombre. Un clic las devuelve a su sitio y abre las que estén cerradas."
-
 msgid "Yalnızca bu ekran"
 msgstr "Solo pantalla de PC"
 
@@ -2018,9 +2015,6 @@ msgstr "El texto del portapapeles. Solo se guarda en memoria, clic para el histo
 msgid "Not"
 msgstr "Nota"
 
-msgid "Not defterin. Tıkla, yaz, kendiliğinden kaydolur."
-msgstr "Tu bloc de notas. Haz clic y escribe, se guarda solo."
-
 msgid "Su"
 msgstr "Agua"
 
@@ -2282,9 +2276,6 @@ msgstr "Anterior, pausa, siguiente."
 msgid "Windows ayarlarını açar."
 msgstr "Abre la configuración de Windows."
 
-msgid "Windows'un bildirim merkezini açar."
-msgstr "Abre el centro de notificaciones de Windows."
-
 msgid "Bilgisayarı kilitler."
 msgstr "Bloquea el equipo."
 
@@ -2302,9 +2293,6 @@ msgstr "Historial del portapapeles"
 
 msgid "Kopyaladıklarının listesini açar."
 msgstr "Abre la lista de lo que copiaste."
-
-msgid "Emoji penceresini açar."
-msgstr "Abre el panel de emojis."
 
 msgid "Şifre üret"
 msgstr "Generar contraseña"
@@ -2326,9 +2314,6 @@ msgstr "Clic cuando no te decidas: ¿sí o no?"
 
 msgid "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç."
 msgstr "Trabajo, juegos, escuela: una barra para cada uno. Rueda para cambiar, clic para la lista."
-
-msgid "Pencerelerin yerini sakla, tek tıkla geri getir."
-msgstr "Guarda dónde están tus ventanas y recupéralas con un clic."
 
 msgid "Dosya rafı"
 msgstr "Estante de archivos"
@@ -2431,12 +2416,6 @@ msgstr "Tarea para el {}"
 
 msgid "Liste boş."
 msgstr "La lista está vacía."
-
-msgid "Bu gün boş. Aşağıya yaz, istersen saatiyle başla."
-msgstr "Nada este día. Escribe abajo, empieza con una hora si quieres."
-
-msgid "Yeni iş. Saatli olsun dersen: 14:30 toplantı"
-msgstr "Nueva tarea. Con hora: 14:30 reunión"
 
 msgid "Aklındakini yaz, kendiliğinden kaydolur."
 msgstr "Escribe lo que tengas en mente, se guarda solo."
@@ -2960,47 +2939,11 @@ msgstr "El permiso para leer las notificaciones de Windows está desactivado"
 msgid "{} bildirim"
 msgstr "{} notificaciones"
 
-msgid "Telefondaki KDE Connect eski, önce onu güncelle"
-msgstr "KDE Connect del teléfono está anticuado, actualízalo primero"
-
-msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
-msgstr "No se pudo abrir la conexión, quizá KDE Connect también esté abierto en este PC"
-
-msgid "Telefon eşleşmeyi kaldırdı"
-msgstr "El teléfono anuló la vinculación"
-
-msgid "Telefon isteği kabul etmedi"
-msgstr "El teléfono no aceptó la solicitud"
-
-msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
-msgstr "La hora del teléfono no coincide con la del PC, no se pudo vincular"
-
-msgid "Telefon çalıyor"
-msgstr "El teléfono está sonando"
-
-msgid "Telefon bağlı değil"
-msgstr "El teléfono no está conectado"
-
-msgid "Telefon cevap vermedi"
-msgstr "El teléfono no respondió"
-
 msgid "Gönderildi"
 msgstr "Enviado"
 
-msgid "Dosya gönderilemedi"
-msgstr "No se pudo enviar el archivo"
-
 msgid "Gönderiliyor"
 msgstr "Enviando"
-
-msgid "Telefon dosyayı almadı"
-msgstr "El teléfono no recibió el archivo"
-
-msgid "{} dosya gönderildi"
-msgstr "{} archivos enviados"
-
-msgid "%{} · şarj oluyor"
-msgstr "{} % · cargando"
 
 msgid "Sunucu bulunamadı"
 msgstr "No se encontró el servidor"
@@ -3037,9 +2980,6 @@ msgstr "{} correos nuevos"
 
 msgid "Ekler: {}"
 msgstr "Adjuntos: {}"
-
-msgid "{} için cevap yaz"
-msgstr "Responder a {}"
 
 msgid "Gönder"
 msgstr "Enviar"
@@ -3092,48 +3032,6 @@ msgstr "Responder"
 msgid "Yazını buraya yaz"
 msgstr "Escribe tu mensaje aquí"
 
-msgid "Telefonunu bağla"
-msgstr "Conecta tu teléfono"
-
-msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
-msgstr "Instala y abre KDE Connect en el teléfono, en la misma red. Todo queda dentro de tu red."
-
-msgid "Telefonu ara"
-msgstr "Buscar el teléfono"
-
-msgid "Uygulamayı bul"
-msgstr "Obtener la app"
-
-msgid "Telefon aranıyor"
-msgstr "Buscando el teléfono"
-
-msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
-msgstr "Abre KDE Connect en el teléfono. Si Windows pide acceso a la red, permítelo. Haz clic en el teléfono encontrado."
-
-msgid "Telefonda da bu kod yazıyorsa orada kabul et"
-msgstr "Si el teléfono muestra el mismo código, acéptalo allí"
-
-msgid "Telefonda da bu kod yazıyorsa kabul et"
-msgstr "Si el teléfono muestra el mismo código, acepta"
-
-msgid "Kabul et"
-msgstr "Aceptar"
-
-msgid "Eşleşmeyi kaldır"
-msgstr "Desvincular"
-
-msgid "Telefonu çaldır"
-msgstr "Hacer sonar"
-
-msgid "Dosya gönder"
-msgstr "Enviar archivo"
-
-msgid "Telefonda bildirim yok"
-msgstr "Sin notificaciones en el teléfono"
-
-msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
-msgstr "Abre KDE Connect en el teléfono, se conecta solo"
-
 msgid "Her şeye baktın"
 msgstr "Estás al día"
 
@@ -3155,23 +3053,17 @@ msgstr "Abrir la página de permisos"
 msgid "Bildirimi kaldır"
 msgstr "Descartar la notificación"
 
-msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
-msgstr "Notificaciones del PC, el teléfono y el correo en un solo lugar."
+msgid "Bilgisayarın ve postanın bildirimleri tek yerde."
+msgstr "Las notificaciones del PC y del correo en un solo lugar."
 
 msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
 msgstr "Tu bandeja: lee, responde y escribe correos."
-
-msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
-msgstr "Responde mensajes, haz sonar el teléfono, envía archivos."
 
 msgid "Emoji, GIF ve sembol penceresini açar."
 msgstr "Abre la ventana de emojis, GIF y símbolos."
 
 msgid "Posta"
 msgstr "Correo"
-
-msgid "Telefon"
-msgstr "Teléfono"
 
 msgid "Bilgisayar"
 msgstr "PC"
@@ -3193,27 +3085,3 @@ msgstr "Recordar"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "¿Cuándo? Por ejemplo mañana 9:00"
-
-msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
-msgstr "Mira aquí sus notificaciones, envía archivos y hazlo sonar si se pierde."
-
-msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
-msgstr "Añade tu iPhone en la página Bluetooth de Windows, permite las notificaciones en el teléfono y conéctalo. Apple no permite responder."
-
-msgid "Bluetooth sayfasını aç"
-msgstr "Abrir página Bluetooth"
-
-msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
-msgstr "Para enviar archivos y hacerlo sonar, KDE Connect debe estar abierto en el iPhone."
-
-msgid "Bağla"
-msgstr "Conectar"
-
-msgid "iPhone yakına gelince kendiliğinden bağlanır"
-msgstr "Se conecta solo cuando el iPhone está cerca"
-
-msgid "iPhone aranıyor"
-msgstr "Buscando iPhone"
-
-msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
-msgstr "No se encontró el iPhone. Emparéjalo en la página Bluetooth, permite las notificaciones en el teléfono e inténtalo de nuevo."

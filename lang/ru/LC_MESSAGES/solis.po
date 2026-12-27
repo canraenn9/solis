@@ -1154,9 +1154,6 @@ msgstr "Окон: {}"
 msgid "Düzene ad ver, Enter'a bas"
 msgstr "Назовите раскладку, нажмите Enter"
 
-msgid "Pencerelerini yerleştir ve bir ad yaz. Tıklayınca hepsi aynı yere döner, kapalı olanlar açılır."
-msgstr "Расставьте окна и введите имя. Один щелчок вернёт их на места и откроет закрытые."
-
 msgid "Yalnızca bu ekran"
 msgstr "Только экран компьютера"
 
@@ -2018,9 +2015,6 @@ msgstr "Текст из буфера обмена. Хранится только
 msgid "Not"
 msgstr "Заметка"
 
-msgid "Not defterin. Tıkla, yaz, kendiliğinden kaydolur."
-msgstr "Ваш блокнот. Нажмите и пишите, всё сохраняется само."
-
 msgid "Su"
 msgstr "Вода"
 
@@ -2282,9 +2276,6 @@ msgstr "Назад, пауза, вперёд."
 msgid "Windows ayarlarını açar."
 msgstr "Открывает параметры Windows."
 
-msgid "Windows'un bildirim merkezini açar."
-msgstr "Открывает центр уведомлений Windows."
-
 msgid "Bilgisayarı kilitler."
 msgstr "Блокирует компьютер."
 
@@ -2302,9 +2293,6 @@ msgstr "Журнал буфера обмена"
 
 msgid "Kopyaladıklarının listesini açar."
 msgstr "Открывает список скопированного."
-
-msgid "Emoji penceresini açar."
-msgstr "Открывает панель эмодзи."
 
 msgid "Şifre üret"
 msgstr "Создать пароль"
@@ -2326,9 +2314,6 @@ msgstr "Нажмите, если не можете решить: да или н�
 
 msgid "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç."
 msgstr "Работа, игры, учёба: своя панель для каждого. Колесо переключает, щелчок открывает список."
-
-msgid "Pencerelerin yerini sakla, tek tıkla geri getir."
-msgstr "Запомните расположение окон и верните его одним щелчком."
 
 msgid "Dosya rafı"
 msgstr "Полка файлов"
@@ -2431,12 +2416,6 @@ msgstr "Дело на {}"
 
 msgid "Liste boş."
 msgstr "Список пуст."
-
-msgid "Bu gün boş. Aşağıya yaz, istersen saatiyle başla."
-msgstr "В этот день ничего нет. Пишите ниже, можно начать со времени."
-
-msgid "Yeni iş. Saatli olsun dersen: 14:30 toplantı"
-msgstr "Новое дело. Со временем: 14:30 встреча"
 
 msgid "Aklındakini yaz, kendiliğinden kaydolur."
 msgstr "Пишите, что на уме, всё сохраняется само."
@@ -2960,47 +2939,11 @@ msgstr "Доступ к уведомлениям Windows выключен"
 msgid "{} bildirim"
 msgstr "Уведомлений: {}"
 
-msgid "Telefondaki KDE Connect eski, önce onu güncelle"
-msgstr "KDE Connect на телефоне устарел, сначала обновите его"
-
-msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
-msgstr "Не удалось открыть соединение, возможно, KDE Connect запущен и на этом ПК"
-
-msgid "Telefon eşleşmeyi kaldırdı"
-msgstr "Телефон отменил сопряжение"
-
-msgid "Telefon isteği kabul etmedi"
-msgstr "Телефон отклонил запрос"
-
-msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
-msgstr "Время на телефоне и ПК различается, сопряжение не удалось"
-
-msgid "Telefon çalıyor"
-msgstr "Телефон звонит"
-
-msgid "Telefon bağlı değil"
-msgstr "Телефон не подключён"
-
-msgid "Telefon cevap vermedi"
-msgstr "Телефон не ответил"
-
 msgid "Gönderildi"
 msgstr "Отправлено"
 
-msgid "Dosya gönderilemedi"
-msgstr "Не удалось отправить файл"
-
 msgid "Gönderiliyor"
 msgstr "Отправка"
-
-msgid "Telefon dosyayı almadı"
-msgstr "Телефон не принял файл"
-
-msgid "{} dosya gönderildi"
-msgstr "Отправлено файлов: {}"
-
-msgid "%{} · şarj oluyor"
-msgstr "{} % · заряжается"
 
 msgid "Sunucu bulunamadı"
 msgstr "Сервер не найден"
@@ -3037,9 +2980,6 @@ msgstr "Новых писем: {}"
 
 msgid "Ekler: {}"
 msgstr "Вложения: {}"
-
-msgid "{} için cevap yaz"
-msgstr "Ответить: {}"
 
 msgid "Gönder"
 msgstr "Отправить"
@@ -3092,48 +3032,6 @@ msgstr "Ответить"
 msgid "Yazını buraya yaz"
 msgstr "Напишите сообщение здесь"
 
-msgid "Telefonunu bağla"
-msgstr "Подключите телефон"
-
-msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
-msgstr "Установите и откройте KDE Connect на телефоне в той же сети. Всё остаётся в домашней сети."
-
-msgid "Telefonu ara"
-msgstr "Найти телефон"
-
-msgid "Uygulamayı bul"
-msgstr "Найти приложение"
-
-msgid "Telefon aranıyor"
-msgstr "Поиск телефона"
-
-msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
-msgstr "Откройте KDE Connect на телефоне. Если Windows спросит о доступе к сети, разрешите. Нажмите на найденный телефон."
-
-msgid "Telefonda da bu kod yazıyorsa orada kabul et"
-msgstr "Если на телефоне тот же код, подтвердите там"
-
-msgid "Telefonda da bu kod yazıyorsa kabul et"
-msgstr "Если на телефоне тот же код, подтвердите"
-
-msgid "Kabul et"
-msgstr "Принять"
-
-msgid "Eşleşmeyi kaldır"
-msgstr "Отменить сопряжение"
-
-msgid "Telefonu çaldır"
-msgstr "Позвонить"
-
-msgid "Dosya gönder"
-msgstr "Отправить файл"
-
-msgid "Telefonda bildirim yok"
-msgstr "На телефоне нет уведомлений"
-
-msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
-msgstr "Откройте KDE Connect на телефоне, он подключится сам"
-
 msgid "Her şeye baktın"
 msgstr "Всё просмотрено"
 
@@ -3155,23 +3053,17 @@ msgstr "Открыть страницу разрешений"
 msgid "Bildirimi kaldır"
 msgstr "Убрать уведомление"
 
-msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
-msgstr "Уведомления ПК, телефона и почты в одном месте."
+msgid "Bilgisayarın ve postanın bildirimleri tek yerde."
+msgstr "Уведомления компьютера и почты в одном месте."
 
 msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
 msgstr "Ваша почта: читайте, отвечайте, пишите."
-
-msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
-msgstr "Отвечайте на сообщения, звоните на телефон, отправляйте файлы."
 
 msgid "Emoji, GIF ve sembol penceresini açar."
 msgstr "Открывает окно эмодзи, GIF и символов."
 
 msgid "Posta"
 msgstr "Почта"
-
-msgid "Telefon"
-msgstr "Телефон"
 
 msgid "Bilgisayar"
 msgstr "ПК"
@@ -3193,27 +3085,3 @@ msgstr "Напомнить"
 
 msgid "Ne zaman? Örneğin yarın 9:00"
 msgstr "Когда? Например, завтра 9:00"
-
-msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
-msgstr "Смотрите уведомления здесь, отправляйте файлы, звоните, если потерялся."
-
-msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
-msgstr "Добавьте iPhone на странице Bluetooth в Windows, разрешите уведомления на телефоне и подключите. Отвечать Apple не позволяет."
-
-msgid "Bluetooth sayfasını aç"
-msgstr "Открыть страницу Bluetooth"
-
-msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
-msgstr "Чтобы отправлять файлы и звонить, на iPhone должен быть открыт KDE Connect."
-
-msgid "Bağla"
-msgstr "Подключить"
-
-msgid "iPhone yakına gelince kendiliğinden bağlanır"
-msgstr "Подключится само, когда iPhone будет рядом"
-
-msgid "iPhone aranıyor"
-msgstr "Поиск iPhone"
-
-msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
-msgstr "iPhone не найден. Создайте пару на странице Bluetooth, разрешите уведомления на телефоне и попробуйте снова."

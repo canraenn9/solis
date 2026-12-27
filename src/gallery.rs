@@ -312,10 +312,6 @@ fn state(card: Card) -> CardState {
                 line("", "Çok uzun adı olan bir gönderen", "Çok uzun bir konu satırı daha", "24 Ara", -1.0),
             ]);
         }
-        Card::Phone => {
-            state = CardState { title: "Telefonum".into(), sub: "%82".into(), big: "4F9A21C7".into(), warn: true, value: -1.0, ..Default::default() };
-            state.lines = rows(vec![Line { on: true, ..line("\u{E8BD}", "Elif", "Akşam geliyor musun?", "14:05", -1.0) }, line("\u{E8BD}", "Hava durumu", "Akşama yağmur var", "12:00", -1.0)]);
-        }
         Card::Inbox => {
             state.title = "27 Aralık Pazar".into();
             state.sub = "4 bildirim".into();
@@ -352,7 +348,7 @@ fn panel_data(p: PanelData<'_>) {
     p.set_note_items(list(vec![("Taslağı oku", true), ("Renkleri seç", false), ("Uzunca bir madde daha, satıra sığmayacak kadar uzun", false)].into_iter().map(|(text, done)| TodoItem { text: text.into(), done, ..Default::default() }).collect()));
     let notice = |glyph: &str, app: &str, title: &str, text: &str, time: &str, hue: f32| crate::NoticeRow { glyph: glyph.into(), app: app.into(), title: title.into(), text: text.into(), time: time.into(), hue, ..Default::default() };
     p.set_inbox(list(vec![
-        crate::NoticeRow { phone: true, reply: true, open: true, ..notice("\u{E8EA}", "Mesajlar", "Elif", "Akşam geliyor musun? Biletleri senin adına aldım, kapıda buluşuruz. Geç kalırsan haber ver lütfen, film sekizde başlıyor.", "14:05", 150.0) },
+        notice("\u{E8BD}", "Mesajlar", "Elif", "Akşam geliyor musun? Biletleri senin adına aldım, kapıda buluşuruz. Geç kalırsan haber ver lütfen, film sekizde başlıyor.", "14:05", 150.0),
         crate::NoticeRow { icon: icon(240, 170, 60), ..notice("", "Takvim", "Toplantı", "10 dakika sonra", "13:50", 40.0) },
         notice("\u{E715}", "Posta", "Kütüphane", "Ayırttığın kitap geldi", "11:20", 215.0),
         notice("\u{E7F4}", "Güncelleme", "Yeniden başlatma gerekiyor", "", "09:02", 300.0),
@@ -589,7 +585,7 @@ fn gallery() {
     }
 
     // Uygulama gibi kullanılan kartlar tek başına.
-    for card in [Card::Agenda, Card::Notes, Card::Calculator, Card::Scenes, Card::Mail, Card::Phone, Card::Inbox] {
+    for card in [Card::Agenda, Card::Notes, Card::Calculator, Card::Scenes, Card::Mail, Card::Inbox] {
         let panel = Panel::new().unwrap();
         tint(Theme::get(&panel));
         data(Data::get(&panel));
@@ -624,14 +620,6 @@ fn gallery() {
                     });
                 }
                 shoot(&format!("tek-mail{stage}"), 500, 460, || panel.show().unwrap());
-            }
-        }
-        if card == Card::Phone {
-            for (stage, face) in [(2, 2), (4, 4), (5, 4)] {
-                p.set_phone_stage(face);
-                p.set_phone_files(stage != 5);
-                p.set_phone_answer(if stage == 4 { "Elif" } else { "" }.into());
-                shoot(&format!("tek-phone{stage}"), 500, 460, || panel.show().unwrap());
             }
         }
     }

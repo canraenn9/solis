@@ -225,9 +225,8 @@ kinds! {
     Controls Controls 8 340 (Music) "\u{E768}" "Müzik düğmeleri" "Önceki, duraklat, sonraki.";
 
     Settings Button 9 -1 () "\u{E713}" "Ayarlar" "Windows ayarlarını açar.";
-    Notifications Button 9 30 (Inbox) "\u{E91C}" "Bildirimler" "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde.";
+    Notifications Button 9 30 (Inbox) "\u{E91C}" "Bildirimler" "Bilgisayarın ve postanın bildirimleri tek yerde.";
     Mail Button 9 215 (Mail) "\u{E715}" "Posta" "Gelen kutun: oku, cevapla, yeni posta yaz.";
-    Phone Button 9 150 (Phone) "\u{E8EA}" "Telefon" "Mesajlara cevap yaz, telefonu çaldır, dosya gönder.";
     Lock Button 9 45 () "\u{E72E}" "Kilitle" "Bilgisayarı kilitler.";
     Snip Button 9 195 () "\u{E8C6}" "Ekran alıntısı" "Seçtiğin alanın görüntüsünü alır.";
     Calculator Button 9 220 (Calculator) "\u{E8EF}" "Hesap makinesi" "Barın üstünde açılan hızlı hesap makinesi.";
@@ -291,7 +290,6 @@ cards! {
     Calculator "\u{E8EF}" 220 1 "Hesap makinesi";
     Inbox "\u{E91C}" 30 2 "Bildirimler";
     Mail "\u{E715}" 215 2 "Posta";
-    Phone "\u{E8EA}" 150 1 "Telefon";
 }
 
 #[cfg(test)]

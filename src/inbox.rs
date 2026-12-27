@@ -1,4 +1,4 @@
-//! Bildirimler: bilgisayarın, telefonun ve postanın bildirimleri tek listede.
+//! Bildirimler: bilgisayarın ve postanın bildirimleri tek listede.
 //! Windows'unkiler kendi bildirim listesinden okunur, yalnızca bellekte durur.
 
 use std::cell::{Cell, RefCell};
@@ -29,7 +29,6 @@ struct Toast {
 #[derive(Clone, Debug, PartialEq)]
 enum Source {
     Computer(u32, String),
-    Phone(String),
     Mail(u32),
 }
 
@@ -37,8 +36,7 @@ impl Source {
     fn filter(&self) -> usize {
         match self {
             Self::Computer(..) => 1,
-            Self::Phone(_) => 2,
-            Self::Mail(_) => 3,
+            Self::Mail(_) => 2,
         }
     }
 }
@@ -182,25 +180,6 @@ impl Inbox {
                 time: toast.time,
             });
         }
-        let open = app.link.answering().map(|n| n.id);
-        for notice in app.link.notices() {
-            items.push(Item {
-                row: NoticeRow {
-                    icon: notice.icon,
-                    glyph: "\u{E8EA}".into(),
-                    app: notice.app.as_str().into(),
-                    title: notice.title.into(),
-                    text: notice.text.replace('\n', " ").into(),
-                    hue: hue(&notice.app),
-                    phone: true,
-                    reply: notice.reply.is_some(),
-                    open: open.as_ref() == Some(&notice.id),
-                    ..Default::default()
-                },
-                source: Source::Phone(notice.id),
-                time: notice.time,
-            });
-        }
         for mail in app.mail.mails().into_iter().filter(|m| !m.seen) {
             items.push(Item {
                 row: NoticeRow { glyph: "\u{E715}".into(), app: tr("Posta").into(), title: mail.name.into(), text: mail.subject.into(), hue: 215.0, ..Default::default() },
@@ -218,7 +197,7 @@ impl Inbox {
     pub fn show(&self, app: &App) {
         let visible = app.island.visible_cards(app).contains(&Card::Inbox);
         if app.board.shows(Kind::Notifications) {
-            let count = self.toasts.borrow().len() + app.link.notices().len() + app.mail.unread();
+            let count = self.toasts.borrow().len() + app.mail.unread();
             app.tiles.show_inbox(count);
         }
         if visible {
@@ -232,8 +211,7 @@ impl Inbox {
         let filter = self.filter.get();
         let shown: Vec<Item> = items.into_iter().filter(|i| filter == 0 || i.source.filter() == filter).collect();
         self.rows.replace(shown.iter().map(|i| i.source.clone()).collect());
-        let answer = app.link.answering().map(|n| if n.title.is_empty() { n.app } else { n.title });
-        app.island.show_inbox(ModelRc::new(VecModel::from(shown.into_iter().map(|i| i.row).collect::<Vec<_>>())), filter, self.quiet.get(), answer.unwrap_or_default());
+        app.island.show_inbox(ModelRc::new(VecModel::from(shown.into_iter().map(|i| i.row).collect::<Vec<_>>())), filter, self.quiet.get());
         CardState {
             title: Date::today().format("d MMMM dddd").into(),
             sub: if count == 0 { String::new() } else { trf!("{} bildirim", count) }.into(),
@@ -241,10 +219,6 @@ impl Inbox {
             value: -1.0,
             ..Default::default()
         }
-    }
-
-    pub fn open(&self, app: &App) {
-        app.island.open_card(app, Card::Inbox, Kind::Notifications);
     }
 
     pub fn choose(&self, app: &App, row: usize) {
@@ -257,7 +231,6 @@ impl Inbox {
                     crate::search::open(&format!("shell:AppsFolder\\{aumid}"), false);
                 }
             }
-            Source::Phone(id) => app.link.answer(app, &id),
             Source::Mail(uid) => {
                 app.island.switch_card(app, Card::Mail);
                 app.mail.read(app, uid);
@@ -279,23 +252,18 @@ impl Inbox {
     fn dismiss(&self, app: &App, source: Source) {
         match source {
             Source::Computer(id, _) => self.remove(vec![id]),
-            Source::Phone(id) => app.link.dismiss(app, &id),
             Source::Mail(uid) => app.mail.mark_read(app, uid),
         }
     }
 
     pub fn act(&self, app: &App, which: usize) {
         match which {
-            0..4 => self.filter.set(which),
+            0..3 => self.filter.set(which),
             // Yalnızca listede görünenler.
             10 => {
-                let all = self.rows.borrow().clone();
-                let ids = all.iter().filter_map(|s| if let Source::Computer(id, _) = s { Some(*id) } else { None }).collect();
-                self.remove(ids);
                 // Mektuplar toplu işaretlenmez: silinen bildirim, okunmuş posta değildir.
-                for source in all.into_iter().filter(|s| matches!(s, Source::Phone(_))) {
-                    self.dismiss(app, source);
-                }
+                let ids = self.rows.borrow().iter().filter_map(|s| if let Source::Computer(id, _) = s { Some(*id) } else { None }).collect();
+                self.remove(ids);
             }
             11 => {
                 let on = !self.quiet.get();

@@ -483,7 +483,6 @@ impl Cards {
                 app.tiles.notes.card()
             }
             Card::Mail => app.mail.card(app),
-            Card::Phone => app.link.card(app),
             Card::Inbox => (app.inbox.card(app), vec![]),
             Card::Calculator => {
                 let desk = self.desk.borrow();
@@ -751,7 +750,6 @@ impl Cards {
             Card::Snippets => app.snippets.paste(app, row),
             Card::Notes => app.tiles.notes.select(row),
             Card::Mail => app.mail.choose(app, row),
-            Card::Phone => app.link.choose(app, row),
             Card::Inbox => app.inbox.choose(app, row),
             Card::Agenda => {
                 if let Some(index) = self.agenda_index(app, row) {
@@ -920,7 +918,6 @@ impl Cards {
             Card::Profiles => app.profiles.remove(app, which),
             Card::Scenes => app.scenes.act(app, which),
             Card::Mail => app.mail.act(app, which),
-            Card::Phone => app.link.act(app, which),
             Card::Inbox => app.inbox.act(app, which),
             Card::Shelf if which == BUTTONS => app.shelf.copy_all(app),
             Card::Shelf if which > BUTTONS => app.shelf.clear(app),
@@ -952,7 +949,6 @@ impl Cards {
             Card::Convert => *self.amount.borrow_mut() = text.into(),
             Card::Profiles => app.profiles.add(app, text),
             Card::Scenes => app.scenes.name(app, text),
-            Card::Phone | Card::Inbox => app.link.reply(app, text),
             Card::Snippets => app.snippets.add(text),
             _ => {}
         }
