@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use slint::{ComponentHandle, Model, ModelRc, Timer, TimerMode, VecModel};
 use windows::Win32::Foundation::{HWND, RECT};
@@ -23,14 +23,21 @@ const PROGRAMS: usize = 4;
 /// Aranırken üstte yazıya ayrılan yer.
 const SEARCH: f32 = 44.0;
 
-const PAD: f32 = 16.0;
-const MIN_WIDTH: f32 = 340.0;
-const GAP: f32 = 8.0;
-/// Kartın içinde görüntünün çevresi: yanlar ve alt 10, üstte başlık 38.
+const PAD: f32 = 26.0;
+const MIN_WIDTH: f32 = 420.0;
+const GAP: f32 = 22.0;
+/// Görüntünün altında isme ayrılan yer.
+const NAME: f32 = 44.0;
+/// Öndeki pencerenin boyu; pencere çoğaldıkça küçülür.
+const HEIGHTS: [f32; 4] = [360.0, 320.0, 285.0, 250.0];
+/// Yanındakiler ve daha arkadakiler, öndekine göre.
+const NEAR: f32 = 0.6;
+const FAR: f32 = 0.46;
+const GLIDE: Duration = Duration::from_millis(190);
+
+/// Barın üstündeki önizleme kartında görüntünün çevresi: yanlar ve alt 10, üstte başlık 38.
 pub const SIDE: f32 = 10.0;
 pub const HEADER: f32 = 38.0;
-/// Pencere sayısı arttıkça görüntüler küçülür.
-const HEIGHTS: [f32; 5] = [190.0, 150.0, 120.0, 95.0, 75.0];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
@@ -38,6 +45,23 @@ pub struct Place {
     pub y: f32,
     pub width: f32,
     pub height: f32,
+}
+
+/// Sahnedeki pencere: görüntüsünün yeri ve ne kadar göründüğü.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Spot {
+    x: f32,
+    y: f32,
+    width: f32,
+    height: f32,
+    shown: f32,
+}
+
+impl Spot {
+    fn toward(self, to: Spot, t: f32) -> Spot {
+        let mix = |a: f32, b: f32| a + (b - a) * t;
+        Spot { x: mix(self.x, to.x), y: mix(self.y, to.y), width: mix(self.width, to.width), height: mix(self.height, to.height), shown: mix(self.shown, to.shown) }
+    }
 }
 
 /// Seçilince öne gelecek pencere ya da açılacak uygulama.
@@ -68,8 +92,17 @@ pub struct WindowSwitcher {
     /// Ekranda görünenler.
     targets: RefCell<Vec<Target>>,
     query: RefCell<String>,
-    places: RefCell<Vec<Place>>,
-    thumbnails: RefCell<Vec<Thumbnail>>,
+    thumbnails: RefCell<Vec<Option<Thumbnail>>>,
+    ratios: RefCell<Vec<f32>>,
+    /// Tahtanın eni, öndeki pencerenin boyu ve üstte aramaya ayrılan yer.
+    frame: Cell<(f32, f32, f32)>,
+    scale: Cell<f32>,
+    /// Ekrandaki yerler; seçim değişince `from`'dan `to`'ya kayar.
+    spots: RefCell<Vec<Spot>>,
+    from: RefCell<Vec<Spot>>,
+    to: RefCell<Vec<Spot>>,
+    since: Cell<Option<Instant>>,
+    glide: Timer,
     items: Rc<VecModel<SwitchItem>>,
     selected: Cell<usize>,
     show_timer: Timer,
@@ -94,8 +127,15 @@ impl WindowSwitcher {
             all: RefCell::default(),
             targets: RefCell::default(),
             query: RefCell::default(),
-            places: RefCell::default(),
             thumbnails: RefCell::default(),
+            ratios: RefCell::default(),
+            frame: Cell::default(),
+            scale: Cell::new(1.0),
+            spots: RefCell::default(),
+            from: RefCell::default(),
+            to: RefCell::default(),
+            since: Cell::default(),
+            glide: Timer::default(),
             items: Rc::default(),
             selected: Cell::default(),
             show_timer: Timer::default(),
@@ -133,9 +173,8 @@ impl WindowSwitcher {
         let count = self.targets.borrow().len();
         let selected = self.selected.get();
         match action {
-            Action::Next if count > 0 => self.select((selected + 1) % count),
-            Action::Previous if count > 0 => self.select((selected + count - 1) % count),
-            Action::Up | Action::Down => self.select(vertical(&self.places.borrow(), selected, action == Action::Down)),
+            Action::Next | Action::Down if count > 0 => self.select((selected + 1) % count),
+            Action::Previous | Action::Up if count > 0 => self.select((selected + count - 1) % count),
             Action::Close => self.close_selected(app),
             // Esc önce yazıyı siler, yazı yoksa vazgeçer.
             Action::Cancel if !self.query.borrow().is_empty() && self.before.get().is_none() => self.search(app, String::new()),
@@ -258,10 +297,53 @@ impl WindowSwitcher {
     }
 
     fn select(&self, index: usize) {
-        if index < self.targets.borrow().len() {
-            self.selected.set(index);
-            self.ui.set_selected(index as i32);
+        if index >= self.targets.borrow().len() {
+            return;
         }
+        self.selected.set(index);
+        self.ui.set_selected(index as i32);
+        // Ekran daha açılmadıysa yerler açılırken hesaplanır.
+        if self.spots.borrow().is_empty() {
+            return;
+        }
+        self.from.replace(self.spots.borrow().clone());
+        self.to.replace(self.arranged());
+        self.since.set(Some(Instant::now()));
+        if !self.glide.running() {
+            self.glide.start(TimerMode::Repeated, Duration::from_millis(12), || {
+                with_app(|app| app.switcher.step());
+            });
+        }
+    }
+
+    fn arranged(&self) -> Vec<Spot> {
+        let (board, height, top) = self.frame.get();
+        stage(&self.ratios.borrow(), self.selected.get(), height, board, top)
+    }
+
+    /// Kaymanın bir adımı. Yerine varınca zamanlayıcı durur.
+    fn step(&self) {
+        let t = self.since.get().map_or(1.0, |at| (at.elapsed().as_secs_f32() / GLIDE.as_secs_f32()).min(1.0));
+        let eased = 1.0 - (1.0 - t).powi(3);
+        let spots: Vec<Spot> = self.from.borrow().iter().zip(self.to.borrow().iter()).map(|(a, b)| a.toward(*b, eased)).collect();
+        if t >= 1.0 {
+            self.glide.stop();
+        }
+        self.put(spots);
+    }
+
+    /// Kartları ve canlı görüntüleri verilen yerlere koyar.
+    fn put(&self, spots: Vec<Spot>) {
+        let scale = self.scale.get();
+        for (i, (spot, preview)) in spots.iter().zip(self.thumbnails.borrow().iter()).enumerate() {
+            if let Some(item) = self.items.row_data(i) {
+                self.items.set_row_data(i, SwitchItem { x: spot.x, y: spot.y, width: spot.width, height: spot.height, shown: spot.shown, ..item });
+            }
+            if let Some(preview) = preview {
+                preview.paint(spot.x, spot.y, spot.width, spot.height, spot.shown, scale);
+            }
+        }
+        self.spots.replace(spots);
     }
 
     fn show(&self, app: &App) {
@@ -287,32 +369,19 @@ impl WindowSwitcher {
         let (width, height) = ((screen.right - screen.left) as f32 / scale, (screen.bottom - screen.top) as f32 / scale);
         let query = self.query.borrow().clone();
         let top = if query.is_empty() { 0.0 } else { SEARCH };
-        let (mut places, mut total_width, mut total_height) = arrange(&ratios, width * 0.86, height * 0.8 - top);
-        places.iter_mut().for_each(|p| p.y += top);
-        total_height += top;
-        if targets.is_empty() {
-            (total_width, total_height) = (0.0, top + PAD);
-        }
-        if !query.is_empty() && total_width < MIN_WIDTH {
-            // Dar tahtada arama yazısı sığsın.
-            places.iter_mut().for_each(|p| p.x += (MIN_WIDTH - total_width) / 2.0);
-            total_width = MIN_WIDTH;
-        }
-        // Sığmayan pencereler listeden düşer; sonuncular en eski olanlardır.
-        self.targets.borrow_mut().truncate(places.len());
-        self.selected.set(self.selected.get().min(places.len().saturating_sub(1)));
+        let (board, tall) = measure(&ratios, width * 0.92, height * 0.8 - top - 2.0 * PAD - NAME);
+        let total_height = if targets.is_empty() { top + PAD } else { top + 2.0 * PAD + tall + NAME };
+        self.selected.set(self.selected.get().min(targets.len().saturating_sub(1)));
 
         let items: Vec<SwitchItem> = targets
             .iter()
-            .zip(&places)
             .zip(&previews)
-            .map(|((target, place), preview)| {
+            .map(|(target, preview)| {
                 let (title, icon) = match target {
                     Target::Window(hwnd) => app.apps.describe(*hwnd),
                     Target::Program { id, name } => (name.as_str().into(), crate::icon::fit(&app.search.icon(id), crate::icon::APP)),
                 };
-                let closable = matches!(target, Target::Window(_));
-                SwitchItem { x: place.x, y: place.y, width: place.width, height: place.height, icon, title, blank: preview.is_none(), closable }
+                SwitchItem { icon, title, blank: preview.is_none(), closable: matches!(target, Target::Window(_)), ..Default::default() }
             })
             .collect();
         self.ui.set_query(query.as_str().into());
@@ -326,26 +395,19 @@ impl WindowSwitcher {
         );
         self.items.set_vec(items);
         self.ui.set_selected(self.selected.get() as i32);
-        self.ui.set_board_width(total_width);
+        self.ui.set_board_width(board);
         self.ui.set_board_height(total_height);
 
-        // Sığmayan kartların görüntüsü burada bırakılır.
-        self.thumbnails.replace(
-            previews
-                .into_iter()
-                .zip(&places)
-                .filter_map(|(preview, place)| {
-                    let preview = preview?;
-                    preview.draw(*place, scale);
-                    Some(preview)
-                })
-                .collect(),
-        );
-        self.places.replace(places);
+        self.glide.stop();
+        self.thumbnails.replace(previews);
+        self.ratios.replace(ratios);
+        self.frame.set((board, tall, top));
+        self.scale.set(scale);
+        self.put(self.arranged());
 
-        let size = slint::LogicalSize::new(total_width, total_height);
+        let size = slint::LogicalSize::new(board, total_height);
         self.ui.window().set_size(size);
-        let x = (screen.left + screen.right - (total_width * scale) as i32) / 2;
+        let x = (screen.left + screen.right - (board * scale) as i32) / 2;
         let y = (screen.top + screen.bottom - (total_height * scale) as i32) / 2;
         popup::place(self.hwnd, x, y);
         if let Err(e) = self.ui.show() {
@@ -374,7 +436,9 @@ impl WindowSwitcher {
     fn end(&self) {
         self.active.set(false);
         self.show_timer.stop();
+        self.glide.stop();
         self.thumbnails.take();
+        self.spots.take();
         let _ = self.ui.hide();
         crate::keys::hold(false);
     }
@@ -410,21 +474,26 @@ impl Thumbnail {
         }
     }
 
-    /// Oranı bozmadan karta sığdırır ve ortalar.
+    /// Başlığı üstte olan kartın içine çizer.
     pub fn draw(&self, place: Place, scale: f32) {
-        let (width, height) = (place.width - 2.0 * SIDE, place.height - HEADER - SIDE);
+        self.paint(place.x + SIDE, place.y + HEADER, place.width - 2.0 * SIDE, place.height - HEADER - SIDE, 1.0, scale);
+    }
+
+    /// Oranı bozmadan verilen yere sığdırır ve ortalar.
+    fn paint(&self, left: f32, top: f32, width: f32, height: f32, shown: f32, scale: f32) {
         let fit = (width / self.width).min(height / self.height);
         let (w, h) = (self.width * fit, self.height * fit);
-        let (x, y) = (place.x + SIDE + (width - w) / 2.0, place.y + HEADER + (height - h) / 2.0);
+        let (x, y) = (left + (width - w) / 2.0, top + (height - h) / 2.0);
         let properties = DWM_THUMBNAIL_PROPERTIES {
-            dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE,
+            dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE | DWM_TNP_OPACITY,
             rcDestination: RECT {
                 left: (x * scale) as i32,
                 top: (y * scale) as i32,
                 right: ((x + w) * scale) as i32,
                 bottom: ((y + h) * scale) as i32,
             },
-            fVisible: true.into(),
+            opacity: (shown.clamp(0.0, 1.0) * 255.0) as u8,
+            fVisible: (shown > 0.02).into(),
             ..Default::default()
         };
         let _ = unsafe { DwmUpdateThumbnailProperties(self.id, &properties) };
@@ -458,61 +527,63 @@ pub fn limit(width: f32, height: f32) -> f32 {
     (width / height).clamp(0.7, 2.2)
 }
 
-/// Kartları satırlara dizer ve tahtanın boyunu verir. Sığana kadar küçültür.
-fn arrange(ratios: &[f32], max_width: f32, max_height: f32) -> (Vec<Place>, f32, f32) {
-    let mut best = (Vec::new(), 0.0, 0.0);
-    for height in HEIGHTS {
-        best = rows(ratios, height, max_width);
-        if best.2 <= max_height {
-            return best;
-        }
+/// Seçilenden uzaklaştıkça küçülen boy.
+fn size(distance: usize) -> f32 {
+    match distance {
+        0 => 1.0,
+        1 => NEAR,
+        _ => FAR,
     }
-    // En küçük boyda bile sığmıyorsa taşan satırlar atılır.
-    best.0.retain(|place| place.y + place.height + PAD <= max_height);
-    let bottom = best.0.iter().map(|p| p.y + p.height).fold(0.0, f32::max);
-    (best.0, best.1, bottom + PAD)
 }
 
-fn rows(ratios: &[f32], height: f32, max_width: f32) -> (Vec<Place>, f32, f32) {
-    let card_height = height + HEADER + SIDE;
-    let mut lines: Vec<Vec<f32>> = vec![Vec::new()];
-    let line_width = |line: &[f32]| line.iter().sum::<f32>() + GAP * line.len().saturating_sub(1) as f32;
-    for ratio in ratios {
-        let width = height * ratio + 2.0 * SIDE;
-        let last = lines.last_mut().expect("en az bir satır var");
-        if !last.is_empty() && line_width(last) + GAP + width + 2.0 * PAD > max_width {
-            lines.push(vec![width]);
-        } else {
-            last.push(width);
-        }
-    }
-    let inner = lines.iter().map(|line| line_width(line)).fold(0.0, f32::max);
-    let mut places = Vec::new();
-    for (row, line) in lines.iter().enumerate() {
-        let mut x = PAD + (inner - line_width(line)) / 2.0;
-        for &width in line {
-            places.push(Place { x, y: PAD + row as f32 * (card_height + GAP), width, height: card_height });
-            x += width + GAP;
-        }
-    }
-    (places, inner + 2.0 * PAD, 2.0 * PAD + lines.len() as f32 * (card_height + GAP) - GAP)
+fn row_width(ratios: &[f32], selected: usize, height: f32) -> f32 {
+    ratios.iter().enumerate().map(|(i, ratio)| ratio * height * size(i.abs_diff(selected))).sum::<f32>() + GAP * ratios.len().saturating_sub(1) as f32
 }
 
-/// Bir üst veya alt satırda, ortası en yakın kart. O yönde satır yoksa aynı kart.
-fn vertical(places: &[Place], from: usize, down: bool) -> usize {
-    let Some(current) = places.get(from) else { return from };
-    let center = |p: &Place| p.x + p.width / 2.0;
-    let next_row = places
-        .iter()
-        .map(|p| p.y)
-        .filter(|y| if down { *y > current.y } else { *y < current.y })
-        .min_by(|a, b| (a - current.y).abs().total_cmp(&(b - current.y).abs()));
-    places
+/// Tahtanın eni ve öndeki pencerenin boyu. En, seçim gezerken değişmesin diye
+/// en geniş hale göredir.
+fn measure(ratios: &[f32], max_width: f32, max_height: f32) -> (f32, f32) {
+    let widest = |height: f32| (0..ratios.len()).map(|i| row_width(ratios, i, height)).fold(0.0, f32::max) + 2.0 * PAD;
+    let height = HEIGHTS.into_iter().find(|h| widest(*h) <= max_width).unwrap_or(HEIGHTS[HEIGHTS.len() - 1]).min(max_height);
+    (widest(height).clamp(MIN_WIDTH.min(max_width), max_width), height)
+}
+
+/// Sıra hep aynıdır: seçilen büyür, ötekiler küçülüp geride durur. Sığmayan
+/// sıra seçilenle birlikte kayar; kenara taşan pencere görünmez.
+fn stage(ratios: &[f32], selected: usize, height: f32, board: f32, top: f32) -> Vec<Spot> {
+    let total = row_width(ratios, selected, height);
+    let widths: Vec<f32> = ratios.iter().enumerate().map(|(i, ratio)| ratio * height * size(i.abs_diff(selected))).collect();
+    let start = if total + 2.0 * PAD <= board {
+        (board - total) / 2.0
+    } else {
+        let before: f32 = widths.iter().take(selected).map(|w| w + GAP).sum();
+        let middle = before + widths.get(selected).copied().unwrap_or_default() / 2.0;
+        (board / 2.0 - middle).clamp(board - PAD - total, PAD)
+    };
+    let mut x = start;
+    widths
         .iter()
         .enumerate()
-        .filter(|(_, p)| Some(p.y) == next_row)
-        .min_by(|(_, a), (_, b)| (center(a) - center(current)).abs().total_cmp(&(center(b) - center(current)).abs()))
-        .map_or(from, |(i, _)| i)
+        .map(|(i, &width)| {
+            let distance = i.abs_diff(selected);
+            let tall = height * size(distance);
+            let fits = distance == 0 || x >= PAD - 1.0 && x + width <= board - PAD + 1.0;
+            let spot = Spot { x, y: top + PAD + (height - tall) / 2.0, width, height: tall, shown: if !fits { 0.0 } else if distance == 0 { 1.0 } else { 0.72 } };
+            x += width + GAP;
+            spot
+        })
+        .collect()
+}
+
+/// Örnek resimler için: verilen oranlardaki pencerelerin sahnedeki yerleri.
+#[cfg(test)]
+pub fn sample(ratios: &[f32], chosen: usize, max_width: f32) -> (Vec<SwitchItem>, f32, f32) {
+    let (board, height) = measure(ratios, max_width, 700.0);
+    let items = stage(ratios, chosen, height, board, 0.0)
+        .into_iter()
+        .map(|s| SwitchItem { x: s.x, y: s.y, width: s.width, height: s.height, shown: s.shown, ..Default::default() })
+        .collect();
+    (items, board, 2.0 * PAD + height + NAME)
 }
 
 #[cfg(test)]
@@ -520,21 +591,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn few_windows_fit_in_one_row() {
-        let (places, width, height) = arrange(&[1.6, 1.6, 1.6], 1650.0, 860.0);
-        assert!(places.iter().all(|p| p.y == PAD));
-        assert_eq!(width, 2.0 * PAD + 3.0 * (190.0 * 1.6 + 20.0) + 2.0 * GAP);
-        assert_eq!(height, 2.0 * PAD + 190.0 + HEADER + SIDE);
+    fn the_chosen_window_stands_out() {
+        let ratios = [1.6, 1.0, 1.8];
+        let (board, height) = measure(&ratios, 1766.0, 700.0);
+        for chosen in 0..3 {
+            let spots = stage(&ratios, chosen, height, board, 0.0);
+            assert_eq!(spots[chosen].height, height);
+            assert!(spots.iter().enumerate().all(|(i, s)| s.shown > 0.0 && (i == chosen || s.height < height * 0.7)));
+            assert!(spots.windows(2).all(|w| w[0].x + w[0].width < w[1].x));
+        }
     }
 
     #[test]
-    fn many_windows_shrink_and_stay_on_screen() {
+    fn many_windows_slide_and_stay_on_the_board() {
         for count in [8, 15, 30, 80] {
-            let (places, width, height) = arrange(&vec![1.6; count], 1650.0, 860.0);
-            assert!(!places.is_empty() && width <= 1650.0 && height <= 860.0, "{count}: {width}x{height}");
-            assert!(count > 30 || places.len() == count, "{count}");
-            assert!(places.iter().all(|p| p.x >= PAD - 0.1 && p.x + p.width <= width - PAD + 0.1));
+            let ratios = vec![1.6; count];
+            let (board, height) = measure(&ratios, 1766.0, 700.0);
+            assert!(board <= 1766.0);
+            for chosen in [0, 1, count / 2, count - 1] {
+                let spots = stage(&ratios, chosen, height, board, 44.0);
+                assert_eq!(spots[chosen].shown, 1.0);
+                let seen: Vec<_> = spots.iter().filter(|s| s.shown > 0.0).collect();
+                assert!(seen.len() >= 4, "{count}/{chosen}: {}", seen.len());
+                assert!(seen.iter().all(|s| s.x >= PAD - 1.1 && s.x + s.width <= board - PAD + 1.1));
+            }
         }
+    }
+
+    #[test]
+    fn nothing_to_show_is_no_trouble() {
+        assert!(stage(&[], 0, 250.0, 420.0, 44.0).is_empty());
+        assert_eq!(measure(&[], 1766.0, 700.0).0, MIN_WIDTH);
     }
 
     #[test]
@@ -543,15 +630,5 @@ mod tests {
         assert!(drawable(150.0, 100.0, false));
         assert!(!drawable(200.0, 108.0, true));
         assert!(!drawable(0.0, 0.0, false));
-    }
-
-    #[test]
-    fn up_and_down_pick_the_nearest_card() {
-        let at = |x, y| Place { x, y, width: 100.0, height: 50.0 };
-        let places = [at(0.0, 0.0), at(110.0, 0.0), at(220.0, 0.0), at(60.0, 60.0), at(170.0, 60.0)];
-        assert_eq!(vertical(&places, 2, true), 4);
-        assert_eq!(vertical(&places, 0, true), 3);
-        assert_eq!(vertical(&places, 4, false), 2);
-        assert_eq!(vertical(&places, 1, false), 1);
     }
 }

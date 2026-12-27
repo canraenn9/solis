@@ -26,6 +26,8 @@ pub fn tell(app: &App, name: &'static str, detail: String) {
 
 /// Satır silme düğmeleri 0'dan başlar, kartın altındaki düğmeler buradan.
 const BUTTONS: usize = 1000;
+/// Hesap makinesinde sonuca tıklandı; ondan öncekiler tuşların sırası.
+const COPY: usize = 21;
 /// Grafik kartının çizim alanı.
 const CHART: (f64, f64) = (434.0, 160.0);
 /// Çeviricinin para birimleri.
@@ -35,6 +37,8 @@ const MONEY: [&str; 4] = ["TRY", "USD", "EUR", "GBP"];
 const USED: usize = 20;
 
 /// Zamanlayıcının tek tıkla başlayan süreleri, dakika.
+/// Ajandada satırın çanı: silme düğmesinin sırasına eklenir.
+const BELL: usize = 1000;
 const READY: [u32; 5] = [5, 10, 15, 30, 60];
 
 pub struct Cards {
@@ -51,6 +55,10 @@ pub struct Cards {
     pub downloads: Cell<bool>,
     /// Ajandada seçili gün, bugünse `None`.
     pub agenda_day: Cell<Option<Date>>,
+    /// Oklarla gezilen ay; seçili günün ayıysa `None`.
+    pub agenda_month: Cell<Option<Date>>,
+    /// Hesap makinesi.
+    desk: RefCell<crate::calculator::Desk>,
 }
 
 pub fn line(glyph: &str, title: impl Into<slint::SharedString>) -> Line {
@@ -123,11 +131,14 @@ impl Cards {
             money: Cell::new(1),
             downloads: Cell::default(),
             agenda_day: Cell::default(),
+            agenda_month: Cell::default(),
+            desk: RefCell::default(),
         }
     }
 
     pub fn connect(&self, data: &PanelData) {
         data.set_states(ModelRc::from(self.states.clone()));
+        data.set_decimal(crate::lang::separators().1.to_string().into());
         data.on_line_clicked(|card, line| {
             with_app(|app| app.cards.line_clicked(app, Card::ALL[card as usize], line as usize));
         });
@@ -145,6 +156,39 @@ impl Cards {
             if Card::ALL[card as usize] == Card::Shelf {
                 crate::on_app(move |app| app.shelf.drag(app, row as usize));
             }
+        });
+        data.on_scene_search(|text| {
+            with_app(|app| {
+                app.scenes.search(app, &text);
+                app.cards.refresh_only(app, &[Card::Scenes]);
+            });
+        });
+        data.on_note_search(|text| {
+            with_app(|app| {
+                app.tiles.notes.search(&text);
+                app.cards.refresh_only(app, &[Card::Notes]);
+            });
+        });
+        crate::mail::Post::connect(&data);
+        data.on_note_item(|text| {
+            with_app(|app| {
+                app.tiles.notes.add_item(&text);
+                app.tiles.update_note();
+                app.cards.refresh_only(app, &[Card::Notes]);
+            });
+        });
+        data.on_note_book_named(|name| {
+            with_app(|app| app.tiles.notes.name_book(&name));
+        });
+        data.on_note_remind(|text| {
+            with_app(|app| app.cards.remind(app, &text)).unwrap_or_default().into()
+        });
+        data.on_agenda_reading(|text| {
+            let today = Date::today();
+            let found = crate::when::read(&text, today, almanac::minute_of_day());
+            let day = found.day.or(found.minute.map(|_| today)).map(|d| crate::island::day_name(d, today));
+            let time = found.minute.map(|m| format!("{:02}:{:02}", m / 60, m % 60));
+            [day, time].into_iter().flatten().collect::<Vec<_>>().join(" ").into()
         });
         data.on_card_scrolled(|card, by| {
             with_app(|app| app.cards.scrolled(app, Card::ALL[card as usize], by));
@@ -218,7 +262,7 @@ impl Cards {
             crate::on_app(move |app| {
                 if let Some(pixels) = pixels {
                     app.cards.icons.borrow_mut().insert(name, crate::icon::fit(&Image::from_rgba8_premultiplied(pixels), 20.0));
-                    app.cards.refresh_only(app, &[Card::Favorites, Card::Recent, Card::Processes, Card::Shelf, Card::Usage]);
+                    app.cards.refresh_only(app, &[Card::Favorites, Card::Recent, Card::Processes, Card::Shelf, Card::Usage, Card::Scenes, Card::Inbox]);
                     app.mixer.show(app);
                 }
             });
@@ -434,7 +478,17 @@ impl Cards {
                 };
                 (state, lines)
             }
-            Card::Notes => (CardState { note: app.tiles.note().into(), ..none }, vec![]),
+            Card::Notes => {
+                app.island.show_note(&app.tiles.notes);
+                app.tiles.notes.card()
+            }
+            Card::Mail => app.mail.card(app),
+            Card::Phone => app.link.card(app),
+            Card::Inbox => (app.inbox.card(app), vec![]),
+            Card::Calculator => {
+                let desk = self.desk.borrow();
+                (CardState { title: desk.text().into(), big: desk.result().unwrap_or_default().into(), sub: desk.last().into(), ..none }, vec![])
+            }
             Card::Water => {
                 let saved = app.tiles.saved();
                 let goal = saved.water_goal.max(1);
@@ -616,7 +670,10 @@ impl Cards {
                 (CardState { title: title.into(), note: tr("Henüz dosya yok").into(), ..none }, lines)
             }
             Card::Profiles => app.profiles.card(),
-            Card::Scenes => app.scenes.card(),
+            Card::Scenes => {
+                app.scenes.draw(app);
+                app.scenes.card()
+            }
             Card::Shelf => app.shelf.card(app),
             Card::Snippets => app.snippets.card(),
             Card::Gifts => {
@@ -692,6 +749,10 @@ impl Cards {
             Card::Scenes => app.scenes.apply(app, row),
             Card::Shelf => app.shelf.open(app, row),
             Card::Snippets => app.snippets.paste(app, row),
+            Card::Notes => app.tiles.notes.select(row),
+            Card::Mail => app.mail.choose(app, row),
+            Card::Phone => app.link.choose(app, row),
+            Card::Inbox => app.inbox.choose(app, row),
             Card::Agenda => {
                 if let Some(index) = self.agenda_index(app, row) {
                     app.island.change_todos(|todos| todos.toggle(index));
@@ -786,22 +847,48 @@ impl Cards {
                 Some((.., false)) if which == 2 => app.island.cancel_timer(),
                 _ => app.tiles.toggle_timer(app),
             },
-            // Hafta düğmeleri, yedi gün, sonra satırların silme düğmeleri.
+            // Ay okları, takvimin 42 günü, sonra satırların silme ve çan düğmeleri.
             Card::Agenda => {
                 let today = Date::today();
                 let day = self.agenda_day.get().unwrap_or(today);
-                let shown = match which {
-                    0 => day.add_days(-7),
-                    1 => day.add_days(7),
-                    2..9 => day.add_days(which as i64 - 2 - day.weekday()),
-                    _ => {
-                        if let Some(index) = self.agenda_index(app, which - 9) {
-                            app.island.change_todos(|todos| todos.remove(index));
-                        }
-                        day
+                let month = self.agenda_month.get().unwrap_or(day);
+                match which {
+                    0 => self.agenda_month.set(Some(month.shift_month(-1))),
+                    1 => self.agenda_month.set(Some(month.shift_month(1))),
+                    2..44 => {
+                        let chosen = crate::calendar::page(month)[which - 2];
+                        self.agenda_day.set((chosen != today).then_some(chosen));
+                        self.agenda_month.set(None);
                     }
-                };
-                self.agenda_day.set((shown != today).then_some(shown));
+                    _ => {
+                        if let Some(index) = self.agenda_index(app, which % BELL - 100) {
+                            app.island.change_todos(|todos| if which >= BELL { todos.toggle_bell(index) } else { todos.remove(index) });
+                        }
+                    }
+                }
+            }
+            Card::Notes => {
+                let notes = &app.tiles.notes;
+                match which {
+                    0 => notes.add(),
+                    1 => notes.remove(),
+                    2 => notes.change(|n| n.pinned = !n.pinned),
+                    3 => notes.undo(),
+                    4 => match crate::clipboard::set(&notes.whole()) {
+                        Ok(()) => app.tiles.done(crate::widgets::Kind::Note, tr("Kopyalandı")),
+                        Err(e) => crate::log(&format!("not kopyalanamadı: {e}")),
+                    },
+                    20 => notes.choose_book(None),
+                    21..27 => notes.choose_book(Some(which - 21)),
+                    100..1000 => notes.change(|n| {
+                        if let Some(item) = n.item.get_mut(which - 100) {
+                            item.done = !item.done;
+                        }
+                    }),
+                    1000.. => notes.change(|n| crate::store::drop_row(&mut n.item, which - 1000)),
+                    color => notes.change(|n| n.color = color - 10),
+                }
+                app.tiles.update_note();
             }
             Card::Stopwatch if which == 0 => app.tiles.toggle_stopwatch(app),
             Card::Stopwatch => app.tiles.reset_stopwatch(app),
@@ -812,6 +899,8 @@ impl Cards {
                 1 => s.counter -= s.counter_step,
                 _ => s.counter = 0,
             }),
+            Card::Calculator if which == COPY => copy(self.desk.borrow().result()),
+            Card::Calculator => self.desk.borrow_mut().press(which),
             Card::Pomodoro if which == 0 => app.tiles.toggle_pomodoro(app),
             Card::Pomodoro => app.tiles.reset_pomodoro(app),
             Card::Habits => app.tiles.change_saved(|s| {
@@ -829,7 +918,10 @@ impl Cards {
                 self.asset.replace(all[step(at, if which == 0 { -1 } else { 1 }, all.len())].clone());
             }
             Card::Profiles => app.profiles.remove(app, which),
-            Card::Scenes => app.scenes.remove(app, which),
+            Card::Scenes => app.scenes.act(app, which),
+            Card::Mail => app.mail.act(app, which),
+            Card::Phone => app.link.act(app, which),
+            Card::Inbox => app.inbox.act(app, which),
             Card::Shelf if which == BUTTONS => app.shelf.copy_all(app),
             Card::Shelf if which > BUTTONS => app.shelf.clear(app),
             Card::Shelf => app.shelf.remove(app, which),
@@ -852,14 +944,33 @@ impl Cards {
                 let day = self.agenda_day.get().unwrap_or_else(Date::today);
                 app.island.change_todos(|todos| todos.add(text, Some(day)));
             }
-            Card::Notes => app.tiles.save_note(text),
+            Card::Notes => {
+                app.tiles.notes.write(text);
+                app.tiles.update_note();
+            }
+            Card::Calculator => self.desk.borrow_mut().write(text),
             Card::Convert => *self.amount.borrow_mut() = text.into(),
             Card::Profiles => app.profiles.add(app, text),
-            Card::Scenes => app.scenes.save(app, text),
+            Card::Scenes => app.scenes.name(app, text),
+            Card::Phone | Card::Inbox => app.link.reply(app, text),
             Card::Snippets => app.snippets.add(text),
             _ => {}
         }
         self.refresh_only(app, &[card]);
+    }
+
+    /// Açık notu yazılan vakitte ajandaya koyar; ne olduğunu söyler.
+    fn remind(&self, app: &App, text: &str) -> String {
+        let (today, now) = (Date::today(), almanac::minute_of_day());
+        // Yazıda işin adı yok, yalnızca vakti var; sondaki im onun yerini tutar.
+        let found = crate::when::read(&format!("{text} ·"), today, now);
+        let title = app.tiles.notes.now().title().to_owned();
+        // Yalnızca gün yazıldıysa sabah dokuz.
+        let (Some(minute), false) = (found.minute.or(found.day.map(|_| 9 * 60)), title.is_empty()) else { return String::new() };
+        let day = found.day.unwrap_or(today);
+        app.island.change_todos(|todos| todos.remind(&title, day, minute));
+        self.refresh_only(app, &[Card::Agenda]);
+        format!("{} {:02}:{:02}", crate::island::day_name(day, today), minute / 60, minute % 60)
     }
 
     fn agenda_index(&self, app: &App, row: usize) -> Option<usize> {
@@ -869,8 +980,8 @@ impl Cards {
 
     fn agenda(&self, app: &App, today: Date) -> (CardState, Vec<Line>) {
         let day = self.agenda_day.get().unwrap_or(today);
-        let monday = day.add_days(-day.weekday());
-        let (lines, week) = app.island.with_todos(|todos| {
+        let month = self.agenda_month.get().unwrap_or(day);
+        let (lines, days) = app.island.with_todos(|todos| {
             let lines: Vec<Line> = todos
                 .of_day(day, today)
                 .into_iter()
@@ -883,28 +994,31 @@ impl Cards {
                         share: todo.minute().filter(|_| !late).map_or(-1.0, |m| m as f32 / 1440.0),
                         on: todo.done,
                         warn: late,
-                        ..line("", todo.text.as_str())
+                        ..line(if todo.time.is_none() { "" } else if todo.quiet { "\u{E7ED}" } else { "\u{EA8F}" }, todo.text.as_str())
                     }
                 })
                 .collect();
-            let week: Vec<crate::DayCell> = (0..7)
-                .map(|i| {
-                    let cell = monday.add_days(i);
+            let days: Vec<crate::DayCell> = crate::calendar::page(month)
+                .into_iter()
+                .map(|cell| {
+                    let count = todos.items().iter().filter(|t| !t.done && t.date() == Some(cell)).count();
                     crate::DayCell {
                         number: cell.day.to_string().into(),
-                        in_month: cell.month == day.month,
+                        in_month: cell.month == month.month,
                         today: cell == today,
                         selected: cell == day,
-                        marked: todos.items().iter().any(|t| !t.done && t.date() == Some(cell)),
+                        marked: count > 0,
+                        count: count as i32,
                     }
                 })
                 .collect();
-            (lines, week)
+            (lines, days)
         });
-        app.island.show_week(week);
+        app.island.show_agenda(days);
         let left = lines.iter().filter(|l| !l.on).count();
         let state = CardState {
             title: day.format("d MMMM dddd").into(),
+            big: month.format("MMMM yyyy").into(),
             sub: if day == today { tr("Bugün").into() } else { crate::island::day_name(day, today).into() },
             note: match (lines.len(), left) {
                 (0, _) => String::new(),

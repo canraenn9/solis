@@ -82,68 +82,48 @@ component Player inherits Rectangle {
     }
 }
 
-// Panelin başı günün ufkudur: solda selam ve günün özeti, ortada güneşin (gece
-// ayın) yolu ve onunla birlikte ilerleyen saat, müzik varsa sağda çalan parça.
+// Panelin başı günün ufkudur: solda saat, selam ve günün özeti, sağda güneşin
+// (gece ayın) yolu.
 component Horizon inherits Rectangle {
-    in property <bool> player;
     in-out property <bool> editing;
     property <color> sky: Daylight.sky(Data.sun, Data.night);
-    property <length> player-width: root.player ? 410px : 0px;
-    property <length> path-width: root.width - 236px - 44px - root.player-width;
-    property <bool> path-shown: !root.editing && root.path-width >= 130px;
-    height: 112px;
+    height: 104px;
     border-radius: 22px;
     clip: true;
     background: @linear-gradient(100deg, root.sky.with-alpha(Theme.light ? 30% : 38%) 0%, root.sky.with-alpha(Theme.light ? 14% : 16%) 55%, Daylight.light(Data.sun, Data.night).with-alpha(16%) 100%);
 
     VerticalLayout {
         x: 18px;
-        width: 218px;
+        width: root.editing ? parent.width - 110px : 236px;
         height: 100%;
         alignment: center;
-        spacing: 2px;
-        Text { text: root.editing ? @tr("Paneli düzenle") : Data.greeting; color: Theme.text; font-family: Theme.display; font-size: 25px; font-weight: 700; letter-spacing: -0.5px; overflow: elide; }
-        Text {
-            text: root.editing ? @tr("Kartları sürükle, alttan yenisini seç.") : root.path-shown ? Data.long-date : Data.time + "  " + Data.long-date;
-            color: Theme.text;
-            font-size: 13px;
-            font-weight: 500;
-            overflow: elide;
+        if root.editing: Text { text: @tr("Paneli düzenle"); color: Theme.text; font-family: Theme.display; font-size: 21px; font-weight: 700; overflow: elide; }
+        if root.editing: Text { text: @tr("Kartları sürükle, alttan yenisini seç."); color: Theme.text; font-size: 12px; overflow: elide; }
+        if !root.editing: HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Text { text: Data.time; color: Theme.text; font-family: Theme.display; font-size: 34px; font-weight: 700; letter-spacing: -1px; }
+            VerticalLayout {
+                alignment: center;
+                Text { text: Data.greeting; color: Theme.text; font-size: 13px; font-weight: 600; }
+                Text { text: Data.long-date; color: Theme.text.with-alpha(78%); font-size: 11px; }
+            }
         }
         if !root.editing && Data.day-note != "": Text { text: Data.day-note; color: Theme.muted; font-size: 12px; overflow: elide; }
     }
 
-    if root.path-shown: Rectangle {
-        x: 236px;
-        width: root.path-width;
+    if !root.editing: Rectangle {
+        x: parent.width - self.width - 44px;
+        width: min(150px, parent.width - 290px);
         height: 100%;
         path := DayPath {
-            x: (parent.width - self.width) / 2;
-            y: 13px;
-            width: min(parent.width - 20px, 360px);
-            horizon: 62px;
+            y: 20px;
+            width: parent.width;
+            horizon: 56px;
             sun: Data.sun;
             night: Data.night;
         }
-        // Ufuk çizgisi, altında güneşle birlikte yürüyen saat.
-        Rectangle { y: 75px; height: 1px; background: Theme.text.with-alpha(22%); }
-        Text {
-            x: clamp(path.x + path.at-x - self.width / 2, 0px, parent.width - self.width);
-            y: 80px;
-            width: 60px;
-            text: Data.time;
-            color: Theme.text;
-            font-family: Theme.display;
-            font-size: 19px;
-            font-weight: 700;
-            horizontal-alignment: center;
-        }
-    }
-
-    if root.player: Player {
-        x: root.width - 44px - self.width;
-        y: 12px;
-        width: root.player-width - 8px;
+        Rectangle { y: 76px; height: 1px; background: Theme.text.with-alpha(22%); }
     }
 
     if !root.editing: IconButton { x: parent.width - 38px; y: 10px; glyph: "\u{E70F}"; tint: Theme.muted; clicked => { root.editing = true; } }
@@ -165,10 +145,9 @@ export component Panel inherits Window {
     in property <length> anchor;
     in property <length> island-width: 120px;
     in property <length> room: 700px;
-    in property <length> wide: 976px;
+    in property <length> wide: 700px;
     in property <[CardItem]> cards;
     in property <int> shown-count: 4;
-    in property <int> columns: 4;
     in property <int> rows: 1;
     // Tek başına gösterilen kart, yoksa -1.
     in property <int> solo: -1;
@@ -183,20 +162,19 @@ export component Panel inherits Window {
 
     property <bool> alone: root.solo >= 0;
     // Dar ekranda kartlar daralır, sütun sayısı değişmez.
-    property <length> step: min(238px, (root.wide - 22px) / (root.alone ? root.cards[root.solo].span : max(root.columns, root.editing ? 4 : 2)));
+    property <length> step: min(root.alone ? 238px : 232px, (root.wide - 18px) / (root.alone ? root.cards[root.solo].span : 2));
     property <length> line: 300px;
     property <length> grid-height: max(1, root.rows) * root.line - 10px;
     // Kart seçme tepsisi; ekran kısaysa kartlara yer kalsın diye kısalır ve kayar.
-    property <length> tray-full: ceil(root.cards.length / 4) * 34px - 4px;
-    property <length> tray-height: root.editing ? min(root.tray-full, max(98px, root.room - 444px - root.player)) + 10px : 0px;
-    property <length> player: Data.media-active && !root.roomy ? 98px : 0px;
+    property <length> tray-full: ceil(root.cards.length / 3) * 34px - 4px;
+    property <length> tray-height: root.editing ? min(root.tray-full, 200px, max(98px, root.room - 444px - root.player)) + 10px : 0px;
+    property <length> player: Data.media-active ? 98px : 0px;
     property <length> full-width: root.alone ? root.cards[root.solo].span * root.step - 10px
-        : max(root.columns, root.editing ? 4 : 2) * root.step - 10px + 32px;
-    property <length> full-height: root.alone ? 290px
-        : min(root.room, 32px + 112px + 10px + root.player + root.grid-height + root.tray-height);
-
-    // Çalan parça baştaki ufkun içine sığıyor mu?
-    property <bool> roomy: root.full-width > 820px;
+        : 2 * root.step - 10px + 28px;
+    // Uygulama gibi kullanılan kartlar tek başınayken daha uzundur.
+    property <CardKind> only: root.cards[root.solo].kind;
+    property <length> full-height: root.alone ? (root.only == CardKind.notes || root.only == CardKind.mail || root.only == CardKind.phone || root.only == CardKind.inbox || root.only == CardKind.scenes || root.only == CardKind.agenda ? min(root.room, 420px) : 290px)
+        : min(root.room, 860px, 28px + 104px + 10px + root.player + root.grid-height + root.tray-height);
 
     title: "Solis paneli";
     no-frame: true;
@@ -240,6 +218,7 @@ export component Panel inherits Window {
                 height: parent.height - 26px;
                 kind: card.kind;
                 index: root.solo;
+                eager: root.open;
                 hue: card.hue;
                 name: card.name;
             }
@@ -254,18 +233,21 @@ export component Panel inherits Window {
             height: root.full-height;
 
             VerticalLayout {
-                padding: 16px;
+                padding: 14px;
                 spacing: 10px;
 
                 Horizon {
-                    player: Data.media-active && root.roomy && !root.editing;
                     editing <=> root.editing;
                 }
-                if Data.media-active && !root.roomy: Player { }
+                if Data.media-active: Player { }
 
-                Flickable {
+                Rectangle {
+                vertical-stretch: 1;
+                board := Flickable {
+                    property <bool> open: root.open;
+                    // Her açılışta en üstten başlar.
+                    changed open => { if (self.open) { self.content-y = 0px; } }
                     interactive: false;
-                    vertical-stretch: 1;
                     content-width: self.width;
                     content-height: max(self.height, root.grid-height);
                     if root.shown-count == 0: Text {
@@ -284,7 +266,7 @@ export component Panel inherits Window {
                         height: root.line - 10px;
                         visible: card.shown;
                         border-radius: 20px;
-                        background: Theme.surface(card.hue);
+                        background: Theme.calm(card.hue);
                         border-width: root.editing ? 1.5px : 1px;
                         border-color: root.editing ? Theme.tint(card.hue).with-alpha(grip.pressed ? 100% : 45%) : Theme.line;
                         animate x, y { duration: grip.pressed ? 0ms : 340ms; easing: Motion.soft; }
@@ -340,15 +322,18 @@ export component Panel inherits Window {
                         }
                     }
                 }
+                // Aşağıda daha kart var.
+                Trail { x: parent.width + 4px; view: board.height; full: board.content-height; at: board.content-y; }
+                }
 
                 if root.editing: Rectangle {
                     height: root.tray-height - 10px;
                     choices := Flickable {
                         content-height: max(self.height, root.tray-full);
                         for card[i] in root.cards: Rectangle {
-                            x: mod(i, 4) * (choices.width + 6px) / 4;
-                            y: floor(i / 4) * 34px;
-                            width: (choices.width + 6px) / 4 - 6px;
+                            x: mod(i, 3) * (choices.width + 6px) / 3;
+                            y: floor(i / 3) * 34px;
+                            width: (choices.width + 6px) / 3 - 6px;
                             height: 30px;
                             border-radius: 10px;
                             background: card.shown ? Theme.tint(card.hue).with-alpha(24%) : pick.has-hover ? Theme.hover : Theme.pill;

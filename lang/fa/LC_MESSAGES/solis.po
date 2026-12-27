@@ -2294,8 +2294,8 @@ msgstr "از ناحیه انتخابی تصویر می‌گیرد."
 msgid "Hesap makinesi"
 msgstr "ماشین حساب"
 
-msgid "Hesap Makinesi'ni açar."
-msgstr "ماشین حساب را باز می‌کند."
+msgid "Barın üstünde açılan hızlı hesap makinesi."
+msgstr "ماشین حساب سریعی که روی نوار باز می‌شود."
 
 msgid "Pano geçmişi"
 msgstr "تاریخچه بریده‌دان"
@@ -2824,3 +2824,396 @@ msgstr "برنامه‌های دیگر"
 
 msgid "Saniyeyi göster"
 msgstr "نمایش ثانیه"
+
+msgid "Bu uygulama ses çıkarmıyor"
+msgstr "این برنامه صدایی پخش نمی‌کند"
+
+msgid "Yeni not"
+msgstr "یادداشت جدید"
+
+msgid "{} harf"
+msgstr "{} نویسه"
+
+msgid "Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"
+msgstr "این روز خالی است. پایین بنویس: فردا 15:00 دندان‌پزشک"
+
+msgid "Yeni iş: yarın 15.00 dişçi"
+msgstr "کار جدید: فردا 15:00 دندان‌پزشک"
+
+msgid "Henüz not yok"
+msgstr "هنوز یادداشتی نیست"
+
+msgid "Bulunamadı"
+msgstr "پیدا نشد"
+
+msgid "Not rengi {}"
+msgstr "رنگ یادداشت {}"
+
+msgid "Üstte tut"
+msgstr "بالا نگه دار"
+
+msgid "Not defterin. Tıkla, notların renkleriyle açılsın."
+msgstr "دفترچه‌ات. کلیک کن تا یادداشت‌ها با رنگشان باز شوند."
+
+msgid "Notlar"
+msgstr "یادداشت‌ها"
+
+msgid "Tuşlar"
+msgstr "دکمه‌ها"
+
+msgid "Kaleme bas, istediğin tuşları seç."
+msgstr "مداد را بزن و دکمه‌های دلخواهت را انتخاب کن."
+
+msgid "Hızlı ayarlar"
+msgstr "تنظیمات سریع"
+
+msgid "Ders, oyun, iş: her biri için uygulamalarını ekranda yerlerine koy. Tek tıkla açılıp dizilirler."
+msgstr "درس، بازی، کار: برای هرکدام برنامه‌ها را روی صفحه بچین. با یک کلیک باز و مرتب می‌شوند."
+
+msgid "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin."
+msgstr "درس، بازی، کار: با یک کلیک برنامه‌ها سر جای خود باز می‌شوند."
+
+msgid "Yeni düzen"
+msgstr "چیدمان جدید"
+
+msgid "Diğerlerini küçült"
+msgstr "کوچک کردن بقیه"
+
+msgid "Ya da şu anki pencereleri bir adla sakla"
+msgstr "یا پنجره‌های فعلی را با نامی ذخیره کن"
+
+msgid "Bölünüş {}"
+msgstr "تقسیم {}"
+
+msgid "Uygulama seç"
+msgstr "برنامه را انتخاب کن"
+
+msgid "Düzenin adı"
+msgstr "نام چیدمان"
+
+msgid "Ders"
+msgstr "درس"
+
+msgid "Oyun"
+msgstr "بازی"
+
+msgid "İş"
+msgstr "کار"
+
+msgid "Kaydet"
+msgstr "ذخیره"
+
+msgid "Anahtar kabul edilmedi"
+msgstr "کلید پذیرفته نشد"
+
+msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
+msgstr "سقف جستجوی ساعتی پر شد، کمی بعد دوباره امتحان کن"
+
+msgid "Aranıyor"
+msgstr "در حال جستجو"
+
+msgid "GIF indirilemedi"
+msgstr "GIF دانلود نشد"
+
+msgid "Emoji grubu {}"
+msgstr "گروه ایموجی {}"
+
+msgid "Ten rengi"
+msgstr "رنگ پوست"
+
+msgid "GIF aramak için bir anahtar gerekiyor"
+msgstr "برای جستجوی GIF کلید لازم است"
+
+msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
+msgstr "GIFها از KLIPY می‌آیند. از سایتش کلید رایگان بگیر و اینجا بچسبان؛ کلید فقط در همین رایانه و در گاوصندوق ویندوز می‌ماند."
+
+msgid "Anahtarı yapıştır, Enter'a bas"
+msgstr "کلید را بچسبان و Enter بزن"
+
+msgid "Anahtar al"
+msgstr "گرفتن کلید"
+
+msgid "Anahtarı unut"
+msgstr "فراموش کردن کلید"
+
+msgid "Emoji"
+msgstr "ایموجی"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "İfadeler"
+msgstr "شکلک‌ها"
+
+msgid "Semboller"
+msgstr "نمادها"
+
+msgid "Emoji ara, sağ tıkla biriktir"
+msgstr "جستجوی ایموجی، کلیک راست برای جمع‌کردن"
+
+msgid "KLIPY'de ara"
+msgstr "جستجو در KLIPY"
+
+msgid "Windows bildirimlerini okuma izni kapalı"
+msgstr "اجازهٔ خواندن اعلان‌های ویندوز خاموش است"
+
+msgid "{} bildirim"
+msgstr "{} اعلان"
+
+msgid "Telefondaki KDE Connect eski, önce onu güncelle"
+msgstr "KDE Connect گوشی قدیمی است، اول آن را به‌روز کن"
+
+msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
+msgstr "اتصال باز نشد، شاید KDE Connect روی این رایانه هم باز باشد"
+
+msgid "Telefon eşleşmeyi kaldırdı"
+msgstr "گوشی جفت‌سازی را لغو کرد"
+
+msgid "Telefon isteği kabul etmedi"
+msgstr "گوشی درخواست را نپذیرفت"
+
+msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
+msgstr "ساعت گوشی با رایانه فرق دارد، جفت‌سازی نشد"
+
+msgid "Telefon çalıyor"
+msgstr "گوشی زنگ می‌خورد"
+
+msgid "Telefon bağlı değil"
+msgstr "گوشی وصل نیست"
+
+msgid "Telefon cevap vermedi"
+msgstr "گوشی پاسخ نداد"
+
+msgid "Gönderildi"
+msgstr "فرستاده شد"
+
+msgid "Dosya gönderilemedi"
+msgstr "فایل فرستاده نشد"
+
+msgid "Gönderiliyor"
+msgstr "در حال فرستادن"
+
+msgid "Telefon dosyayı almadı"
+msgstr "گوشی فایل را نگرفت"
+
+msgid "{} dosya gönderildi"
+msgstr "{} فایل فرستاده شد"
+
+msgid "%{} · şarj oluyor"
+msgstr "{}٪ · در حال شارژ"
+
+msgid "Sunucu bulunamadı"
+msgstr "سرور پیدا نشد"
+
+msgid "Adres ya da uygulama şifresi kabul edilmedi"
+msgstr "نشانی یا گذرواژهٔ برنامه پذیرفته نشد"
+
+msgid "Sunucu bağlantıyı kesti"
+msgstr "سرور اتصال را بست"
+
+msgid "Alıcının adresi doğru görünmüyor"
+msgstr "نشانی گیرنده درست به نظر نمی‌رسد"
+
+msgid "Uygulama şifresini yeniden yaz"
+msgstr "گذرواژهٔ برنامه را دوباره بنویس"
+
+msgid "Adresini ve uygulama şifreni yaz"
+msgstr "نشانی و گذرواژهٔ برنامه را بنویس"
+
+msgid "Outlook ve Hotmail uygulama şifresini kapattı, bu hesaplar bağlanamıyor"
+msgstr "Outlook و Hotmail گذرواژهٔ برنامه را بسته‌اند، این حساب‌ها وصل نمی‌شوند"
+
+msgid "Bağlanıyor"
+msgstr "در حال اتصال"
+
+msgid "Bu postada yazı yok"
+msgstr "این نامه متنی ندارد"
+
+msgid "Konu yok"
+msgstr "بدون موضوع"
+
+msgid "{} yeni posta"
+msgstr "{} نامهٔ تازه"
+
+msgid "Ekler: {}"
+msgstr "پیوست‌ها: {}"
+
+msgid "{} için cevap yaz"
+msgstr "پاسخ به {}"
+
+msgid "Gönder"
+msgstr "فرستادن"
+
+msgid "Postanı bağla"
+msgstr "ایمیلت را وصل کن"
+
+msgid "Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."
+msgstr "رایانه‌ات مستقیم به سرور ایمیلت وصل می‌شود. گذرواژه در گاوصندوق ویندوز می‌ماند و کسی نامه‌هایت را نمی‌بیند."
+
+msgid "Posta adresin"
+msgstr "نشانی ایمیلت"
+
+msgid "Uygulama şifresi (normal şifren değil)"
+msgstr "گذرواژهٔ برنامه (نه گذرواژهٔ معمولی)"
+
+msgid "Şifreyi nereden alırım?"
+msgstr "از کجا بگیرم؟"
+
+msgid "Sunucular"
+msgstr "سرورها"
+
+msgid "Yeni posta"
+msgstr "نامهٔ تازه"
+
+msgid "Tarayıcıda aç"
+msgstr "باز کردن در مرورگر"
+
+msgid "Hesaptan çık"
+msgstr "خروج از حساب"
+
+msgid "Gelen kutusu boş"
+msgstr "صندوق ورودی خالی است"
+
+msgid "Okumak için bir posta seç"
+msgstr "نامه‌ای را برای خواندن انتخاب کن"
+
+msgid "Kime: {}"
+msgstr "به: {}"
+
+msgid "Kime"
+msgstr "به"
+
+msgid "Konu"
+msgstr "موضوع"
+
+msgid "Cevapla"
+msgstr "پاسخ"
+
+msgid "Yazını buraya yaz"
+msgstr "پیامت را اینجا بنویس"
+
+msgid "Telefonunu bağla"
+msgstr "گوشی‌ات را وصل کن"
+
+msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
+msgstr "KDE Connect را روی گوشی نصب و باز کن، در همان شبکه. همه‌چیز داخل شبکهٔ خانه می‌ماند."
+
+msgid "Telefonu ara"
+msgstr "جست‌وجوی گوشی"
+
+msgid "Uygulamayı bul"
+msgstr "دریافت برنامه"
+
+msgid "Telefon aranıyor"
+msgstr "در جست‌وجوی گوشی"
+
+msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
+msgstr "KDE Connect را روی گوشی باز کن. اگر ویندوز اجازهٔ شبکه خواست، بده. روی گوشی پیداشده کلیک کن."
+
+msgid "Telefonda da bu kod yazıyorsa orada kabul et"
+msgstr "اگر گوشی همین کد را نشان می‌دهد، همان‌جا بپذیر"
+
+msgid "Telefonda da bu kod yazıyorsa kabul et"
+msgstr "اگر گوشی همین کد را نشان می‌دهد، بپذیر"
+
+msgid "Kabul et"
+msgstr "پذیرفتن"
+
+msgid "Eşleşmeyi kaldır"
+msgstr "لغو جفت‌سازی"
+
+msgid "Telefonu çaldır"
+msgstr "زنگ زدن گوشی"
+
+msgid "Dosya gönder"
+msgstr "فرستادن فایل"
+
+msgid "Telefonda bildirim yok"
+msgstr "اعلانی روی گوشی نیست"
+
+msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
+msgstr "KDE Connect را روی گوشی باز کن، خودش وصل می‌شود"
+
+msgid "Her şeye baktın"
+msgstr "همه را دیده‌ای"
+
+msgid "Bildirim ayarları"
+msgstr "تنظیمات اعلان‌ها"
+
+msgid "Rahatsız etme"
+msgstr "مزاحم نشوید"
+
+msgid "Hepsini temizle"
+msgstr "پاک کردن همه"
+
+msgid "Bildirim yok"
+msgstr "اعلانی نیست"
+
+msgid "İzin sayfasını aç"
+msgstr "باز کردن صفحهٔ اجازه"
+
+msgid "Bildirimi kaldır"
+msgstr "برداشتن اعلان"
+
+msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
+msgstr "اعلان‌های رایانه، گوشی و ایمیل در یک جا."
+
+msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
+msgstr "صندوق ورودی: بخوان، پاسخ بده، نامهٔ تازه بنویس."
+
+msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
+msgstr "به پیام‌ها پاسخ بده، گوشی را زنگ بزن، فایل بفرست."
+
+msgid "Emoji, GIF ve sembol penceresini açar."
+msgstr "پنجرهٔ ایموجی، GIF و نمادها را باز می‌کند."
+
+msgid "Posta"
+msgstr "ایمیل"
+
+msgid "Telefon"
+msgstr "گوشی"
+
+msgid "Bilgisayar"
+msgstr "رایانه"
+
+msgid "Bu deftere ad ver"
+msgstr "برای این دفتر نام بگذار"
+
+msgid "Defter {}, {} not"
+msgstr "دفتر {}، {} یادداشت"
+
+msgid "Madde ekle, Enter'a bas"
+msgstr "موردی اضافه کن و Enter بزن"
+
+msgid "Liste"
+msgstr "فهرست"
+
+msgid "Hatırlat"
+msgstr "یادآوری"
+
+msgid "Ne zaman? Örneğin yarın 9:00"
+msgstr "کی؟ مثلاً فردا 9:00"
+
+msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
+msgstr "اعلان‌هایش را اینجا ببین، فایل بفرست و اگر گم شد زنگش بزن."
+
+msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
+msgstr "آیفون را از صفحهٔ بلوتوث ویندوز اضافه کن، در گوشی اجازهٔ اعلان بده و بعد وصل شو. اپل اجازهٔ پاسخ نمی‌دهد."
+
+msgid "Bluetooth sayfasını aç"
+msgstr "باز کردن صفحهٔ بلوتوث"
+
+msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
+msgstr "برای فرستادن فایل و زنگ زدن، KDE Connect باید در آیفون باز باشد."
+
+msgid "Bağla"
+msgstr "وصل کن"
+
+msgid "iPhone yakına gelince kendiliğinden bağlanır"
+msgstr "وقتی آیفون نزدیک شود خودش وصل می‌شود"
+
+msgid "iPhone aranıyor"
+msgstr "در جستجوی آیفون"
+
+msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
+msgstr "آیفون پیدا نشد. از صفحهٔ بلوتوث جفتش کن، در گوشی اجازهٔ اعلان بده و دوباره امتحان کن."

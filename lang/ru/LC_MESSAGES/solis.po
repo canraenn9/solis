@@ -2294,8 +2294,8 @@ msgstr "Снимает выделенную область."
 msgid "Hesap makinesi"
 msgstr "Калькулятор"
 
-msgid "Hesap Makinesi'ni açar."
-msgstr "Открывает Калькулятор."
+msgid "Barın üstünde açılan hızlı hesap makinesi."
+msgstr "Быстрый калькулятор прямо на панели."
 
 msgid "Pano geçmişi"
 msgstr "Журнал буфера обмена"
@@ -2824,3 +2824,396 @@ msgstr "Другие приложения"
 
 msgid "Saniyeyi göster"
 msgstr "Показывать секунды"
+
+msgid "Bu uygulama ses çıkarmıyor"
+msgstr "Это приложение не воспроизводит звук"
+
+msgid "Yeni not"
+msgstr "Новая заметка"
+
+msgid "{} harf"
+msgstr "{} симв."
+
+msgid "Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"
+msgstr "В этот день пусто. Напишите ниже: завтра 15:00 врач"
+
+msgid "Yeni iş: yarın 15.00 dişçi"
+msgstr "Новая задача: завтра 15:00 врач"
+
+msgid "Henüz not yok"
+msgstr "Заметок пока нет"
+
+msgid "Bulunamadı"
+msgstr "Не найдено"
+
+msgid "Not rengi {}"
+msgstr "Цвет заметки {}"
+
+msgid "Üstte tut"
+msgstr "Держать сверху"
+
+msgid "Not defterin. Tıkla, notların renkleriyle açılsın."
+msgstr "Ваш блокнот. Щелчок открывает заметки в их цветах."
+
+msgid "Notlar"
+msgstr "Заметки"
+
+msgid "Tuşlar"
+msgstr "Кнопки"
+
+msgid "Kaleme bas, istediğin tuşları seç."
+msgstr "Нажмите карандаш и выберите нужные кнопки."
+
+msgid "Hızlı ayarlar"
+msgstr "Быстрые настройки"
+
+msgid "Ders, oyun, iş: her biri için uygulamalarını ekranda yerlerine koy. Tek tıkla açılıp dizilirler."
+msgstr "Учёба, игры, работа: расставьте приложения на экране для каждого. Один щелчок откроет и разместит их."
+
+msgid "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin."
+msgstr "Учёба, игры, работа: один щелчок открывает приложения на своих местах."
+
+msgid "Yeni düzen"
+msgstr "Новая раскладка"
+
+msgid "Diğerlerini küçült"
+msgstr "Свернуть остальные"
+
+msgid "Ya da şu anki pencereleri bir adla sakla"
+msgstr "Или сохраните текущие окна под именем"
+
+msgid "Bölünüş {}"
+msgstr "Разбивка {}"
+
+msgid "Uygulama seç"
+msgstr "Выберите приложение"
+
+msgid "Düzenin adı"
+msgstr "Название раскладки"
+
+msgid "Ders"
+msgstr "Учёба"
+
+msgid "Oyun"
+msgstr "Игры"
+
+msgid "İş"
+msgstr "Работа"
+
+msgid "Kaydet"
+msgstr "Сохранить"
+
+msgid "Anahtar kabul edilmedi"
+msgstr "Ключ не принят"
+
+msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
+msgstr "Лимит поисков в час исчерпан, попробуйте позже"
+
+msgid "Aranıyor"
+msgstr "Поиск"
+
+msgid "GIF indirilemedi"
+msgstr "Не удалось скачать GIF"
+
+msgid "Emoji grubu {}"
+msgstr "Группа эмодзи {}"
+
+msgid "Ten rengi"
+msgstr "Тон кожи"
+
+msgid "GIF aramak için bir anahtar gerekiyor"
+msgstr "Для поиска GIF нужен ключ"
+
+msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
+msgstr "GIF берутся из KLIPY. Получите бесплатный ключ на сайте и вставьте сюда; он хранится только на этом ПК, в хранилище Windows."
+
+msgid "Anahtarı yapıştır, Enter'a bas"
+msgstr "Вставьте ключ и нажмите Enter"
+
+msgid "Anahtar al"
+msgstr "Получить ключ"
+
+msgid "Anahtarı unut"
+msgstr "Забыть ключ"
+
+msgid "Emoji"
+msgstr "Эмодзи"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "İfadeler"
+msgstr "Каомодзи"
+
+msgid "Semboller"
+msgstr "Символы"
+
+msgid "Emoji ara, sağ tıkla biriktir"
+msgstr "Поиск эмодзи, правый щелчок копит"
+
+msgid "KLIPY'de ara"
+msgstr "Поиск в KLIPY"
+
+msgid "Windows bildirimlerini okuma izni kapalı"
+msgstr "Доступ к уведомлениям Windows выключен"
+
+msgid "{} bildirim"
+msgstr "Уведомлений: {}"
+
+msgid "Telefondaki KDE Connect eski, önce onu güncelle"
+msgstr "KDE Connect на телефоне устарел, сначала обновите его"
+
+msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
+msgstr "Не удалось открыть соединение, возможно, KDE Connect запущен и на этом ПК"
+
+msgid "Telefon eşleşmeyi kaldırdı"
+msgstr "Телефон отменил сопряжение"
+
+msgid "Telefon isteği kabul etmedi"
+msgstr "Телефон отклонил запрос"
+
+msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
+msgstr "Время на телефоне и ПК различается, сопряжение не удалось"
+
+msgid "Telefon çalıyor"
+msgstr "Телефон звонит"
+
+msgid "Telefon bağlı değil"
+msgstr "Телефон не подключён"
+
+msgid "Telefon cevap vermedi"
+msgstr "Телефон не ответил"
+
+msgid "Gönderildi"
+msgstr "Отправлено"
+
+msgid "Dosya gönderilemedi"
+msgstr "Не удалось отправить файл"
+
+msgid "Gönderiliyor"
+msgstr "Отправка"
+
+msgid "Telefon dosyayı almadı"
+msgstr "Телефон не принял файл"
+
+msgid "{} dosya gönderildi"
+msgstr "Отправлено файлов: {}"
+
+msgid "%{} · şarj oluyor"
+msgstr "{} % · заряжается"
+
+msgid "Sunucu bulunamadı"
+msgstr "Сервер не найден"
+
+msgid "Adres ya da uygulama şifresi kabul edilmedi"
+msgstr "Адрес или пароль приложения не принят"
+
+msgid "Sunucu bağlantıyı kesti"
+msgstr "Сервер разорвал соединение"
+
+msgid "Alıcının adresi doğru görünmüyor"
+msgstr "Адрес получателя выглядит неверным"
+
+msgid "Uygulama şifresini yeniden yaz"
+msgstr "Введите пароль приложения ещё раз"
+
+msgid "Adresini ve uygulama şifreni yaz"
+msgstr "Введите адрес и пароль приложения"
+
+msgid "Outlook ve Hotmail uygulama şifresini kapattı, bu hesaplar bağlanamıyor"
+msgstr "Outlook и Hotmail отключили пароли приложений, эти ящики не подключаются"
+
+msgid "Bağlanıyor"
+msgstr "Подключение"
+
+msgid "Bu postada yazı yok"
+msgstr "В этом письме нет текста"
+
+msgid "Konu yok"
+msgstr "Без темы"
+
+msgid "{} yeni posta"
+msgstr "Новых писем: {}"
+
+msgid "Ekler: {}"
+msgstr "Вложения: {}"
+
+msgid "{} için cevap yaz"
+msgstr "Ответить: {}"
+
+msgid "Gönder"
+msgstr "Отправить"
+
+msgid "Postanı bağla"
+msgstr "Подключите почту"
+
+msgid "Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."
+msgstr "ПК подключается прямо к вашему почтовому серверу. Пароль хранится в хранилище Windows, письма больше никто не видит."
+
+msgid "Posta adresin"
+msgstr "Ваш почтовый адрес"
+
+msgid "Uygulama şifresi (normal şifren değil)"
+msgstr "Пароль приложения (не обычный)"
+
+msgid "Şifreyi nereden alırım?"
+msgstr "Где его взять?"
+
+msgid "Sunucular"
+msgstr "Серверы"
+
+msgid "Yeni posta"
+msgstr "Новое письмо"
+
+msgid "Tarayıcıda aç"
+msgstr "Открыть в браузере"
+
+msgid "Hesaptan çık"
+msgstr "Выйти"
+
+msgid "Gelen kutusu boş"
+msgstr "Входящих нет"
+
+msgid "Okumak için bir posta seç"
+msgstr "Выберите письмо"
+
+msgid "Kime: {}"
+msgstr "Кому: {}"
+
+msgid "Kime"
+msgstr "Кому"
+
+msgid "Konu"
+msgstr "Тема"
+
+msgid "Cevapla"
+msgstr "Ответить"
+
+msgid "Yazını buraya yaz"
+msgstr "Напишите сообщение здесь"
+
+msgid "Telefonunu bağla"
+msgstr "Подключите телефон"
+
+msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
+msgstr "Установите и откройте KDE Connect на телефоне в той же сети. Всё остаётся в домашней сети."
+
+msgid "Telefonu ara"
+msgstr "Найти телефон"
+
+msgid "Uygulamayı bul"
+msgstr "Найти приложение"
+
+msgid "Telefon aranıyor"
+msgstr "Поиск телефона"
+
+msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
+msgstr "Откройте KDE Connect на телефоне. Если Windows спросит о доступе к сети, разрешите. Нажмите на найденный телефон."
+
+msgid "Telefonda da bu kod yazıyorsa orada kabul et"
+msgstr "Если на телефоне тот же код, подтвердите там"
+
+msgid "Telefonda da bu kod yazıyorsa kabul et"
+msgstr "Если на телефоне тот же код, подтвердите"
+
+msgid "Kabul et"
+msgstr "Принять"
+
+msgid "Eşleşmeyi kaldır"
+msgstr "Отменить сопряжение"
+
+msgid "Telefonu çaldır"
+msgstr "Позвонить"
+
+msgid "Dosya gönder"
+msgstr "Отправить файл"
+
+msgid "Telefonda bildirim yok"
+msgstr "На телефоне нет уведомлений"
+
+msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
+msgstr "Откройте KDE Connect на телефоне, он подключится сам"
+
+msgid "Her şeye baktın"
+msgstr "Всё просмотрено"
+
+msgid "Bildirim ayarları"
+msgstr "Настройки уведомлений"
+
+msgid "Rahatsız etme"
+msgstr "Не беспокоить"
+
+msgid "Hepsini temizle"
+msgstr "Очистить всё"
+
+msgid "Bildirim yok"
+msgstr "Нет уведомлений"
+
+msgid "İzin sayfasını aç"
+msgstr "Открыть страницу разрешений"
+
+msgid "Bildirimi kaldır"
+msgstr "Убрать уведомление"
+
+msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
+msgstr "Уведомления ПК, телефона и почты в одном месте."
+
+msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
+msgstr "Ваша почта: читайте, отвечайте, пишите."
+
+msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
+msgstr "Отвечайте на сообщения, звоните на телефон, отправляйте файлы."
+
+msgid "Emoji, GIF ve sembol penceresini açar."
+msgstr "Открывает окно эмодзи, GIF и символов."
+
+msgid "Posta"
+msgstr "Почта"
+
+msgid "Telefon"
+msgstr "Телефон"
+
+msgid "Bilgisayar"
+msgstr "ПК"
+
+msgid "Bu deftere ad ver"
+msgstr "Назовите блокнот"
+
+msgid "Defter {}, {} not"
+msgstr "Блокнот {}, заметок: {}"
+
+msgid "Madde ekle, Enter'a bas"
+msgstr "Добавьте пункт и нажмите Enter"
+
+msgid "Liste"
+msgstr "Список"
+
+msgid "Hatırlat"
+msgstr "Напомнить"
+
+msgid "Ne zaman? Örneğin yarın 9:00"
+msgstr "Когда? Например, завтра 9:00"
+
+msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
+msgstr "Смотрите уведомления здесь, отправляйте файлы, звоните, если потерялся."
+
+msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
+msgstr "Добавьте iPhone на странице Bluetooth в Windows, разрешите уведомления на телефоне и подключите. Отвечать Apple не позволяет."
+
+msgid "Bluetooth sayfasını aç"
+msgstr "Открыть страницу Bluetooth"
+
+msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
+msgstr "Чтобы отправлять файлы и звонить, на iPhone должен быть открыт KDE Connect."
+
+msgid "Bağla"
+msgstr "Подключить"
+
+msgid "iPhone yakına gelince kendiliğinden bağlanır"
+msgstr "Подключится само, когда iPhone будет рядом"
+
+msgid "iPhone aranıyor"
+msgstr "Поиск iPhone"
+
+msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
+msgstr "iPhone не найден. Создайте пару на странице Bluetooth, разрешите уведомления на телефоне и попробуйте снова."

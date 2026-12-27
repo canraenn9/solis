@@ -24,7 +24,7 @@ use crate::media::{Media, Playing, Update};
 use crate::todos::Todos;
 use crate::weather::{self, Forecast, Place};
 use crate::widgets::{Card, Kind};
-use crate::{App, Bar, Data, DayCell, ForecastDay, Hour, Panel, PanelData, PlaceItem, TodoItem, popup, with_app};
+use crate::{App, Bar, Data, DayCell, ForecastDay, Hour, MailLetter, NoticeRow, Panel, PanelData, PlaceItem, TodoItem, popup, with_app};
 
 const CLOSE_DELAY: Duration = Duration::from_millis(280);
 /// Panelin ekran kenarına en az uzaklığı.
@@ -39,7 +39,7 @@ const WEATHER_AGE: Duration = Duration::from_secs(30 * 60);
 const WEATHER_RETRY: Duration = Duration::from_secs(30);
 
 /// Panel penceresinin boyu ve barla arası, mantıksal piksel.
-const WIDTH: f32 = 976.0;
+const WIDTH: f32 = 700.0;
 const GAP: f32 = 8.0;
 /// Dik barın yanında panele en az bu kadar boy ayrılır.
 const BESIDE: f32 = 640.0;
@@ -307,8 +307,10 @@ impl Island {
             && (r.top..r.bottom).contains(&at.y)
     }
 
-    fn close_if_left(&self) {
-        if !self.held.get() && !self.over_island.get() && !self.cursor_inside() && self.keyboard_from.get().is_none() && !self.panel.get_editing() {
+    pub fn close_if_left(&self) {
+        // Telefon eşleşirken göz telefonda, fare başka yerde olur.
+        let busy = with_app(|app| app.link.is_busy()).unwrap_or_default();
+        if !busy && !self.held.get() && !self.over_island.get() && !self.cursor_inside() && self.keyboard_from.get().is_none() && !self.panel.get_editing() {
             self.close();
         }
     }
@@ -358,6 +360,7 @@ impl Island {
         self.panel.invoke_report_shape();
         self.day.set(None);
         app.cards.agenda_day.set(None);
+        app.cards.agenda_month.set(None);
         self.month.set(Date::today());
         self.update_todos();
         self.refresh_weather();
@@ -379,6 +382,7 @@ impl Island {
         app.facts.card_opened(app);
         app.mixer.sync(app);
         app.cards.refresh(app);
+        app.inbox.sync(app);
         app.tiles.second(app);
         self.update_position();
     }
@@ -397,6 +401,15 @@ impl Island {
         self.anchor.set((center, 120.0));
         self.over_island.set(false);
         self.open_with(app, Some(card));
+    }
+
+    /// Kartı widget'ının, o barda değilse adanın üstünde açar; açıksa açık kalır.
+    pub fn open_card(&self, app: &App, card: Card, kind: Kind) {
+        let center = app.board.center_of(kind).or_else(|| app.board.center_of(Kind::Island)).unwrap_or(self.anchor.get().0);
+        if self.panel.get_open() && self.panel.get_solo() == card as i32 {
+            return;
+        }
+        self.toggle_card(app, card, center);
     }
 
     /// Açık kartın yerine başkasını gösterir.
@@ -443,6 +456,11 @@ impl Island {
         self.panel.set_open(false);
         self.panel.set_editing(false);
         PanelData::get(&self.panel).set_weather_picking(false);
+        with_app(|app| {
+            app.scenes.leave();
+            app.mail.leave();
+            app.link.leave(app);
+        });
         // Yarım kalan arama, kart yeniden açılınca karşısına çıkmasın.
         if !self.places.borrow().is_empty() || !self.has_place() {
             self.show_places(Ok(Vec::new()));
@@ -565,9 +583,7 @@ impl Island {
 
     pub fn cards_changed(&self, app: &App) {
         let (cards, rows) = app.board.panel();
-        let columns = crate::layout::grid(&cards).iter().zip(&cards).map(|((c, _), card)| c + card.info().span).max().unwrap_or(1);
         self.panel.set_shown_count(cards.len() as i32);
-        self.panel.set_columns(columns as i32);
         self.panel.set_rows(rows as i32);
         app.cards.refresh(app);
     }
@@ -736,9 +752,49 @@ impl Island {
         read(&self.todos.borrow())
     }
 
-    pub fn show_week(&self, days: Vec<DayCell>) {
+    pub fn show_scenes(&self, fill: impl FnOnce(PanelData)) {
+        fill(PanelData::get(&self.panel));
+    }
+
+    pub fn show_note(&self, notes: &crate::notes::Notes) {
         let data = PanelData::get(&self.panel);
-        data.set_week(crate::cards::keep(&data.get_week(), ModelRc::new(VecModel::from(days))));
+        let open = notes.now();
+        let (color, pinned) = (open.color % crate::notes::COLORS, open.pinned);
+        let items: Vec<TodoItem> = open.item.into_iter().map(|i| TodoItem { text: i.text.into(), done: i.done, ..Default::default() }).collect();
+        data.set_note_items(crate::cards::keep(&data.get_note_items(), ModelRc::new(VecModel::from(items))));
+        let (counts, book, name) = notes.books();
+        data.set_note_books(crate::cards::keep(&data.get_note_books(), ModelRc::new(VecModel::from(counts.to_vec()))));
+        data.set_note_book(book.map_or(-1, |b| b as i32));
+        data.set_note_book_name(name.into());
+        data.set_note_color(color as i32);
+        data.set_note_pinned(pinned);
+    }
+
+    pub fn show_mail(&self, stage: i32, letter: MailLetter, busy: bool) {
+        let data = PanelData::get(&self.panel);
+        data.set_mail_stage(stage);
+        data.set_mail_letter(letter);
+        data.set_mail_busy(busy);
+    }
+
+    pub fn show_phone(&self, stage: i32, answer: String, files: bool) {
+        let data = PanelData::get(&self.panel);
+        data.set_phone_files(files);
+        data.set_phone_stage(stage);
+        data.set_phone_answer(answer.into());
+    }
+
+    pub fn show_inbox(&self, rows: ModelRc<NoticeRow>, filter: usize, quiet: bool, answer: String) {
+        let data = PanelData::get(&self.panel);
+        data.set_inbox(crate::cards::keep(&data.get_inbox(), rows));
+        data.set_inbox_filter(filter as i32);
+        data.set_inbox_quiet(quiet);
+        data.set_phone_answer(answer.into());
+    }
+
+    pub fn show_agenda(&self, days: Vec<DayCell>) {
+        let data = PanelData::get(&self.panel);
+        data.set_agenda_days(crate::cards::keep(&data.get_agenda_days(), ModelRc::new(VecModel::from(days))));
     }
 
     pub fn add_todo(&self, text: &str) {
@@ -814,6 +870,7 @@ impl Island {
                 today: day == today,
                 selected: Some(day) == selected,
                 marked: marked.contains(&day),
+                ..Default::default()
             })
             .collect();
         let data = PanelData::get(&self.panel);

@@ -1,4 +1,4 @@
-import { Theme, Motion, Icon, IconButton, Badge, Trail, Glass } from "theme.slint";
+import { Theme, Motion, Icon, IconButton, Badge, Trail, Glass, Chip, Field } from "theme.slint";
 
 export struct ClipRow {
     y: length,
@@ -8,6 +8,16 @@ export struct ClipRow {
     text: string,
     detail: string,
     pinned: bool,
+}
+
+// Emoji, GIF ya da sembol; yeri Rust'tan gelir.
+export struct PickItem {
+    x: length,
+    y: length,
+    width: length,
+    height: length,
+    picture: image,
+    name: string,
 }
 
 // Win+V: önce sabitlenenler, sonra kopyalananlar, en yenisi başta.
@@ -30,6 +40,33 @@ export component Clips inherits Window {
     // Sabitlenmemiş kopya var mı?
     in property <bool> clearable;
     callback cleared();
+
+    // 0 kopyalananlar, 1 emoji, 2 GIF, 3 yazı yüzleri, 4 semboller.
+    in property <int> tab;
+    in property <[PickItem]> cells;
+    in property <length> cells-full;
+    in property <int> columns: 8;
+    in property <int> group;
+    in property <[string]> groups;
+    in property <int> tone;
+    // Sağ tıkla biriktirilen emojiler.
+    in property <string> pending;
+    in property <string> status;
+    in property <bool> needs-key;
+    // Oynayan GIF, ve oynatılması istenen.
+    in property <int> playing: -1;
+    in-out property <int> playing-next: -1;
+    in property <image> film;
+    property <int> picked-cell;
+    property <int> hovered: -1;
+    callback tab-chosen(int);
+    callback group-chosen(int);
+    callback tone-changed();
+    callback picked(int, bool);
+    callback pointed(int);
+    callback key-page();
+    callback key-given(string);
+    callback key-dropped();
     callback dismissed();
 
     public function reset() {
@@ -37,6 +74,21 @@ export component Clips inherits Window {
         list.content-y = 0px;
         root.step(0);
         input.focus();
+    }
+    public function rewind() {
+        grid.content-y = 0px;
+        root.picked-cell = 0;
+        root.hovered = -1;
+    }
+    function move(by: int) {
+        if (root.cells.length > 0) {
+            root.picked-cell = clamp(root.picked-cell + by, 0, root.cells.length - 1);
+            if (root.cells[root.picked-cell].y < -grid.content-y) {
+                grid.content-y = -root.cells[root.picked-cell].y;
+            } else if (root.cells[root.picked-cell].y + root.cells[root.picked-cell].height > grid.height - grid.content-y) {
+                grid.content-y = grid.height - root.cells[root.picked-cell].y - root.cells[root.picked-cell].height;
+            }
+        }
     }
     function step(by: int) {
         if (root.rows.length > 0) {
@@ -57,7 +109,9 @@ export component Clips inherits Window {
     height: root.space-height;
 
     // Az kopya varken kutu da kısa durur.
-    property <length> tall: clamp(root.full, 120px, min(480px, root.space-height - 100px)) + 86px;
+    property <length> tall: (root.tab == 0 ? clamp(root.full, 120px, min(436px, root.space-height - 144px)) : min(400px, root.space-height - 144px)) + 130px;
+    // Emoji gruplarının şeridi.
+    property <length> strip: root.tab == 1 ? 40px : 0px;
 
     board := Rectangle {
         y: (root.at-top ? 0px : root.height - root.tall) + (root.open ? 0px : root.at-top ? -24px : 24px);
@@ -74,9 +128,10 @@ export component Clips inherits Window {
 
         list := Flickable {
             x: 12px;
-            y: root.at-top ? 74px : 12px;
+            visible: root.tab == 0;
+            y: root.at-top ? 118px : 12px;
             width: parent.width - 24px;
-            height: root.tall - 86px;
+            height: root.tall - 130px;
             interactive: false;
             content-width: self.width;
             content-height: max(self.height, root.full);
@@ -149,8 +204,127 @@ export component Clips inherits Window {
                 }
             }
         }
-        Trail { x: parent.width - 11px; top: list.y; view: list.height; full: list.content-height; at: list.content-y; }
-        if root.rows.length == 0: VerticalLayout {
+        if root.tab == 0: Trail { x: parent.width - 11px; top: list.y; view: list.height; full: list.content-height; at: list.content-y; }
+
+        if root.tab == 1: HorizontalLayout {
+            x: 12px;
+            y: list.y;
+            width: parent.width - 24px;
+            height: 34px;
+            spacing: 2px;
+            for glyph[i] in root.groups: gate := TouchArea {
+                accessible-role: AccessibleRole.tab;
+                accessible-label: @tr("Emoji grubu {}", i + 1);
+                accessible-item-selected: i == root.group;
+                width: 34px;
+                clicked => { input.text = ""; root.group-chosen(i); }
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 11px;
+                    background: i == root.group && root.query == "" ? Theme.accent.with-alpha(22%) : gate.has-hover ? Theme.hover : transparent;
+                    Icon { text: glyph; font-size: 15px; color: i == root.group && root.query == "" ? Theme.accent : Theme.muted; }
+                }
+            }
+            shade := TouchArea {
+                accessible-role: button;
+                accessible-label: @tr("Ten rengi");
+                clicked => { root.tone-changed(); }
+                Rectangle {
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 9px;
+                    border-width: shade.has-hover ? 2px : 0px;
+                    border-color: Theme.text;
+                    background: root.tone == 0 ? #ffc83d : root.tone == 1 ? #f7dece : root.tone == 2 ? #f3d2a2 : root.tone == 3 ? #d5ab88 : root.tone == 4 ? #af7e57 : #7c533e;
+                }
+            }
+        }
+        grid := Flickable {
+            visible: root.tab != 0;
+            x: 12px;
+            y: list.y + root.strip;
+            width: parent.width - 24px;
+            height: list.height - root.strip;
+            interactive: false;
+            content-width: self.width;
+            content-height: max(self.height, root.cells-full);
+            for cell[i] in root.tab == 0 ? [] : root.cells: Rectangle {
+                accessible-role: button;
+                accessible-label: cell.name;
+                accessible-action-default => { root.picked(i, false); }
+                x: cell.x + 3px;
+                y: cell.y + 3px;
+                width: cell.width - 6px;
+                height: cell.height - 6px;
+                border-radius: 12px;
+                clip: root.tab == 2;
+                background: i == root.picked-cell ? Theme.accent.with-alpha(22%) : hit.has-hover ? Theme.hover : root.tab == 1 ? transparent : Theme.pill;
+                if cell.picture.width > 0 && root.tab == 1: Image { width: 30px; height: 30px; source: cell.picture; }
+                if cell.picture.width > 0 && root.tab > 2: Image { width: root.tab == 3 ? 120px : 40px; height: root.tab == 3 ? 30px : 40px; source: cell.picture; colorize: Theme.text; }
+                if cell.picture.width > 0 && root.tab == 2: Image { width: 100%; height: 100%; source: i == root.playing ? root.film : cell.picture; image-fit: cover; image-rendering: smooth; }
+                if root.tab == 2 && (i == root.picked-cell || hit.has-hover): Rectangle { border-radius: 12px; border-width: 2px; border-color: Theme.accent; }
+                hit := TouchArea {
+                    changed has-hover => {
+                        if (self.has-hover) {
+                            root.hovered = i;
+                            root.pointed(i);
+                        } else if (root.hovered == i) {
+                            root.hovered = -1;
+                            root.pointed(-1);
+                        }
+                    }
+                    clicked => { root.picked(i, false); }
+                    pointer-event(event) => {
+                        if (event.button == PointerEventButton.right && event.kind == PointerEventKind.up && root.tab != 2) { root.picked(i, true); }
+                    }
+                }
+            }
+        }
+        if root.tab != 0: Trail { x: parent.width - 11px; top: grid.y; view: grid.height; full: grid.content-height; at: grid.content-y; }
+        if root.tab != 0 && root.cells.length == 0: VerticalLayout {
+            x: 40px;
+            y: grid.y;
+            width: parent.width - 80px;
+            height: grid.height;
+            alignment: center;
+            spacing: 10px;
+            Text { text: root.status != "" ? root.status : root.needs-key ? @tr("GIF aramak için bir anahtar gerekiyor") : @tr("Sonuç yok"); color: Theme.text; font-size: 15px; font-weight: 600; horizontal-alignment: center; wrap: word-wrap; }
+            if root.needs-key: Text { text: @tr("GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."); color: Theme.muted; font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
+            if root.needs-key: key := Field { input-type: password; placeholder: @tr("Anahtarı yapıştır, Enter'a bas"); accepted(text) => { root.key-given(text); key.text = ""; } escaped => { root.dismissed(); } }
+            if root.needs-key: HorizontalLayout { alignment: center; Chip { text: @tr("Anahtar al"); filled: true; clicked => { root.key-page(); } } }
+        }
+
+        // Bölümler; seçilenin adı da yazar.
+        HorizontalLayout {
+            x: 12px;
+            y: root.at-top ? 70px : parent.height - 108px;
+            width: parent.width - 24px;
+            height: 38px;
+            spacing: 4px;
+            for name[i] in [@tr("Pano"), @tr("Emoji"), @tr("GIF"), @tr("İfadeler"), @tr("Semboller")]: door := TouchArea {
+                property <bool> here: i == root.tab;
+                accessible-role: AccessibleRole.tab;
+                accessible-label: name;
+                accessible-item-selected: self.here;
+                horizontal-stretch: self.here ? 1 : 0;
+                width: self.here ? (parent.width - 16px) - 4 * 56px : 56px;
+                animate width { duration: 260ms; easing: Motion.soft; }
+                clicked => { root.tab-chosen(i); input.focus(); }
+                Rectangle {
+                    border-radius: 14px;
+                    background: door.here ? Theme.accent.with-alpha(20%) : door.has-hover ? Theme.hover : transparent;
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 8px;
+                        if i != 2 && i != 3: Icon { width: 18px; text: i == 0 ? "\u{E77F}" : i == 1 ? "\u{E76E}" : "\u{ED58}"; font-size: 16px; color: door.here ? Theme.accent : Theme.muted; }
+                        if i == 2 || i == 3: Text { text: i == 2 ? "GIF" : ";-)"; font-size: 12px; font-weight: 700; color: door.here ? Theme.accent : Theme.muted; vertical-alignment: center; }
+                        if door.here && i != 2: Text { text: name; font-size: 13px; font-weight: 600; color: Theme.accent; vertical-alignment: center; overflow: elide; }
+                    }
+                }
+            }
+        }
+        if root.tab == 0 && root.rows.length == 0: VerticalLayout {
             x: 30px;
             y: list.y;
             width: parent.width - 60px;
@@ -172,8 +346,14 @@ export component Clips inherits Window {
             if input.text == "": Text {
                 x: 42px;
                 width: parent.width - 94px;
-                text: @tr("Kopyaladıklarında ara");
-                color: Theme.muted;
+                text: root.pending != "" ? root.pending
+                    : root.tab != 0 && root.hovered >= 0 && root.hovered < root.cells.length ? root.cells[root.hovered].name
+                    : root.tab == 0 ? @tr("Kopyaladıklarında ara")
+                    : root.tab == 1 ? @tr("Emoji ara, sağ tıkla biriktir")
+                    : root.tab == 2 ? @tr("KLIPY'de ara")
+                    : root.tab == 3 ? @tr("İfadeler")
+                    : @tr("Semboller");
+                color: root.pending != "" ? Theme.text : Theme.muted;
                 font-size: 14px;
                 horizontal-alignment: left;
                 overflow: elide;
@@ -190,9 +370,20 @@ export component Clips inherits Window {
                 selection-foreground-color: Theme.on-accent;
                 font-size: 14px;
                 edited => { list.content-y = 0px; root.edited(self.text); root.step(0); }
-                accepted => { root.chosen(root.selected); }
+                accepted => { if (root.tab == 0) { root.chosen(root.selected); } else if (root.cells.length > 0) { root.picked(root.picked-cell, false); } }
                 key-pressed(event) => {
                     if (event.text == Key.Escape) { root.dismissed(); return accept; }
+                    if (event.modifiers.control && (event.text == Key.Tab || event.text == Key.Backtab)) {
+                        root.tab-chosen(mod(root.tab + (event.text == Key.Tab ? 1 : 4), 5));
+                        return accept;
+                    }
+                    if (root.tab != 0) {
+                        if (event.text == Key.DownArrow) { root.move(root.columns); return accept; }
+                        if (event.text == Key.UpArrow) { root.move(-root.columns); return accept; }
+                        if (event.text == Key.RightArrow || event.text == Key.Tab) { root.move(1); return accept; }
+                        if (event.text == Key.LeftArrow || event.text == Key.Backtab) { root.move(-1); return accept; }
+                        return reject;
+                    }
                     if (event.text == Key.DownArrow || event.text == Key.Tab) { root.step(1); return accept; }
                     if (event.text == Key.UpArrow || event.text == Key.Backtab) { root.step(-1); return accept; }
                     if (event.modifiers.control && (event.text == "p" || event.text == "P")) {
@@ -206,7 +397,15 @@ export component Clips inherits Window {
                     reject
                 }
             }
-            if root.clearable: IconButton {
+            if root.tab == 2 && !root.needs-key: IconButton {
+                label: @tr("Anahtarı unut");
+                x: parent.width - 42px;
+                size: 34px;
+                glyph: "\u{E8D7}";
+                tint: Theme.muted;
+                clicked => { root.key-dropped(); }
+            }
+            if root.clearable && root.tab == 0: IconButton {
                 label: @tr("Sabitlenenler dışındakileri sil");
                 x: parent.width - 42px;
                 size: 34px;

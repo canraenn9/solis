@@ -9,7 +9,7 @@ use std::thread;
 use std::time::Duration;
 
 use slint::{ModelRc, Timer, TimerMode, VecModel};
-use windows::Win32::Foundation::S_OK;
+use windows::Win32::Foundation::{HWND, S_OK};
 use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize};
 use windows::core::{BOOL, GUID, Interface, PCWSTR, Ref, Result, implement};
@@ -49,6 +49,8 @@ enum Message {
     Mute(String),
     /// Müziğin sesine eklenecek miktar.
     Nudge(f32),
+    /// Bardaki bir simgenin sesine eklenecek miktar: dosyası ve mağaza kimliği.
+    NudgeApp(String, Option<String>, f32),
     /// Müziği çalan uygulamanın kimliği.
     Music(String),
     Stop,
@@ -186,11 +188,22 @@ impl Mixer {
 
     /// Tekerlek. Panel kapalıyken de çalışsın diye dinleme kısa süre açılır.
     pub fn nudge_music(&self, app: &App, by: f32) {
+        self.listen_briefly(app);
+        self.send(Message::Nudge(by));
+    }
+
+    /// Bardaki simgenin üstünde çevrilen tekerlek: yalnızca o uygulamanın sesi.
+    pub fn nudge_app(&self, app: &App, hwnd: HWND, by: f32) {
+        let Some(path) = icon::exe_path(hwnd) else { return };
+        self.listen_briefly(app);
+        self.send(Message::NudgeApp(path, icon::any_id(hwnd), by));
+    }
+
+    fn listen_briefly(&self, app: &App) {
         self.hold.start(TimerMode::SingleShot, HOLD, || {
             with_app(|app| app.mixer.sync(app));
         });
         self.sync(app);
-        self.send(Message::Nudge(by));
     }
 }
 
@@ -253,6 +266,15 @@ fn run(send: &Sender<Message>, receive: Receiver<Message>, on_change: impl Fn(St
                 Message::List => reopen = true,
                 Message::Set(path, to) => set(&opened.1, &path, to),
                 Message::Nudge(by) => nudge += by,
+                Message::NudgeApp(path, id, by) => {
+                    let level = of_app(&opened.1, &path, id.as_deref()).and_then(|path| {
+                        let voice = group(&opened.1).into_iter().find(|v| v.path == path)?;
+                        let to = (if voice.muted { 0.0 } else { voice.volume } + by).clamp(0.0, 1.0);
+                        set(&opened.1, &path, to);
+                        Some((quick::volume_glyph(Level { present: true, volume: to, muted: false }), to))
+                    });
+                    crate::on_app(move |app| app.show_app_level(level));
+                }
                 Message::Mute(path) => {
                     let muted = group(&opened.1).iter().any(|v| v.path == path && v.muted);
                     change(&opened.1, &path, |v, _| {
@@ -404,6 +426,12 @@ fn owner(id: &str, sessions: &[Session]) -> Option<String> {
         .or_else(from_window)
         .or_else(|| find(&|s| resembles(id, &s.path)))
         .or_else(only)
+}
+
+/// Bardaki uygulamanın sesi hangi programın adına çıkıyor?
+fn of_app(sessions: &[Session], path: &str, id: Option<&str>) -> Option<String> {
+    let find = |test: &dyn Fn(&Session) -> bool| sessions.iter().find(|s| !s.path.is_empty() && test(s)).map(|s| s.path.clone());
+    find(&|s| s.path.eq_ignore_ascii_case(path)).or_else(|| find(&|s| id.is_some() && icon::package_of(s.pid).as_deref() == id))
 }
 
 fn stem(path: &str) -> &str {

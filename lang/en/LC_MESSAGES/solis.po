@@ -2294,8 +2294,8 @@ msgstr "Captures the area you select."
 msgid "Hesap makinesi"
 msgstr "Calculator"
 
-msgid "Hesap Makinesi'ni açar."
-msgstr "Opens Calculator."
+msgid "Barın üstünde açılan hızlı hesap makinesi."
+msgstr "Quick calculator that opens on the bar."
 
 msgid "Pano geçmişi"
 msgstr "Clipboard history"
@@ -2824,3 +2824,396 @@ msgstr "More apps"
 
 msgid "Saniyeyi göster"
 msgstr "Show seconds"
+
+msgid "Bu uygulama ses çıkarmıyor"
+msgstr "This app is not playing sound"
+
+msgid "Yeni not"
+msgstr "New note"
+
+msgid "{} harf"
+msgstr "{} characters"
+
+msgid "Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"
+msgstr "Nothing on this day. Type below: tomorrow 15:00 dentist"
+
+msgid "Yeni iş: yarın 15.00 dişçi"
+msgstr "New task: tomorrow 15:00 dentist"
+
+msgid "Henüz not yok"
+msgstr "No notes yet"
+
+msgid "Bulunamadı"
+msgstr "Not found"
+
+msgid "Not rengi {}"
+msgstr "Note colour {}"
+
+msgid "Üstte tut"
+msgstr "Keep on top"
+
+msgid "Not defterin. Tıkla, notların renkleriyle açılsın."
+msgstr "Your notebook. Click to open your notes in their colours."
+
+msgid "Notlar"
+msgstr "Notes"
+
+msgid "Tuşlar"
+msgstr "Keys"
+
+msgid "Kaleme bas, istediğin tuşları seç."
+msgstr "Press the pencil and pick the keys you want."
+
+msgid "Hızlı ayarlar"
+msgstr "Quick settings"
+
+msgid "Ders, oyun, iş: her biri için uygulamalarını ekranda yerlerine koy. Tek tıkla açılıp dizilirler."
+msgstr "Study, games, work: put your apps in place on the screen for each. One click opens and arranges them."
+
+msgid "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin."
+msgstr "Study, games, work: one click opens your apps and puts them in place."
+
+msgid "Yeni düzen"
+msgstr "New layout"
+
+msgid "Diğerlerini küçült"
+msgstr "Minimize the others"
+
+msgid "Ya da şu anki pencereleri bir adla sakla"
+msgstr "Or save the current windows under a name"
+
+msgid "Bölünüş {}"
+msgstr "Split {}"
+
+msgid "Uygulama seç"
+msgstr "Pick an app"
+
+msgid "Düzenin adı"
+msgstr "Layout name"
+
+msgid "Ders"
+msgstr "Study"
+
+msgid "Oyun"
+msgstr "Games"
+
+msgid "İş"
+msgstr "Work"
+
+msgid "Kaydet"
+msgstr "Save"
+
+msgid "Anahtar kabul edilmedi"
+msgstr "The key was not accepted"
+
+msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
+msgstr "Hourly search limit reached, try again a little later"
+
+msgid "Aranıyor"
+msgstr "Searching"
+
+msgid "GIF indirilemedi"
+msgstr "Couldn’t download the GIF"
+
+msgid "Emoji grubu {}"
+msgstr "Emoji group {}"
+
+msgid "Ten rengi"
+msgstr "Skin tone"
+
+msgid "GIF aramak için bir anahtar gerekiyor"
+msgstr "Searching GIFs needs a key"
+
+msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
+msgstr "GIFs come from KLIPY. Get a free key on its site and paste it here; the key stays only on this PC, in the Windows vault."
+
+msgid "Anahtarı yapıştır, Enter'a bas"
+msgstr "Paste the key, press Enter"
+
+msgid "Anahtar al"
+msgstr "Get a key"
+
+msgid "Anahtarı unut"
+msgstr "Forget the key"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "İfadeler"
+msgstr "Kaomoji"
+
+msgid "Semboller"
+msgstr "Symbols"
+
+msgid "Emoji ara, sağ tıkla biriktir"
+msgstr "Search emoji, right-click to collect"
+
+msgid "KLIPY'de ara"
+msgstr "Search KLIPY"
+
+msgid "Windows bildirimlerini okuma izni kapalı"
+msgstr "Permission to read Windows notifications is off"
+
+msgid "{} bildirim"
+msgstr "{} notifications"
+
+msgid "Telefondaki KDE Connect eski, önce onu güncelle"
+msgstr "KDE Connect on the phone is outdated, update it first"
+
+msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
+msgstr "Could not open the connection, KDE Connect may also be running on this PC"
+
+msgid "Telefon eşleşmeyi kaldırdı"
+msgstr "The phone removed the pairing"
+
+msgid "Telefon isteği kabul etmedi"
+msgstr "The phone did not accept the request"
+
+msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
+msgstr "The phone's clock differs from the PC's, pairing failed"
+
+msgid "Telefon çalıyor"
+msgstr "The phone is ringing"
+
+msgid "Telefon bağlı değil"
+msgstr "The phone is not connected"
+
+msgid "Telefon cevap vermedi"
+msgstr "The phone did not answer"
+
+msgid "Gönderildi"
+msgstr "Sent"
+
+msgid "Dosya gönderilemedi"
+msgstr "Could not send the file"
+
+msgid "Gönderiliyor"
+msgstr "Sending"
+
+msgid "Telefon dosyayı almadı"
+msgstr "The phone did not take the file"
+
+msgid "{} dosya gönderildi"
+msgstr "{} files sent"
+
+msgid "%{} · şarj oluyor"
+msgstr "{}% · charging"
+
+msgid "Sunucu bulunamadı"
+msgstr "Server not found"
+
+msgid "Adres ya da uygulama şifresi kabul edilmedi"
+msgstr "The address or app password was not accepted"
+
+msgid "Sunucu bağlantıyı kesti"
+msgstr "The server closed the connection"
+
+msgid "Alıcının adresi doğru görünmüyor"
+msgstr "The recipient's address does not look right"
+
+msgid "Uygulama şifresini yeniden yaz"
+msgstr "Enter the app password again"
+
+msgid "Adresini ve uygulama şifreni yaz"
+msgstr "Enter your address and app password"
+
+msgid "Outlook ve Hotmail uygulama şifresini kapattı, bu hesaplar bağlanamıyor"
+msgstr "Outlook and Hotmail turned off app passwords, these accounts cannot connect"
+
+msgid "Bağlanıyor"
+msgstr "Connecting"
+
+msgid "Bu postada yazı yok"
+msgstr "This mail has no text"
+
+msgid "Konu yok"
+msgstr "No subject"
+
+msgid "{} yeni posta"
+msgstr "{} new mails"
+
+msgid "Ekler: {}"
+msgstr "Attachments: {}"
+
+msgid "{} için cevap yaz"
+msgstr "Reply to {}"
+
+msgid "Gönder"
+msgstr "Send"
+
+msgid "Postanı bağla"
+msgstr "Connect your mail"
+
+msgid "Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."
+msgstr "Your PC connects straight to your mail server. The password stays in the Windows vault, nobody else sees your mail."
+
+msgid "Posta adresin"
+msgstr "Your mail address"
+
+msgid "Uygulama şifresi (normal şifren değil)"
+msgstr "App password (not your usual one)"
+
+msgid "Şifreyi nereden alırım?"
+msgstr "Where do I get it?"
+
+msgid "Sunucular"
+msgstr "Servers"
+
+msgid "Yeni posta"
+msgstr "New mail"
+
+msgid "Tarayıcıda aç"
+msgstr "Open in browser"
+
+msgid "Hesaptan çık"
+msgstr "Sign out"
+
+msgid "Gelen kutusu boş"
+msgstr "The inbox is empty"
+
+msgid "Okumak için bir posta seç"
+msgstr "Pick a mail to read"
+
+msgid "Kime: {}"
+msgstr "To: {}"
+
+msgid "Kime"
+msgstr "To"
+
+msgid "Konu"
+msgstr "Subject"
+
+msgid "Cevapla"
+msgstr "Reply"
+
+msgid "Yazını buraya yaz"
+msgstr "Write your message here"
+
+msgid "Telefonunu bağla"
+msgstr "Connect your phone"
+
+msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
+msgstr "Install and open KDE Connect on your phone, on the same network. Everything stays inside your home network."
+
+msgid "Telefonu ara"
+msgstr "Find the phone"
+
+msgid "Uygulamayı bul"
+msgstr "Get the app"
+
+msgid "Telefon aranıyor"
+msgstr "Looking for the phone"
+
+msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
+msgstr "Open KDE Connect on the phone. If Windows asks about network access, allow it. Click the phone when it appears."
+
+msgid "Telefonda da bu kod yazıyorsa orada kabul et"
+msgstr "If the phone shows the same code, accept it there"
+
+msgid "Telefonda da bu kod yazıyorsa kabul et"
+msgstr "If the phone shows the same code, accept"
+
+msgid "Kabul et"
+msgstr "Accept"
+
+msgid "Eşleşmeyi kaldır"
+msgstr "Unpair"
+
+msgid "Telefonu çaldır"
+msgstr "Ring the phone"
+
+msgid "Dosya gönder"
+msgstr "Send a file"
+
+msgid "Telefonda bildirim yok"
+msgstr "No notifications on the phone"
+
+msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
+msgstr "Open KDE Connect on the phone, it connects by itself"
+
+msgid "Her şeye baktın"
+msgstr "You are all caught up"
+
+msgid "Bildirim ayarları"
+msgstr "Notification settings"
+
+msgid "Rahatsız etme"
+msgstr "Do not disturb"
+
+msgid "Hepsini temizle"
+msgstr "Clear all"
+
+msgid "Bildirim yok"
+msgstr "No notifications"
+
+msgid "İzin sayfasını aç"
+msgstr "Open the permission page"
+
+msgid "Bildirimi kaldır"
+msgstr "Dismiss the notification"
+
+msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
+msgstr "Notifications from your PC, phone and mail in one place."
+
+msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
+msgstr "Your inbox: read, reply, write new mail."
+
+msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
+msgstr "Reply to messages, ring the phone, send files."
+
+msgid "Emoji, GIF ve sembol penceresini açar."
+msgstr "Opens the emoji, GIF and symbol window."
+
+msgid "Posta"
+msgstr "Mail"
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "Bilgisayar"
+msgstr "PC"
+
+msgid "Bu deftere ad ver"
+msgstr "Name this notebook"
+
+msgid "Defter {}, {} not"
+msgstr "Notebook {}, {} notes"
+
+msgid "Madde ekle, Enter'a bas"
+msgstr "Add an item, press Enter"
+
+msgid "Liste"
+msgstr "Checklist"
+
+msgid "Hatırlat"
+msgstr "Remind"
+
+msgid "Ne zaman? Örneğin yarın 9:00"
+msgstr "When? For example tomorrow 9:00"
+
+msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
+msgstr "See its notifications here, send files, ring it when it's lost."
+
+msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
+msgstr "Add your iPhone on Windows' Bluetooth page, allow notifications on the phone, then connect. Apple doesn't allow replying."
+
+msgid "Bluetooth sayfasını aç"
+msgstr "Open Bluetooth page"
+
+msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
+msgstr "To send files and ring it, KDE Connect must be open on the iPhone."
+
+msgid "Bağla"
+msgstr "Connect"
+
+msgid "iPhone yakına gelince kendiliğinden bağlanır"
+msgstr "Connects by itself when the iPhone is near"
+
+msgid "iPhone aranıyor"
+msgstr "Looking for iPhone"
+
+msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
+msgstr "iPhone not found. Pair it on the Bluetooth page, allow notifications on the phone, then try again."

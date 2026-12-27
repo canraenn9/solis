@@ -58,6 +58,20 @@ pub fn paste_into(timer: &Timer, target: HWND, kind: Kind) {
     });
 }
 
+/// Emoji ve sembolleri pencereye yazar; panodaki yerinde kalır. Yazılamazsa kopyalanır.
+pub fn type_into(timer: &Timer, target: HWND, text: String) {
+    timer.start(TimerMode::SingleShot, PASTE_DELAY, move || {
+        with_app(|app| {
+            let ready = unsafe { GetForegroundWindow() } == target && app.apps.title_of(apps::foreground()).is_some();
+            if ready {
+                keys::type_text(&text);
+            } else if clipboard::set(&text).is_ok() {
+                app.tiles.done(Kind::Emoji, tr("Kopyalandı"));
+            }
+        });
+    });
+}
+
 impl Snippets {
     pub fn new(dir: &Path) -> Self {
         Self { store: Store::new(dir, "snippets.toml", "hazır metinler"), timer: Timer::default() }

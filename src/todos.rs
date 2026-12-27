@@ -15,9 +15,12 @@ pub struct Todo {
     /// "2026-12-24" biçiminde gün, yoksa tarihsiz.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub day: Option<String>,
-    /// "14:30" biçiminde saat. Yazarken başa konur: "14:30 toplantı".
+    /// "14:30" biçiminde saat.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time: Option<String>,
+    /// Çanı kapalı: saati gelince haber verilmez.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub quiet: bool,
 }
 
 /// Saat gece yarısından beri dakika olarak.
@@ -82,27 +85,34 @@ impl Todos {
         &self.items
     }
 
+    /// Yazıdaki gün ve saat anlaşılır; gün yazılmamışsa `day`.
     pub fn add(&mut self, text: &str, day: Option<Date>) {
-        let mut text = text.trim();
-        let mut time = None;
-        if let Some((first, rest)) = text.split_once(' ')
-            && let Some(minute) = minutes(first)
-            && !rest.trim().is_empty()
-        {
-            time = Some(format!("{:02}:{:02}", minute / 60, minute % 60));
-            text = rest.trim();
-        }
-        if !text.is_empty() {
+        let found = crate::when::read(text, Date::today(), crate::almanac::minute_of_day());
+        if !found.text.is_empty() {
+            let time = found.minute.map(|m| format!("{:02}:{:02}", m / 60, m % 60));
             // Saati olan işin günü de olur.
-            let day = day.or(time.is_some().then(Date::today));
-            self.items.push(Todo { text: text.into(), done: false, day: day.map(Date::iso), time });
+            let day = found.day.or(day).or(time.is_some().then(Date::today));
+            self.items.push(Todo { text: found.text, done: false, day: day.map(Date::iso), time, quiet: false });
             self.save();
         }
+    }
+
+    /// Vakti gelince haber verilecek iş.
+    pub fn remind(&mut self, text: &str, day: Date, minute: u32) {
+        self.items.push(Todo { text: text.into(), done: false, day: Some(day.iso()), time: Some(format!("{:02}:{:02}", minute / 60, minute % 60)), quiet: false });
+        self.save();
     }
 
     pub fn toggle(&mut self, index: usize) {
         if let Some(todo) = self.items.get_mut(index) {
             todo.done = !todo.done;
+            self.save();
+        }
+    }
+
+    pub fn toggle_bell(&mut self, index: usize) {
+        if let Some(todo) = self.items.get_mut(index) {
+            todo.quiet = !todo.quiet;
             self.save();
         }
     }

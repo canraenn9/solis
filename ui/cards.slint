@@ -1,9 +1,9 @@
-import { Theme, Motion, Icon, IconButton, Chip, Field, Ring, Toggle, Trail, ClockFace, MoonFace, Slider, DayPath } from "theme.slint";
+import { Theme, Motion, Icon, IconButton, Badge, Chip, Field, Ring, Toggle, Trail, ClockFace, MoonFace, Slider, DayPath } from "theme.slint";
 import { SkyIcon } from "sky.slint";
-import { Data, TodoItem, DayCell, ForecastDay, PlaceItem, CardState, Line, Setting } from "data.slint";
+import { Data, TodoItem, DayCell, ForecastDay, PlaceItem, CardState, Line, Setting, SceneItem, SlotItem, MailLetter, NoticeRow } from "data.slint";
 
 export enum CardKind { clock, world, calendar, sun, moon, year, hourly, weather, air, todos, timer, pomodoro, habits, notes, water, system, processes, disks, network, devices, markets, asset, convert, news, favorites, recent, music, alarm, workend, break, counter, stopwatch, agenda,
-    profiles, scenes, shelf, snippets, gifts, deals, usage }
+    profiles, scenes, shelf, snippets, gifts, deals, usage, calculator, inbox, mail, phone }
 
 export global PanelData {
     in property <string> weather-city;
@@ -29,12 +29,59 @@ export global PanelData {
     in property <[string]> weekdays;
     in property <[DayCell]> days;
     callback month-shift(int);
-    // Ajandada görünen haftanın günleri, pazartesiden başlar.
-    in property <[DayCell]> week;
+    // Ajandada görünen ayın sayfası, 42 gün.
+    in property <[DayCell]> agenda-days;
+    // Yazılan işten anlaşılan gün ve saat.
+    pure callback agenda-reading(string) -> string;
+    in property <int> note-color;
+    in property <bool> note-pinned;
+    callback note-search(string);
+    in property <[TodoItem]> note-items;
+    // Her renk bir defter: not sayıları, açık olan (-1 hepsi) ve adı.
+    in property <[int]> note-books: [0, 0, 0, 0, 0, 0];
+    in property <int> note-book: -1;
+    in property <string> note-book-name;
+    callback note-item(string);
+    callback note-book-named(string);
+    // Kurulan vakti döner, anlaşılmadıysa boş.
+    callback note-remind(string) -> string;
+
+    in property <[SceneItem]> scenes;
+    // Yeni düzen kuruluyor.
+    in property <bool> scene-draft;
+    in property <string> scene-name;
+    in property <[SceneItem]> scene-shapes;
+    in property <int> scene-shape;
+    in property <[SlotItem]> scene-slots;
+    in property <int> scene-active;
+    in property <bool> scene-alone;
+    in property <[Line]> scene-choices;
+    callback scene-search(string);
+
+    // Posta: 0 giriş, 1 liste, 2 okuma, 3 yazma.
+    in property <int> mail-stage;
+    in property <MailLetter> mail-letter;
+    in property <bool> mail-busy;
+    callback mail-login(string, string, string, string);
+    callback mail-send(string, string, string);
+    callback mail-help(string);
+
+    // Telefon: 0 yok, 1 aranıyor, 2 telefondan onay bekliyor, 3 buradan onay bekliyor, 4 eşleşmiş.
+    in property <int> phone-stage;
+    // Dosya ve çaldırma için KDE Connect de eşleşmiş.
+    in property <bool> phone-files: true;
+    // Cevap yazılan kişi, yoksa boş.
+    in property <string> phone-answer;
+
+    in property <[NoticeRow]> inbox;
+    in property <int> inbox-filter;
+    in property <bool> inbox-quiet;
     callback day-clicked(int);
 
     // Kart sırasına göre içerikler.
     in property <[CardState]> states;
+    // Ondalık ayracı, hesap makinesinin tuşunda.
+    in property <string> decimal: ",";
     // Kart ve satır sırası.
     callback line-clicked(int, int);
     callback card-action(int, int);
@@ -58,6 +105,12 @@ component Title inherits Text {
     font-size: 14px;
     font-weight: 600;
     vertical-alignment: center;
+}
+
+// Panelin klavyesini isteyen yazı alanı.
+component Entry inherits Field {
+    wants-keyboard => { PanelData.wants-keyboard(); }
+    escaped => { PanelData.escaped(); }
 }
 
 // Şehir aranır ve bulunanlardan seçilir.
@@ -468,126 +521,161 @@ component ListCard inherits StateCard {
 }
 
 // Takvim ve yapılacaklar bir arada: hafta, günün saatleri ve işleri.
+// Ajanda: solda ay, işin çokluğu günün renginin koyuluğudur; sağda seçili
+// günün saat çizgisi ve işleri. Altta gün ve saatiyle yazılan yeni iş.
 component AgendaCard inherits StateCard {
     HorizontalLayout {
-        height: 24px;
-        spacing: 8px;
-        Title { text: root.state.title; }
-        Text { text: root.state.sub; color: root.tint; font-size: 11px; font-weight: 600; vertical-alignment: center; }
-        Rectangle { horizontal-stretch: 1; }
-        Text { text: root.state.note; color: Theme.muted; font-size: 11px; vertical-alignment: center; }
-        IconButton { size: 24px; glyph-size: 10px; glyph: "\u{E76B}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 0); } }
-        IconButton { size: 24px; glyph-size: 10px; glyph: "\u{E76C}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 1); } }
-    }
-    HorizontalLayout {
-        height: 44px;
-        spacing: 5px;
-        for day[i] in PanelData.week: Rectangle {
-            horizontal-stretch: 1;
-            preferred-width: 0px;
-            border-radius: 13px;
-            background: day.selected ? root.tint : cell.has-hover ? Theme.hover : Theme.pill;
-            animate background { duration: 120ms; }
-            Text {
-                y: 5px;
-                text: PanelData.weekdays[i];
-                color: day.selected ? root.on-tint : day.today ? root.tint : Theme.muted;
-                font-size: 10px;
-                font-weight: 600;
-            }
-            Text {
-                y: 18px;
-                text: day.number;
-                color: day.selected ? root.on-tint : day.today ? root.tint : Theme.text;
-                font-size: 14px;
-                font-weight: 600;
-            }
-            if day.marked: Rectangle {
-                y: 37px;
-                width: 12px;
-                height: 3px;
-                border-radius: 1.5px;
-                background: day.selected ? root.on-tint : root.tint;
-            }
-            cell := TouchArea { clicked => { PanelData.card-action(root.index, 2 + i); } }
-        }
-    }
-    // Günün yirmi dört saati; saatli işler kendi yerinde durur.
-    rail := Rectangle {
-        height: 26px;
-        for hour in [0, 6, 12, 18, 24]: Text {
-            x: clamp(rail.width * hour / 24 - self.width / 2, 0px, rail.width - self.width);
-            y: 13px;
-            text: hour < 10 ? "0" + hour : hour;
-            color: Theme.muted;
-            font-size: 9px;
-        }
-        Rectangle { y: 4px; height: 4px; border-radius: 2px; background: Theme.hover; }
-        if root.state.value >= 0: Rectangle { x: 0; y: 4px; width: rail.width * root.state.value; height: 4px; border-radius: 2px; background: root.tint.with-alpha(40%); }
-        for line in root.state.lines: Rectangle {
-            visible: line.share >= 0;
-            x: clamp(rail.width * line.share - 5px, 0px, rail.width - 10px);
-            y: 1px;
-            width: 10px;
-            height: 10px;
-            border-radius: 5px;
-            background: line.on ? Theme.muted : root.tint;
-        }
-        if root.state.value >= 0: Rectangle { x: rail.width * root.state.value - 1px; y: 0; width: 2px; height: 12px; border-radius: 1px; background: Theme.bad; }
-    }
-    Rectangle {
         vertical-stretch: 1;
-        clip: true;
-        if root.state.lines.length == 0: Soft { text: @tr("Bu gün boş. Aşağıya yaz, istersen saatiyle başla."); font-size: 12px; }
-        flick := Flickable {
-            interactive: false;
-            content-height: max(self.height, list.preferred-height);
-            list := VerticalLayout {
-                alignment: start;
-                spacing: 3px;
-                for line[i] in root.state.lines: Rectangle {
-                    height: 32px;
-                    border-radius: 9px;
-                    background: row.has-hover || remove.has-hover ? Theme.hover : transparent;
-                    row := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
-                    HorizontalLayout {
-                        padding-left: 8px;
-                        padding-right: 32px;
-                        spacing: 10px;
-                        VerticalLayout {
-                            alignment: center;
-                            Rectangle {
-                                width: 16px;
-                                height: 16px;
-                                border-radius: 5px;
-                                border-width: 1.5px;
-                                border-color: line.on ? root.tint : Theme.muted;
-                                background: line.on ? root.tint : transparent;
-                                if line.on: Icon { text: "\u{E73E}"; font-size: 10px; color: root.on-tint; }
-                            }
+        spacing: 18px;
+        VerticalLayout {
+            width: min(182px, root.width * 0.44);
+            horizontal-stretch: 0;
+            spacing: 4px;
+            HorizontalLayout {
+                height: 24px;
+                Title { horizontal-stretch: 1; text: root.state.big; }
+                IconButton { size: 24px; glyph-size: 10px; glyph: "\u{E76B}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 0); } }
+                IconButton { size: 24px; glyph-size: 10px; glyph: "\u{E76C}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 1); } }
+            }
+            names := Rectangle {
+                height: 14px;
+                for name[i] in PanelData.weekdays: Text { x: i * names.width / 7; width: names.width / 7; text: name; color: Theme.muted; font-size: 9px; font-weight: 600; horizontal-alignment: center; }
+            }
+            page := Rectangle {
+                vertical-stretch: 1;
+                for day[i] in PanelData.agenda-days: Rectangle {
+                    x: mod(i, 7) * page.width / 7;
+                    y: floor(i / 7) * page.height / 6;
+                    width: page.width / 7;
+                    height: page.height / 6;
+                    Rectangle {
+                        width: parent.width - 3px;
+                        height: min(parent.height - 3px, 32px);
+                        border-radius: 8px;
+                        background: day.selected ? root.tint : cell.has-hover ? Theme.hover : day.count > 0 && day.in-month ? root.tint.with-alpha(min(48%, 12% * day.count + 6%)) : transparent;
+                        border-width: day.today && !day.selected ? 1.5px : 0px;
+                        border-color: root.tint;
+                        animate background { duration: 120ms; }
+                        Text {
+                            text: day.number;
+                            color: day.selected ? root.on-tint : day.in-month ? Theme.text : Theme.muted.with-alpha(38%);
+                            font-size: 11px;
+                            font-weight: day.selected || day.today ? 700 : 400;
                         }
-                        Text { width: 36px; text: line.value; color: line.on ? Theme.muted : root.tint; font-size: 12px; font-weight: 600; vertical-alignment: center; }
-                        Text { horizontal-stretch: 1; text: line.title; color: line.on ? Theme.muted : Theme.text; font-size: 12px; vertical-alignment: center; overflow: elide; }
-                        if line.detail != "": Text { text: line.detail; color: Theme.warning; font-size: 11px; vertical-alignment: center; }
                     }
-                    remove := TouchArea {
-                        x: parent.width - 28px;
-                        width: 24px;
-                        visible: row.has-hover || self.has-hover;
-                        clicked => { PanelData.card-action(root.index, 9 + i); }
-                        Icon { text: "\u{E711}"; font-size: 10px; color: remove.has-hover ? Theme.warning : Theme.muted; }
-                    }
+                    cell := TouchArea { clicked => { PanelData.card-action(root.index, 2 + i); } }
                 }
             }
         }
-        Trail { x: parent.width - 3px; view: flick.height; full: flick.content-height; at: flick.content-y; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 6px;
+            HorizontalLayout {
+                height: 24px;
+                spacing: 8px;
+                Title { horizontal-stretch: 1; text: root.state.title; overflow: elide; }
+                Text { text: root.state.note != "" ? root.state.note : root.state.sub; color: root.tint; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+            }
+            // Günün yirmi dört saati; saatli işler kendi yerinde durur.
+            rail := Rectangle {
+                height: 24px;
+                for hour in [0, 6, 12, 18, 24]: Text {
+                    x: clamp(rail.width * hour / 24 - self.width / 2, 0px, rail.width - self.width);
+                    y: 12px;
+                    text: hour < 10 ? "0" + hour : hour;
+                    color: Theme.muted;
+                    font-size: 9px;
+                }
+                Rectangle { y: 4px; height: 4px; border-radius: 2px; background: Theme.hover; }
+                if root.state.value >= 0: Rectangle { x: 0; y: 4px; width: rail.width * root.state.value; height: 4px; border-radius: 2px; background: root.tint.with-alpha(40%); }
+                for line in root.state.lines: Rectangle {
+                    visible: line.share >= 0;
+                    x: clamp(rail.width * line.share - 5px, 0px, rail.width - 10px);
+                    y: 1px;
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 5px;
+                    background: line.on ? Theme.muted : root.tint;
+                }
+                if root.state.value >= 0: Rectangle { x: rail.width * root.state.value - 1px; y: 0; width: 2px; height: 12px; border-radius: 1px; background: Theme.bad; }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                if root.state.lines.length == 0: Soft { width: parent.width; text: @tr("Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"); font-size: 12px; wrap: word-wrap; horizontal-alignment: center; }
+                flick := Flickable {
+                    interactive: false;
+                    content-height: max(self.height, list.preferred-height);
+                    list := VerticalLayout {
+                        alignment: start;
+                        spacing: 2px;
+                        for line[i] in root.state.lines: Rectangle {
+                            property <bool> over: row.has-hover || remove.has-hover || bell.has-hover;
+                            height: 34px;
+                            border-radius: 9px;
+                            background: over ? Theme.hover : transparent;
+                            row := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
+                            HorizontalLayout {
+                                padding-left: 7px;
+                                padding-right: 28px;
+                                spacing: 8px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 15px;
+                                        height: 15px;
+                                        border-radius: 5px;
+                                        border-width: 1.5px;
+                                        border-color: line.on ? root.tint : Theme.muted;
+                                        background: line.on ? root.tint : transparent;
+                                        if line.on: Icon { text: "\u{E73E}"; font-size: 9px; color: root.on-tint; }
+                                    }
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    Text { text: line.title; color: line.on ? Theme.muted : Theme.text; font-size: 12px; overflow: elide; }
+                                    if line.value != "" || line.detail != "": Text { text: line.value + (line.value != "" && line.detail != "" ? " · " : "") + line.detail; color: line.warn ? Theme.warning : root.tint; font-size: 10px; font-weight: 600; overflow: elide; }
+                                }
+                            }
+                            bell := TouchArea {
+                                x: parent.width - 26px;
+                                width: 24px;
+                                visible: line.glyph != "" && !line.on;
+                                clicked => { PanelData.card-action(root.index, 1100 + i); }
+                                Icon { text: line.glyph; font-size: 12px; color: line.glyph == "\u{EA8F}" ? root.tint : Theme.muted; }
+                            }
+                            // Saatli işte çan yerinde kalsın diye silme düğmesi onun soluna gelir.
+                            remove := TouchArea {
+                                x: parent.width - (line.glyph != "" && !line.on ? 48px : 26px);
+                                width: 22px;
+                                visible: over;
+                                clicked => { PanelData.card-action(root.index, 100 + i); }
+                                Icon { text: "\u{E711}"; font-size: 9px; color: remove.has-hover ? Theme.warning : Theme.muted; }
+                            }
+                        }
+                    }
+                }
+                Trail { x: parent.width - 3px; view: flick.height; full: flick.content-height; at: flick.content-y; }
+            }
+        }
     }
     entry := Field {
         accent: root.tint;
-        placeholder: @tr("Yeni iş. Saatli olsun dersen: 14:30 toplantı");
+        placeholder: @tr("Yeni iş: yarın 15.00 dişçi");
         wants-keyboard => { PanelData.wants-keyboard(); }
         escaped => { PanelData.escaped(); }
         accepted(text) => { PanelData.card-text(root.index, text); entry.text = ""; }
+        // Yazarken anlaşılan gün ve saat.
+        property <string> found: PanelData.agenda-reading(entry.text);
+        if entry.found != "": Rectangle {
+            x: parent.width - self.width - 5px;
+            width: seen.preferred-width + 18px;
+            height: 24px;
+            border-radius: 8px;
+            background: root.tint;
+            seen := Text { text: entry.found; color: root.on-tint; font-size: 11px; font-weight: 700; }
+        }
     }
 }
 
@@ -609,7 +697,7 @@ component SunCard inherits StateCard {
         clip: true;
         DayPath { x: (parent.width - self.width) / 2; width: min(196px, parent.width); horizon: 88px; sun: Data.sun; night: Data.night; }
         Rectangle { y: 88px; height: 1px; background: Theme.muted.with-alpha(35%); }
-        Text { y: 48px; text: root.state.big; color: Theme.text; font-size: 20px; font-weight: 600; }
+        Text { y: 50px; text: root.state.big; color: Theme.text; font-size: 17px; font-weight: 600; }
     }
     Lines { vertical-stretch: 1; card: root.index; lines: root.state.lines; tint: root.tint; clickable: false; }
     if root.state.note != "" && root.state.lines.length == 0: Soft { text: root.state.note; wrap: word-wrap; horizontal-alignment: center; }
@@ -938,48 +1026,528 @@ component KeepCard inherits StateCard {
     }
 }
 
-component NotesCard inherits StateCard {
-    // Yazılınca kutunun bağı kopar; dosya dışarıdan değişirse yeniden eşitlenir.
-    property <string> saved: root.state.note;
-    changed saved => { if (!note.has-focus && note.text != root.saved) { note.text = root.saved; } }
-    Title { height: 24px; text: root.name; }
-    Rectangle {
-        vertical-stretch: 1;
-        border-radius: 10px;
-        background: Theme.pill;
+// Ekranın küçük resmi: pencereler yerlerinde, içlerinde simgeleri.
+component ScreenMap inherits Rectangle {
+    in property <[SlotItem]> slots;
+    in property <color> tint;
+    in property <length> icon-size: 16px;
+    in property <bool> lit;
+    for slot in root.slots: Rectangle {
+        x: slot.x * root.width + 1.5px;
+        y: slot.y * root.height + 1.5px;
+        width: max(4px, slot.width * root.width - 3px);
+        height: max(4px, slot.height * root.height - 3px);
+        border-radius: 5px;
+        background: Theme.ground-solid.mix(root.tint, root.lit ? 62% : 80%);
         border-width: 1px;
-        border-color: note.has-focus ? root.tint : transparent;
+        border-color: root.tint.with-alpha(root.lit ? 70% : 32%);
+        if slot.icon.width > 0: Image { width: min(root.icon-size, parent.width - 4px); height: min(self.width, parent.height - 4px); source: slot.icon; image-rendering: smooth; }
+    }
+}
+
+// Pencere düzenleri: saklananların resimleri, ya da ekranı bölüp uygulama
+// seçerek kurulan yeni düzen.
+component ScenesCard inherits StateCard {
+    HorizontalLayout {
+        height: 28px;
+        spacing: 6px;
+        if PanelData.scene-draft: IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E72B}"; clicked => { PanelData.card-action(root.index, 1); } }
+        Title { horizontal-stretch: 1; overflow: elide; text: PanelData.scene-draft ? @tr("Yeni düzen") : root.name; }
+        if !PanelData.scene-draft: Chip { height: 28px; text: @tr("Yeni düzen"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 0); } }
+        if PanelData.scene-draft: TouchArea {
+            width: alone.preferred-width + 48px;
+            accessible-role: switch;
+            accessible-label: alone.text;
+            accessible-checked: PanelData.scene-alone;
+            clicked => { PanelData.card-action(root.index, 2); }
+            alone := Text { x: 0px; height: 100%; vertical-alignment: center; text: @tr("Diğerlerini küçült"); color: Theme.muted; font-size: 11px; }
+            Toggle { x: parent.width - self.width; on: PanelData.scene-alone; accent: root.tint; on-accent: root.on-tint; }
+        }
+    }
+    if !PanelData.scene-draft: Rectangle {
+        vertical-stretch: 1;
         clip: true;
-        if note.text == "": Text { x: 10px; y: 9px; text: @tr("Aklındakini yaz, kendiliğinden kaydolur."); color: Theme.muted; font-size: 12px; width: parent.width - 20px; wrap: word-wrap; }
-        scroll := Flickable {
+        if PanelData.scenes.length == 0: Soft { width: 80%; text: root.state.note; wrap: word-wrap; horizontal-alignment: center; }
+        shelf := Flickable {
             interactive: false;
-            content-height: max(self.height, note.preferred-height + 18px);
-            note := TextInput {
-                x: 10px;
-                y: 8px;
-                width: parent.width - 20px;
-                height: max(self.preferred-height, scroll.height - 16px);
-                text: root.state.note;
-                single-line: false;
-                wrap: word-wrap;
-                color: Theme.text;
-                font-size: 12px;
-                selection-background-color: root.tint;
-                selection-foreground-color: root.on-tint;
-                edited => { PanelData.card-text(root.index, self.text); }
-                cursor-position-changed(at) => {
-                    if (at.y + 24px > scroll.height - scroll.content-y) { scroll.content-y = min(0px, scroll.height - at.y - 24px); }
-                    if (at.y < -scroll.content-y) { scroll.content-y = -at.y; }
+            content-height: max(self.height, ceil(PanelData.scenes.length / 3) * 112px);
+            for scene[i] in PanelData.scenes: Rectangle {
+                x: mod(i, 3) * (shelf.width + 8px) / 3;
+                y: floor(i / 3) * 112px;
+                width: (shelf.width + 8px) / 3 - 8px;
+                height: 104px;
+                accessible-role: button;
+                accessible-label: scene.name;
+                accessible-action-default => { PanelData.line-clicked(root.index, i); }
+                property <bool> over: go.has-hover || edit.has-hover || drop.has-hover;
+                border-radius: 14px;
+                background: over ? root.tint.with-alpha(16%) : Theme.pill;
+                animate background { duration: 140ms; }
+                go := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
+                ScreenMap { x: 7px; y: 7px; width: parent.width - 14px; height: 64px; slots: scene.slots; tint: root.tint; lit: parent.over; }
+                Text { x: 10px; y: 74px; width: parent.width - (parent.over ? 58px : 20px); text: scene.name; color: Theme.text; font-size: 12px; font-weight: 600; overflow: elide; }
+                Text { x: 10px; y: 88px; width: parent.width - (parent.over ? 58px : 20px); text: scene.detail; color: Theme.muted; font-size: 10px; overflow: elide; }
+                edit := IconButton { visible: parent.over && scene.editable; x: parent.width - 52px; y: 76px; size: 23px; glyph-size: 10px; glyph: "\u{E70F}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 200 + i); } }
+                drop := IconButton { visible: parent.over; label: @tr("Sil"); x: parent.width - 28px; y: 76px; size: 23px; glyph-size: 10px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 100 + i); } }
+            }
+        }
+        Trail { x: parent.width - 3px; view: shelf.height; full: shelf.content-height; at: shelf.content-y; }
+    }
+    if !PanelData.scene-draft: now := Field {
+        accent: root.tint;
+        placeholder: @tr("Ya da şu anki pencereleri bir adla sakla");
+        wants-keyboard => { PanelData.wants-keyboard(); }
+        escaped => { PanelData.escaped(); }
+        accepted(text) => { PanelData.card-text(root.index, text); now.text = ""; }
+    }
+    if PanelData.scene-draft: HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 12px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+            HorizontalLayout {
+                height: 28px;
+                spacing: 5px;
+                for shape[i] in PanelData.scene-shapes: pick := TouchArea {
+                    horizontal-stretch: 1;
+                    accessible-role: button;
+                    accessible-label: @tr("Bölünüş {}", i + 1);
+                    clicked => { PanelData.card-action(root.index, 10 + i); }
+                    Rectangle {
+                        border-radius: 7px;
+                        background: i == PanelData.scene-shape ? root.tint.with-alpha(30%) : pick.has-hover ? Theme.hover : transparent;
+                        for part in shape.slots: Rectangle {
+                            x: 4px + part.x * (parent.width - 8px) + 0.5px;
+                            y: 5px + part.y * (parent.height - 10px) + 0.5px;
+                            width: part.width * (parent.width - 8px) - 1px;
+                            height: part.height * (parent.height - 10px) - 1px;
+                            border-radius: 2px;
+                            background: i == PanelData.scene-shape ? root.tint : Theme.muted.with-alpha(55%);
+                        }
+                    }
                 }
-                key-pressed(event) => {
-                    if (event.text == Key.Escape) { PanelData.escaped(); return accept; }
-                    reject
+            }
+            stage := Rectangle {
+                vertical-stretch: 1;
+                border-radius: 14px;
+                background: Theme.pill;
+                for slot[i] in PanelData.scene-slots: Rectangle {
+                    property <bool> current: i == PanelData.scene-active;
+                    x: 4px + slot.x * (stage.width - 8px) + 2px;
+                    y: 4px + slot.y * (stage.height - 8px) + 2px;
+                    width: slot.width * (stage.width - 8px) - 4px;
+                    height: slot.height * (stage.height - 8px) - 4px;
+                    border-radius: 10px;
+                    clip: true;
+                    background: root.tint.with-alpha(current ? 24% : slot.filled ? 14% : 6%);
+                    border-width: current ? 2px : 1px;
+                    border-color: root.tint.with-alpha(current ? 100% : 28%);
+                    animate x, y, width, height { duration: 240ms; easing: Motion.soft; }
+                    seat := TouchArea { clicked => { PanelData.card-action(root.index, 30 + i); } }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 4px;
+                        if slot.filled && slot.icon.width > 0: HorizontalLayout { alignment: center; Image { width: 20px; height: 20px; source: slot.icon; image-rendering: smooth; } }
+                        Text { text: slot.filled ? slot.name : @tr("Uygulama seç"); color: slot.filled ? Theme.text : Theme.muted; font-size: 10px; font-weight: slot.filled ? 600 : 400; horizontal-alignment: center; overflow: elide; }
+                    }
+                    empty := IconButton { visible: slot.filled && (seat.has-hover || self.has-hover); label: @tr("Sil"); x: parent.width - 22px; y: 3px; size: 19px; glyph-size: 8px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 40 + i); } }
                 }
             }
         }
-        if !note.has-focus: TouchArea {
+        VerticalLayout {
+            width: min(160px, root.width * 0.38);
+            horizontal-stretch: 0;
+            spacing: 6px;
+            Field {
+                height: 30px;
+                accent: root.tint;
+                placeholder: @tr("Uygulama ara");
+                wants-keyboard => { PanelData.wants-keyboard(); }
+                escaped => { PanelData.escaped(); }
+                edited(text) => { PanelData.scene-search(text); }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                apps := Flickable {
+                    interactive: false;
+                    content-height: max(self.height, PanelData.scene-choices.length * 32px);
+                    for app[i] in PanelData.scene-choices: Rectangle {
+                        y: i * 32px;
+                        height: 30px;
+                        border-radius: 9px;
+                        background: add.has-hover ? Theme.hover : transparent;
+                        add := TouchArea { clicked => { PanelData.card-action(root.index, 500 + i); } }
+                        Image { x: 7px; width: 18px; height: 18px; source: app.icon; image-rendering: smooth; }
+                        Text { x: 33px; width: parent.width - 52px; text: app.title; color: Theme.text; font-size: 12px; overflow: elide; }
+                        if app.on: Icon { x: parent.width - 18px; text: "\u{E73E}"; font-size: 10px; color: root.tint; }
+                    }
+                }
+                Trail { x: parent.width - 3px; view: apps.height; full: apps.content-height; at: apps.content-y; }
+            }
+        }
+    }
+    if PanelData.scene-draft: HorizontalLayout {
+        height: 34px;
+        spacing: 6px;
+        title := Field {
+            horizontal-stretch: 1;
+            text: PanelData.scene-name;
+            accent: root.tint;
+            placeholder: @tr("Düzenin adı");
+            wants-keyboard => { PanelData.wants-keyboard(); }
+            escaped => { PanelData.escaped(); }
+            accepted(text) => { PanelData.card-text(root.index, text); }
+        }
+        // Boş ada tek tıkla.
+        for ready in title.text == "" ? [@tr("Ders"), @tr("Oyun"), @tr("İş")] : []: VerticalLayout { alignment: center; Chip { text: ready; clicked => { title.text = ready; } } }
+        if title.text != "": VerticalLayout { alignment: center; Chip { text: @tr("Kaydet"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-text(root.index, title.text); } } }
+    }
+}
+
+// Notlar: solda liste ve arama, sağda kendi renginde açık not.
+component NotesCard inherits StateCard {
+    property <[float]> hues: [100, 25, 340, 250, 165, 300];
+    property <color> ink: Theme.tint(root.hues[PanelData.note-color]);
+    property <bool> listing;
+    property <bool> reminding;
+    property <string> reminded;
+    property <bool> has-list: root.listing || PanelData.note-items.length > 0;
+    // Başka not açılınca yazı alanı yenilenir. Dosya dışarıdan değişirse, yazılmıyorken.
+    property <float> turn: root.state.value;
+    changed turn => { root.listing = false; root.reminding = false; root.reminded = ""; note.text = root.state.note; scroll.content-y = 0px; }
+    property <string> saved: root.state.note;
+    changed saved => { if (!note.has-focus && note.text != root.saved) { note.text = root.saved; } }
+    HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 12px;
+        VerticalLayout {
+            width: min(152px, root.width * 0.38);
+            horizontal-stretch: 0;
+            spacing: 6px;
+            HorizontalLayout {
+                height: 32px;
+                spacing: 6px;
+                find := Field {
+                    height: 32px;
+                    accent: root.ink;
+                    placeholder: @tr("Ara");
+                    wants-keyboard => { PanelData.wants-keyboard(); }
+                    escaped => { PanelData.escaped(); }
+                    edited(text) => { PanelData.note-search(text); }
+                }
+                IconButton {
+                    size: 32px;
+                    glyph-size: 12px;
+                    glyph: "\u{E710}";
+                    label: @tr("Yeni not");
+                    filled: true;
+                    accent: root.ink;
+                    on-accent: Theme.on-tint(root.hues[PanelData.note-color]);
+                    clicked => { find.text = ""; PanelData.card-action(root.index, 0); PanelData.wants-keyboard(); note.focus(); }
+                }
+            }
+            // Defterler: renkli yuvarlakların içinde not sayıları.
+            HorizontalLayout {
+                height: 20px;
+                spacing: 2px;
+                for count[i] in PanelData.note-books: book := TouchArea {
+                    property <bool> on: PanelData.note-book == i;
+                    property <color> tone: Theme.tint(root.hues[i]);
+                    horizontal-stretch: 1;
+                    accessible-role: button;
+                    accessible-label: @tr("Defter {}, {} not", i + 1, count);
+                    accessible-action-default => { self.clicked(); }
+                    clicked => { PanelData.card-action(root.index, 21 + i); }
+                    Rectangle {
+                        width: book.on ? 24px : 20px;
+                        height: 20px;
+                        border-radius: 10px;
+                        background: book.on ? book.tone : book.tone.with-alpha(book.has-hover ? 40% : count > 0 ? 24% : 10%);
+                        animate width, background { duration: 140ms; }
+                        if count > 0: Text { text: count; color: book.on ? Theme.on-tint(root.hues[i]) : book.tone; font-size: 10px; font-weight: 700; }
+                    }
+                }
+            }
+            if PanelData.note-book >= 0: Field {
+                height: 28px;
+                accent: Theme.tint(root.hues[PanelData.note-book]);
+                text: PanelData.note-book-name;
+                placeholder: @tr("Bu deftere ad ver");
+                wants-keyboard => { PanelData.wants-keyboard(); }
+                escaped => { PanelData.escaped(); }
+                edited(text) => { PanelData.note-book-named(text); }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+                if root.state.lines.length == 0: Soft { text: find.text == "" ? @tr("Henüz not yok") : @tr("Bulunamadı"); font-size: 12px; }
+                flick := Flickable {
+                    interactive: false;
+                    content-height: max(self.height, list.preferred-height);
+                    list := VerticalLayout {
+                        alignment: start;
+                        spacing: 3px;
+                        for line[i] in root.state.lines: Rectangle {
+                            property <color> tone: Theme.tint(root.hues[round(line.share)]);
+                            height: 42px;
+                            border-radius: 11px;
+                            clip: true;
+                            background: line.on ? tone.with-alpha(20%) : row.has-hover ? Theme.hover : transparent;
+                            Rectangle { x: 5px; width: 3px; height: line.on ? 24px : 10px; border-radius: 1.5px; background: tone; animate height { duration: 160ms; } }
+                            VerticalLayout {
+                                x: 15px;
+                                width: parent.width - 15px - (line.warn ? 22px : 8px);
+                                alignment: center;
+                                Text { text: line.title; color: Theme.text; font-size: 12px; font-weight: 600; overflow: elide; }
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    Text { horizontal-stretch: 1; text: line.detail; color: Theme.muted; font-size: 10px; overflow: elide; }
+                                    if line.value != "": Text { text: line.value; color: tone; font-size: 10px; font-weight: 700; }
+                                }
+                            }
+                            if line.warn: Icon { x: parent.width - 19px; y: 8px; text: "\u{E840}"; font-size: 10px; color: tone; }
+                            row := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
+                        }
+                    }
+                }
+                Trail { x: parent.width - 3px; view: flick.height; full: flick.content-height; at: flick.content-y; }
+            }
+            if root.state.warn: Chip { text: @tr("Geri al"); clicked => { PanelData.card-action(root.index, 3); } }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 16px;
+            background: root.ink.with-alpha(Theme.light ? 16% : 10%);
+            border-width: 1px;
+            border-color: root.ink.with-alpha(note.has-focus ? 70% : 22%);
+            clip: true;
+            animate background, border-color { duration: 160ms; }
+            HorizontalLayout {
+                x: 10px;
+                y: 6px;
+                width: parent.width - 14px;
+                height: 28px;
+                spacing: 3px;
+                for hue[i] in root.hues: dot := TouchArea {
+                    width: 17px;
+                    accessible-role: button;
+                    accessible-label: @tr("Not rengi {}", i + 1);
+                    clicked => { PanelData.card-action(root.index, 10 + i); }
+                    Rectangle {
+                        width: i == PanelData.note-color ? 13px : dot.has-hover ? 11px : 8px;
+                        height: self.width;
+                        border-radius: self.width / 2;
+                        background: Theme.tint(hue);
+                        animate width { duration: 140ms; }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                IconButton { size: 28px; glyph-size: 12px; glyph: PanelData.note-pinned ? "\u{E841}" : "\u{E840}"; label: @tr("Üstte tut"); tint: PanelData.note-pinned ? root.ink : Theme.muted; clicked => { PanelData.card-action(root.index, 2); } }
+                IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E8C8}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 4); } }
+                IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E74D}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 1); } }
+            }
+            if note.text == "": Text { x: 13px; y: 40px; text: @tr("Aklındakini yaz, kendiliğinden kaydolur."); color: Theme.muted; font-size: 13px; width: parent.width - 26px; wrap: word-wrap; }
+            scroll := Flickable {
+                y: 36px;
+                height: root.has-list ? (parent.height - 80px) * 0.42 : parent.height - 80px;
+                interactive: false;
+                content-height: max(self.height, note.preferred-height + 12px);
+                note := TextInput {
+                    x: 13px;
+                    y: 4px;
+                    width: parent.width - 26px;
+                    height: max(self.preferred-height, scroll.height - 8px);
+                    text: root.state.note;
+                    single-line: false;
+                    wrap: word-wrap;
+                    color: Theme.text;
+                    font-size: 13px;
+                    selection-background-color: root.ink;
+                    selection-foreground-color: Theme.on-tint(root.hues[PanelData.note-color]);
+                    edited => { PanelData.card-text(root.index, self.text); }
+                    cursor-position-changed(at) => {
+                        if (at.y + 24px > scroll.height - scroll.content-y) { scroll.content-y = min(0px, scroll.height - at.y - 24px); }
+                        if (at.y < -scroll.content-y) { scroll.content-y = -at.y; }
+                    }
+                    key-pressed(event) => {
+                        if (event.text == Key.Escape) { PanelData.escaped(); return accept; }
+                        reject
+                    }
+                }
+            }
+            if !note.has-focus: TouchArea {
+                y: 36px;
+                height: scroll.height;
+                mouse-cursor: MouseCursor.text;
+                clicked => { PanelData.wants-keyboard(); note.focus(); }
+            }
+            Trail { x: parent.width - 5px; view: scroll.height; top: 36px; full: scroll.content-height; at: scroll.content-y; }
+            if root.has-list: VerticalLayout {
+                x: 8px;
+                y: scroll.y + scroll.height + 4px;
+                width: parent.width - 16px;
+                height: parent.height - self.y - 44px;
+                spacing: 3px;
+                Rectangle {
+                    vertical-stretch: 1;
+                    clip: true;
+                    items := Flickable {
+                        interactive: false;
+                        content-height: max(self.height, rows.preferred-height);
+                        rows := VerticalLayout {
+                            alignment: start;
+                            for item[i] in PanelData.note-items: Rectangle {
+                                height: 25px;
+                                border-radius: 8px;
+                                background: tick.has-hover ? Theme.hover : transparent;
+                                tick := TouchArea { clicked => { PanelData.card-action(root.index, 100 + i); } }
+                                accessible-role: checkbox;
+                                accessible-label: item.text;
+                                accessible-checkable: true;
+                                accessible-checked: item.done;
+                                accessible-action-default => { tick.clicked(); }
+                                Rectangle {
+                                    x: 6px;
+                                    width: 15px;
+                                    height: 15px;
+                                    border-radius: 5px;
+                                    border-width: item.done ? 0px : 1.5px;
+                                    border-color: root.ink.with-alpha(60%);
+                                    background: item.done ? root.ink : transparent;
+                                    if item.done: Icon { text: "\u{E73E}"; font-size: 9px; color: Theme.on-tint(root.hues[PanelData.note-color]); }
+                                }
+                                Text { x: 29px; width: parent.width - 54px; text: item.text; color: item.done ? Theme.muted : Theme.text; font-size: 12px; overflow: elide; }
+                                IconButton { opacity: tick.has-hover || self.has-hover ? 1 : 0; x: parent.width - 23px; size: 20px; glyph-size: 8px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 1000 + i); } }
+                            }
+                        }
+                    }
+                    Trail { x: parent.width - 3px; view: items.height; full: items.content-height; at: items.content-y; }
+                }
+                Entry {
+                    height: 28px;
+                    accent: root.ink;
+                    placeholder: @tr("Madde ekle, Enter'a bas");
+                    accepted(text) => { PanelData.note-item(text); self.text = ""; }
+                }
+            }
+            HorizontalLayout {
+                x: 8px;
+                y: parent.height - 36px;
+                width: parent.width - 16px;
+                height: 28px;
+                spacing: 5px;
+                if !root.reminding: Chip { height: 28px; text: @tr("Liste"); enabled: PanelData.note-items.length == 0; filled: root.has-list; accent: root.ink; on-accent: Theme.on-tint(root.hues[PanelData.note-color]); clicked => { root.listing = !root.listing; } }
+                if !root.reminding: Chip { height: 28px; text: root.reminded != "" ? root.reminded : @tr("Hatırlat"); clicked => { root.reminding = true; } }
+                if !root.reminding: Soft { horizontal-stretch: 1; text: root.state.sub; font-size: 10px; vertical-alignment: center; horizontal-alignment: right; }
+                if root.reminding: Entry {
+                    height: 28px;
+                    horizontal-stretch: 1;
+                    accent: root.ink;
+                    placeholder: @tr("Ne zaman? Örneğin yarın 9:00");
+                    init => { PanelData.wants-keyboard(); self.take-focus(); }
+                    accepted(text) => {
+                        root.reminded = PanelData.note-remind(text);
+                        if (root.reminded != "") { root.reminding = false; }
+                    }
+                }
+                if root.reminding: IconButton { size: 28px; glyph-size: 10px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { root.reminding = false; } }
+            }
+        }
+    }
+}
+
+// Hesap makinesi: üstte yazılan işlem ve o anki sonucu, altında tuşlar.
+// İşlemler sağda tek bir şerit, eşittir en altta.
+component CalculatorCard inherits StateCard {
+    in property <bool> eager;
+    property <bool> ready;
+    property <string> written: root.state.title;
+    changed written => { if (line.text != root.written) { line.text = root.written; line.set-selection-offsets(1000, 1000); } }
+    changed eager => { root.ready = false; }
+    // Tek başına açılınca beklemeden yazılabilsin.
+    Timer { interval: 90ms; running: root.eager && !root.ready; triggered => { root.ready = true; PanelData.wants-keyboard(); line.focus(); } }
+    spacing: 6px;
+    Rectangle {
+        height: 66px;
+        Text { y: 0; width: 100%; text: root.state.sub != "" ? root.state.sub : root.name; color: Theme.muted; font-size: 11px; horizontal-alignment: right; overflow: elide; }
+        line := TextInput {
+            y: 15px;
+            width: 100%;
+            height: 24px;
+            text: root.state.title;
+            single-line: true;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            color: Theme.text;
+            font-size: 17px;
+            accessible-label: root.name;
+            selection-background-color: root.tint;
+            selection-foreground-color: root.on-tint;
+            edited => { PanelData.card-text(root.index, self.text); }
+            accepted => { PanelData.card-action(root.index, 20); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) { PanelData.escaped(); return accept; }
+                if (event.text == "=") { PanelData.card-action(root.index, 20); return accept; }
+                reject
+            }
+        }
+        if !line.has-focus: TouchArea {
+            y: 0;
+            height: 40px;
             mouse-cursor: MouseCursor.text;
-            clicked => { PanelData.wants-keyboard(); note.focus(); }
+            clicked => { PanelData.wants-keyboard(); line.focus(); }
+        }
+        // Sonuca tıklamak kopyalar.
+        Text {
+            y: 39px;
+            width: 100%;
+            text: root.state.big != "" ? "= " + root.state.big : "";
+            color: copy.has-hover ? Theme.text : root.tint;
+            font-family: Theme.display;
+            font-size: 21px;
+            font-weight: 700;
+            horizontal-alignment: right;
+            overflow: elide;
+            copy := TouchArea { enabled: root.state.big != ""; mouse-cursor: self.enabled ? MouseCursor.pointer : MouseCursor.default; clicked => { PanelData.card-action(root.index, 21); } }
+        }
+    }
+    keys := Rectangle {
+        vertical-stretch: 1;
+        property <length> cell: (self.width - 15px) / 4;
+        property <length> tall: (self.height - 20px) / 5;
+        property <length> small: (self.width - 20px) / 5;
+        Rectangle {
+            x: 3 * (keys.cell + 5px);
+            y: 0;
+            width: keys.cell;
+            height: 4 * keys.tall + 15px;
+            border-radius: 14px;
+            background: root.tint.with-alpha(16%);
+        }
+        for key[i] in ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", PanelData.decimal, "⌫", "+", "C", "(", ")", "%", "="]: Rectangle {
+            property <bool> sign: i < 16 && mod(i, 4) == 3;
+            property <bool> last: i >= 16;
+            accessible-role: button;
+            accessible-label: key;
+            accessible-action-default => { press.clicked(); }
+            x: self.last ? (i - 16) * (keys.small + 5px) : mod(i, 4) * (keys.cell + 5px);
+            y: self.last ? 4 * (keys.tall + 5px) : floor(i / 4) * (keys.tall + 5px);
+            width: self.last ? keys.small : keys.cell;
+            height: keys.tall;
+            border-radius: min(14px, self.height / 2);
+            background: i == 20 ? (press.pressed ? root.tint.with-alpha(75%) : root.tint)
+                : press.pressed ? root.tint.with-alpha(34%) : press.has-hover ? Theme.hover : self.sign || self.last ? transparent : Theme.pill;
+            animate background { duration: 110ms; }
+            if i == 14: Icon { text: "\u{E750}"; font-size: 13px; color: Theme.text; }
+            if i != 14: Text {
+                text: key;
+                color: i == 20 ? root.on-tint : parent.sign ? root.tint : parent.last ? Theme.muted : Theme.text;
+                font-size: parent.sign || i == 20 ? 17px : 14px;
+                font-weight: 600;
+            }
+            press := TouchArea { clicked => { PanelData.card-action(root.index, i); } }
         }
     }
 }
@@ -1179,12 +1747,421 @@ component MusicCard inherits StateCard {
     }
 }
 
+// Kaydırılan uzun yazı: okunur ya da yazılır.
+component Paper inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <bool> locked;
+    in property <string> placeholder;
+    in property <color> tint;
+    clip: true;
+    border-radius: 12px;
+    background: root.locked ? transparent : Theme.pill;
+    public function rewind() { scroll.content-y = 0px; }
+    if root.text == "" && !root.locked: Text { x: 11px; y: 9px; width: parent.width - 22px; text: root.placeholder; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+    scroll := Flickable {
+        interactive: false;
+        content-height: max(self.height, input.preferred-height + 18px);
+        input := TextInput {
+            x: root.locked ? 0px : 11px;
+            y: 9px;
+            width: parent.width - (root.locked ? 8px : 22px);
+            height: max(self.preferred-height, scroll.height - 18px);
+            single-line: false;
+            read-only: root.locked;
+            wrap: word-wrap;
+            color: Theme.text;
+            font-size: 12px;
+            selection-background-color: root.tint;
+            selection-foreground-color: Theme.on-accent;
+            accessible-label: root.placeholder;
+            cursor-position-changed(at) => {
+                if (!root.locked) {
+                    if (at.y + 26px > scroll.height - scroll.content-y) { scroll.content-y = min(0px, scroll.height - at.y - 26px); }
+                    if (at.y < -scroll.content-y) { scroll.content-y = -at.y; }
+                }
+            }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) { PanelData.escaped(); return accept; }
+                reject
+            }
+        }
+    }
+    if !input.has-focus: TouchArea { mouse-cursor: MouseCursor.text; clicked => { PanelData.wants-keyboard(); input.focus(); } }
+    Trail { x: parent.width - 4px; view: scroll.height; full: scroll.content-height; at: scroll.content-y; }
+}
+
+// Simgesi ve altında adı olan düğme.
+component Act inherits Rectangle {
+    in property <string> glyph;
+    in property <string> text;
+    in property <color> tint;
+    callback clicked <=> touch.clicked;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+    height: 54px;
+    border-radius: 14px;
+    background: touch.has-hover ? root.tint.with-alpha(24%) : Theme.pill;
+    animate background { duration: 120ms; }
+    VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        padding-left: 4px;
+        padding-right: 4px;
+        Icon { text: root.glyph; font-size: 16px; color: root.tint; }
+        Text { text: root.text; color: Theme.text; font-size: 10px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+    }
+    touch := TouchArea { }
+}
+
+// Telefondaki bildirime cevap: yazılır, Enter'la gider.
+component Answer inherits HorizontalLayout {
+    in property <int> index;
+    in property <color> tint;
+    in property <color> on-tint;
+    height: 34px;
+    spacing: 6px;
+    init => { PanelData.wants-keyboard(); words.take-focus(); }
+    words := Entry {
+        horizontal-stretch: 1;
+        accent: root.tint;
+        placeholder: @tr("{} için cevap yaz", PanelData.phone-answer);
+        accepted(text) => { PanelData.card-text(root.index, text); }
+    }
+    IconButton { size: 34px; glyph: "\u{E724}"; label: @tr("Gönder"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-text(root.index, words.text); } }
+}
+
+component MailCard inherits StateCard {
+    property <bool> servers;
+    if PanelData.mail-stage == 0: VerticalLayout {
+        vertical-stretch: 1;
+        alignment: center;
+        spacing: 8px;
+        padding-left: max(0px, (root.width - 330px) / 2);
+        padding-right: self.padding-left;
+        Icon { text: "\u{E715}"; font-size: 30px; color: root.tint; }
+        Title { text: @tr("Postanı bağla"); font-size: 16px; horizontal-alignment: center; }
+        Soft { text: @tr("Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."); wrap: word-wrap; horizontal-alignment: center; }
+        address := Entry { accent: root.tint; placeholder: @tr("Posta adresin"); accepted => { key.take-focus(); } }
+        key := Entry {
+            accent: root.tint;
+            input-type: InputType.password;
+            placeholder: @tr("Uygulama şifresi (normal şifren değil)");
+            accepted => { PanelData.mail-login(address.text, key.text, incoming.text, outgoing.text); }
+        }
+        HorizontalLayout {
+            visible: root.servers;
+            height: root.servers ? 34px : 0px;
+            spacing: 6px;
+            incoming := Entry { accent: root.tint; placeholder: "imap.ornek.com"; }
+            outgoing := Entry { accent: root.tint; placeholder: "smtp.ornek.com"; }
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 6px;
+            Chip { text: PanelData.mail-busy ? @tr("Bağlanıyor") : @tr("Bağlan"); filled: true; enabled: !PanelData.mail-busy; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.mail-login(address.text, key.text, incoming.text, outgoing.text); } }
+            Chip { text: @tr("Şifreyi nereden alırım?"); clicked => { PanelData.mail-help(address.text); } }
+            Chip { text: @tr("Sunucular"); clicked => { root.servers = !root.servers; } }
+        }
+        if root.state.note != "" && !PanelData.mail-busy: Text { text: root.state.note; color: Theme.warning; font-size: 11px; wrap: word-wrap; horizontal-alignment: center; }
+    }
+    if PanelData.mail-stage > 0: HorizontalLayout {
+        height: 28px;
+        spacing: 4px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Title { text: root.name; height: 17px; }
+            Soft { text: root.state.sub; font-size: 10px; }
+        }
+        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E70F}"; label: @tr("Yeni posta"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 0); } }
+        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E8A7}"; label: @tr("Tarayıcıda aç"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 4); } }
+        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{F3B1}"; label: @tr("Hesaptan çık"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 3); } }
+    }
+    if PanelData.mail-stage > 0: HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 12px;
+        Rectangle {
+            width: max(150px, root.width * 0.4);
+            clip: true;
+            if root.state.lines.length == 0: Soft { text: @tr("Gelen kutusu boş"); font-size: 12px; }
+            flick := Flickable {
+                interactive: false;
+                content-height: max(self.height, list.preferred-height);
+                list := VerticalLayout {
+                    alignment: start;
+                    spacing: 2px;
+                    for line[i] in root.state.lines: Rectangle {
+                        accessible-role: button;
+                        accessible-label: line.title + " " + line.detail;
+                        accessible-action-default => { row.clicked(); }
+                        height: 44px;
+                        border-radius: 11px;
+                        background: line.on ? root.tint.with-alpha(20%) : row.has-hover ? Theme.hover : transparent;
+                        if line.warn: Rectangle { x: 5px; width: 5px; height: 5px; border-radius: 2.5px; background: root.tint; }
+                        VerticalLayout {
+                            x: 15px;
+                            width: parent.width - 22px;
+                            alignment: center;
+                            spacing: 1px;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Text { horizontal-stretch: 1; text: line.title; color: Theme.text; font-size: 12px; font-weight: line.warn ? 700 : 500; overflow: elide; }
+                                Text { text: line.value; color: Theme.muted; font-size: 10px; vertical-alignment: center; }
+                            }
+                            Text { text: line.detail; color: Theme.muted; font-size: 11px; overflow: elide; }
+                        }
+                        row := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
+                    }
+                }
+            }
+            Trail { x: parent.width - 3px; view: flick.height; full: flick.content-height; at: flick.content-y; }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 16px;
+            background: root.tint.with-alpha(Theme.light ? 12% : 8%);
+            clip: true;
+            if PanelData.mail-stage == 1: VerticalLayout {
+                alignment: center;
+                spacing: 8px;
+                padding: 14px;
+                Icon { text: "\u{E8C3}"; font-size: 30px; color: root.tint; }
+                Soft { text: root.state.note != "" ? root.state.note : @tr("Okumak için bir posta seç"); font-size: 12px; horizontal-alignment: center; wrap: word-wrap; }
+            }
+            if PanelData.mail-stage == 2: VerticalLayout {
+                padding: 12px;
+                spacing: 6px;
+                Text { text: PanelData.mail-letter.subject; color: Theme.text; font-size: 14px; font-weight: 700; wrap: word-wrap; max-height: 38px; overflow: elide; }
+                Soft { text: PanelData.mail-letter.name + " · " + PanelData.mail-letter.time; }
+                if PanelData.mail-letter.text == "": Soft { vertical-stretch: 1; text: root.state.note; vertical-alignment: center; horizontal-alignment: center; wrap: word-wrap; }
+                if PanelData.mail-letter.text != "": page := Paper {
+                    vertical-stretch: 1;
+                    locked: true;
+                    tint: root.tint;
+                    text: PanelData.mail-letter.text;
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Chip { text: @tr("Cevapla"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 2); } }
+                    Soft { horizontal-stretch: 1; text: PanelData.mail-letter.text != "" ? root.state.note : ""; vertical-alignment: center; }
+                    IconButton { size: 30px; glyph-size: 12px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 1); } }
+                }
+            }
+            if PanelData.mail-stage == 3: VerticalLayout {
+                property <bool> fresh: PanelData.mail-letter.address == "";
+                padding: 12px;
+                spacing: 6px;
+                if !self.fresh: Soft { text: @tr("Kime: {}", PanelData.mail-letter.name + " · " + PanelData.mail-letter.address); }
+                to := Entry { visible: parent.fresh; height: parent.fresh ? 32px : 0px; accent: root.tint; placeholder: @tr("Kime"); accepted => { subject.take-focus(); } }
+                subject := Entry { visible: parent.fresh; height: parent.fresh ? 32px : 0px; accent: root.tint; placeholder: @tr("Konu"); }
+                words := Paper { vertical-stretch: 1; tint: root.tint; placeholder: @tr("Yazını buraya yaz"); }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Chip { text: @tr("Gönder"); filled: true; enabled: !PanelData.mail-busy && words.text != ""; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.mail-send(to.text, subject.text, words.text); } }
+                    Soft { horizontal-stretch: 1; text: root.state.note; vertical-alignment: center; }
+                    IconButton { size: 30px; glyph-size: 12px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 1); } }
+                }
+            }
+        }
+    }
+}
+
+component PhoneCard inherits StateCard {
+    // Başlangıçta hangi telefon: 0 seçilmedi, 1 Android, 2 iPhone.
+    property <int> make;
+    if PanelData.phone-stage == 0 && root.make != 1: VerticalLayout {
+        vertical-stretch: 1;
+        alignment: center;
+        spacing: 9px;
+        Icon { text: "\u{E8EA}"; font-size: 32px; color: root.tint; }
+        Title { text: root.make == 0 ? @tr("Telefonunu bağla") : "iPhone"; font-size: 16px; horizontal-alignment: center; }
+        Soft { text: root.make == 0 ? @tr("Bildirimleri burada gör, dosya gönder, kaybolunca çaldır.") : @tr("iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."); wrap: word-wrap; horizontal-alignment: center; }
+        VerticalLayout {
+            spacing: 6px;
+            if root.make == 0: Chip { text: "Android"; filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { root.make = 1; } }
+            if root.make == 0: Chip { text: "iPhone"; filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { root.make = 2; } }
+            if root.make == 2: Chip { text: @tr("Bağlan"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 9); } }
+            if root.make == 2: Chip { text: @tr("Bluetooth sayfasını aç"); clicked => { PanelData.card-action(root.index, 8); } }
+            if root.make == 2: Chip { text: @tr("Geri"); clicked => { root.make = 0; } }
+        }
+        if root.make == 2 && root.state.note != "": Soft { text: root.state.note; wrap: word-wrap; horizontal-alignment: center; }
+    }
+    if PanelData.phone-stage == 0 && root.make == 1: VerticalLayout {
+        vertical-stretch: 1;
+        alignment: center;
+        spacing: 9px;
+        Icon { text: "\u{E8EA}"; font-size: 32px; color: root.tint; }
+        Title { text: "Android"; font-size: 16px; horizontal-alignment: center; }
+        Soft { text: @tr("Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."); wrap: word-wrap; horizontal-alignment: center; }
+        VerticalLayout {
+            spacing: 6px;
+            Chip { text: @tr("Telefonu ara"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 0); } }
+            Chip { text: @tr("Uygulamayı bul"); clicked => { PanelData.card-action(root.index, 6); } }
+            Chip { text: @tr("Geri"); clicked => { root.make = 0; } }
+        }
+        if root.state.note != "": Soft { text: root.state.note; wrap: word-wrap; horizontal-alignment: center; }
+    }
+    if PanelData.phone-stage == 1: HorizontalLayout {
+        height: 28px;
+        Title { horizontal-stretch: 1; text: @tr("Telefon aranıyor"); }
+        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E711}"; tint: Theme.muted; clicked => { PanelData.card-action(root.index, 7); } }
+    }
+    if PanelData.phone-stage == 1: Soft { text: root.state.note != "" ? root.state.note : @tr("Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."); wrap: word-wrap; }
+    if PanelData.phone-stage == 1: Lines { vertical-stretch: 1; card: root.index; lines: root.state.lines; tint: root.tint; }
+    if PanelData.phone-stage == 2 || PanelData.phone-stage == 3: VerticalLayout {
+        vertical-stretch: 1;
+        alignment: center;
+        spacing: 9px;
+        Title { text: root.state.title; font-size: 16px; horizontal-alignment: center; }
+        Text { text: root.state.big; color: root.tint; font-family: Theme.display; font-size: 28px; font-weight: 700; horizontal-alignment: center; letter-spacing: 3px; }
+        Soft { text: PanelData.phone-stage == 2 ? @tr("Telefonda da bu kod yazıyorsa orada kabul et") : @tr("Telefonda da bu kod yazıyorsa kabul et"); wrap: word-wrap; horizontal-alignment: center; }
+        VerticalLayout {
+            spacing: 6px;
+            if PanelData.phone-stage == 3: Chip { text: @tr("Kabul et"); filled: true; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, 1); } }
+            Chip { text: @tr("Vazgeç"); clicked => { PanelData.card-action(root.index, 2); } }
+        }
+    }
+    if PanelData.phone-stage == 4: HorizontalLayout {
+        height: 34px;
+        spacing: 10px;
+        Rectangle {
+            width: 34px;
+            border-radius: 11px;
+            background: root.tint.with-alpha(root.state.warn ? 24% : 10%);
+            Icon { text: "\u{E8EA}"; font-size: 16px; color: root.state.warn ? root.tint : Theme.muted; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Title { text: root.state.title; height: 18px; overflow: elide; }
+            Soft { text: root.state.sub; }
+        }
+        IconButton { size: 28px; glyph-size: 12px; glyph: "\u{E711}"; label: @tr("Eşleşmeyi kaldır"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 5); } }
+    }
+    if PanelData.phone-stage == 4 && !PanelData.phone-files: VerticalLayout {
+        spacing: 6px;
+        Soft { text: @tr("Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."); wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 6px;
+            Chip { text: @tr("Bağla"); clicked => { PanelData.card-action(root.index, 0); } }
+            Chip { text: @tr("Uygulamayı bul"); clicked => { PanelData.card-action(root.index, 10); } }
+        }
+    }
+    if PanelData.phone-stage == 4 && PanelData.phone-files: HorizontalLayout {
+        spacing: 8px;
+        opacity: root.state.warn ? 1 : 0.5;
+        Act { horizontal-stretch: 1; tint: root.tint; glyph: "\u{EA8F}"; text: @tr("Telefonu çaldır"); clicked => { PanelData.card-action(root.index, 3); } }
+        Act { horizontal-stretch: 1; tint: root.tint; glyph: "\u{E898}"; text: @tr("Dosya gönder"); clicked => { PanelData.card-action(root.index, 4); } }
+    }
+    if PanelData.phone-stage == 4: Lines {
+        vertical-stretch: 1;
+        card: root.index;
+        lines: root.state.lines;
+        tint: root.tint;
+        if root.state.lines.length == 0: Soft { text: root.state.warn ? @tr("Telefonda bildirim yok") : PanelData.phone-files ? @tr("Telefonda KDE Connect'i aç, kendiliğinden bağlanır") : @tr("iPhone yakına gelince kendiliğinden bağlanır"); font-size: 12px; width: parent.width; horizontal-alignment: center; wrap: word-wrap; }
+    }
+    if PanelData.phone-stage == 4 && PanelData.phone-answer != "": Answer { index: root.index; tint: root.tint; on-tint: root.on-tint; }
+    if PanelData.phone-stage == 4 && PanelData.phone-answer == "" && root.state.note != "": Soft { text: root.state.note; horizontal-alignment: center; }
+}
+
+component InboxCard inherits StateCard {
+    HorizontalLayout {
+        height: 34px;
+        spacing: 3px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Title { text: root.state.title; height: 19px; font-size: 15px; overflow: elide; }
+            Soft { text: root.state.sub == "" ? @tr("Her şeye baktın") : root.state.sub; }
+        }
+        IconButton { size: 30px; glyph-size: 13px; glyph: "\u{E715}"; label: @tr("Posta"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 13); } }
+        IconButton { size: 30px; glyph-size: 13px; glyph: "\u{E713}"; label: @tr("Bildirim ayarları"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 12); } }
+        IconButton { size: 30px; glyph-size: 13px; glyph: "\u{E708}"; label: @tr("Rahatsız etme"); tint: PanelData.inbox-quiet ? root.tint : Theme.muted; clicked => { PanelData.card-action(root.index, 11); } }
+        IconButton { size: 30px; glyph-size: 13px; glyph: "\u{E74D}"; label: @tr("Hepsini temizle"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 10); } }
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 5px;
+        for name[i] in [@tr("Hepsi"), @tr("Bilgisayar"), @tr("Telefon"), @tr("Posta")]: Chip { height: 26px; text: name; filled: PanelData.inbox-filter == i; accent: root.tint; on-accent: root.on-tint; clicked => { PanelData.card-action(root.index, i); } }
+    }
+    Rectangle {
+        vertical-stretch: 1;
+        clip: true;
+        if PanelData.inbox.length == 0: VerticalLayout {
+            alignment: center;
+            spacing: 8px;
+            Icon { text: "\u{E91C}"; font-size: 28px; color: root.tint; }
+            Soft { text: root.state.note != "" ? root.state.note : @tr("Bildirim yok"); font-size: 12px; horizontal-alignment: center; }
+            if root.state.note != "": HorizontalLayout { alignment: center; Chip { text: @tr("İzin sayfasını aç"); clicked => { PanelData.card-action(root.index, 14); } } }
+        }
+        flick := Flickable {
+            interactive: false;
+            content-height: max(self.height, list.preferred-height);
+            list := VerticalLayout {
+                alignment: start;
+                spacing: 6px;
+                for item[i] in PanelData.inbox: Rectangle {
+                    property <color> tone: Theme.tint(item.hue);
+                    accessible-role: button;
+                    accessible-label: item.app + " " + item.title;
+                    accessible-description: item.text;
+                    accessible-action-default => { row.clicked(); }
+                    border-radius: 15px;
+                    background: tone.with-alpha((Theme.light ? 14% : 11%) + (row.has-hover || item.open ? 8% : 0%));
+                    animate background { duration: 120ms; }
+                    row := TouchArea { clicked => { PanelData.line-clicked(root.index, i); } }
+                    HorizontalLayout {
+                        padding: 9px;
+                        padding-right: 12px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 34px;
+                                height: 34px;
+                                border-radius: 10px;
+                                background: item.icon.width > 0 ? transparent : tone.with-alpha(22%);
+                                if item.icon.width > 0: Image { width: 26px; height: 26px; source: item.icon; image-rendering: smooth; }
+                                if item.icon.width == 0: Icon { text: item.glyph; font-size: 15px; color: tone; }
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 1px;
+                            HorizontalLayout {
+                                spacing: 5px;
+                                if item.phone: Icon { text: "\u{E8EA}"; font-size: 9px; color: Theme.muted; }
+                                Text { horizontal-stretch: 1; text: item.app; color: Theme.muted; font-size: 10px; font-weight: 600; overflow: elide; vertical-alignment: center; }
+                                Text { text: item.time; color: Theme.muted; font-size: 10px; vertical-alignment: center; }
+                            }
+                            if item.title != "": Text { text: item.title; color: Theme.text; font-size: 12px; font-weight: 700; overflow: elide; }
+                            if item.text != "": Text { text: item.text; color: Theme.text.with-alpha(80%); font-size: 11px; wrap: word-wrap; max-height: 30px; overflow: elide; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            width: 22px;
+                            IconButton { size: 22px; glyph-size: 9px; glyph: "\u{E711}"; label: @tr("Bildirimi kaldır"); tint: Theme.muted; clicked => { PanelData.card-action(root.index, 100 + i); } }
+                        }
+                    }
+                }
+            }
+        }
+        Trail { x: parent.width - 3px; view: flick.height; full: flick.content-height; at: flick.content-y; }
+    }
+    if PanelData.phone-answer != "": Answer { index: root.index; tint: root.tint; on-tint: root.on-tint; }
+}
+
 // Türüne göre kartın içeriği.
 export component CardBody inherits Rectangle {
     in property <CardKind> kind;
     in property <int> index;
     in property <float> hue;
     in property <string> name;
+    // Kart tek başına ve açık.
+    in property <bool> eager;
+    if root.kind == CardKind.calculator: CalculatorCard { index: root.index; hue: root.hue; name: root.name; eager: root.eager; }
     if root.kind == CardKind.clock: ClockCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.sun: SunCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.moon: MoonCard { index: root.index; hue: root.hue; name: root.name; }
@@ -1193,7 +2170,11 @@ export component CardBody inherits Rectangle {
     if root.kind == CardKind.air: GaugeCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.pomodoro || root.kind == CardKind.timer || root.kind == CardKind.alarm || root.kind == CardKind.workend
         || root.kind == CardKind.break || root.kind == CardKind.counter || root.kind == CardKind.stopwatch: DialCard { index: root.index; hue: root.hue; name: root.name; }
-    if root.kind == CardKind.habits || root.kind == CardKind.profiles || root.kind == CardKind.scenes || root.kind == CardKind.shelf || root.kind == CardKind.snippets: KeepCard { index: root.index; hue: root.hue; name: root.name; drags: root.kind == CardKind.shelf; boxes: root.kind == CardKind.habits; }
+    if root.kind == CardKind.habits || root.kind == CardKind.profiles || root.kind == CardKind.shelf || root.kind == CardKind.snippets: KeepCard { index: root.index; hue: root.hue; name: root.name; drags: root.kind == CardKind.shelf; boxes: root.kind == CardKind.habits; }
+    if root.kind == CardKind.scenes: ScenesCard { index: root.index; hue: root.hue; name: root.name; }
+    if root.kind == CardKind.mail: MailCard { index: root.index; hue: root.hue; name: root.name; }
+    if root.kind == CardKind.phone: PhoneCard { index: root.index; hue: root.hue; name: root.name; }
+    if root.kind == CardKind.inbox: InboxCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.notes: NotesCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.water: WaterCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.system: SystemCard { index: root.index; hue: root.hue; name: root.name; }

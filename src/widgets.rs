@@ -159,7 +159,7 @@ kinds! {
     Break Ring 3 165 (Break) "\u{EC32}" "Mola" "Aralıksız çalışma süren, dolunca haber verir. Tıkla süreyi ayarla.";
     ScreenTime Tile 3 295 (Break) "\u{E7F4}" "Ekran süresi" "Bugün bilgisayar başında geçen süre.";
     Copied Tile 3 190 () "\u{E8C8}" "Son kopyalanan" "Panodaki yazı. Yalnızca bellekte tutulur, tıklayınca geçmiş açılır.";
-    Note Tile 3 100 (Notes) "\u{E70B}" "Not" "Not defterin. Tıkla, yaz, kendiliğinden kaydolur.";
+    Note Tile 3 100 (Notes) "\u{E70B}" "Not" "Not defterin. Tıkla, notların renkleriyle açılsın.";
     Water Tile 3 230 (Water) "\u{EB42}" "Su" "İçtiğin bardaklar. Orta tuşla ekle, tıkla hedefini ayarla.";
     Counter Tile 3 315 (Counter) "\u{E8EF}" "Sayaç" "Tekerlekle veya orta tuşla say, tıkla ayarla.";
     Greeting Tile 3 350 (Calendar) "\u{E76E}" "Selamlama" "Saate göre kısa bir selam.";
@@ -225,12 +225,14 @@ kinds! {
     Controls Controls 8 340 (Music) "\u{E768}" "Müzik düğmeleri" "Önceki, duraklat, sonraki.";
 
     Settings Button 9 -1 () "\u{E713}" "Ayarlar" "Windows ayarlarını açar.";
-    Notifications Button 9 30 () "\u{E91C}" "Bildirimler" "Windows'un bildirim merkezini açar.";
+    Notifications Button 9 30 (Inbox) "\u{E91C}" "Bildirimler" "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde.";
+    Mail Button 9 215 (Mail) "\u{E715}" "Posta" "Gelen kutun: oku, cevapla, yeni posta yaz.";
+    Phone Button 9 150 (Phone) "\u{E8EA}" "Telefon" "Mesajlara cevap yaz, telefonu çaldır, dosya gönder.";
     Lock Button 9 45 () "\u{E72E}" "Kilitle" "Bilgisayarı kilitler.";
     Snip Button 9 195 () "\u{E8C6}" "Ekran alıntısı" "Seçtiğin alanın görüntüsünü alır.";
-    Calculator Button 9 220 () "\u{E8EF}" "Hesap makinesi" "Hesap Makinesi'ni açar.";
+    Calculator Button 9 220 (Calculator) "\u{E8EF}" "Hesap makinesi" "Barın üstünde açılan hızlı hesap makinesi.";
     Clipboard Button 9 180 () "\u{E77F}" "Pano geçmişi" "Kopyaladıklarının listesini açar.";
-    Emoji Button 9 95 () "\u{E76E}" "Emoji" "Emoji penceresini açar.";
+    Emoji Button 9 95 () "\u{E76E}" "Emoji" "Emoji, GIF ve sembol penceresini açar.";
     Password Button 9 155 () "\u{E8D7}" "Şifre üret" "16 harfli rastgele bir şifreyi panoya koyar.";
     Dice Tile 9 15 () "\u{F158}" "Zar" "Tıklayınca zar atar.";
     Coin Tile 9 80 () "\u{E8C7}" "Yazı tura" "Tıklayınca para atar.";
@@ -238,7 +240,7 @@ kinds! {
     Fox Fox 9 25 () "\u{E76E}" "Tilki" "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur.";
 
     Profiles Tile 9 285 (Profiles) "\u{E748}" "Profiller" "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç.";
-    Scenes Button 9 205 (Scenes) "\u{E90D}" "Pencere düzenleri" "Pencerelerin yerini sakla, tek tıkla geri getir.";
+    Scenes Button 9 205 (Scenes) "\u{E90D}" "Pencere düzenleri" "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin.";
     Shelf Tile 9 35 (Shelf) "\u{E7B8}" "Dosya rafı" "Dosyaları bara bırak, burada beklesinler. Sonra istediğin yere sürükle.";
     Snippets Button 9 135 (Snippets) "\u{E7BC}" "Hazır metinler" "Sık yazdığın metinler. Tıklayınca yazdığın yere yapışır.";
     Picker Tile 9 340 () "\u{EF3C}" "Renk seçici" "Ekrandaki bir rengin kodunu kopyalar.";
@@ -259,7 +261,7 @@ cards! {
     Timer "\u{E916}" 35 1 "Zamanlayıcı";
     Pomodoro "\u{E7BE}" 20 1 "Pomodoro";
     Habits "\u{E8FB}" 145 1 "Alışkanlıklar";
-    Notes "\u{E70B}" 100 1 "Not";
+    Notes "\u{E70B}" 100 2 "Notlar";
     Water "\u{EB42}" 230 1 "Su";
     System "\u{E9D9}" 165 1 "Sistem";
     Processes "\u{E7B8}" 120 1 "Bellek kullananlar";
@@ -280,12 +282,16 @@ cards! {
     Stopwatch "\u{E916}" 45 1 "Kronometre";
     Agenda "\u{E787}" 12 2 "Ajanda";
     Profiles "\u{E748}" 285 1 "Profiller";
-    Scenes "\u{E90D}" 205 1 "Pencere düzenleri";
+    Scenes "\u{E90D}" 205 2 "Pencere düzenleri";
     Shelf "\u{E7B8}" 35 1 "Dosya rafı";
     Snippets "\u{E7BC}" 135 1 "Hazır metinler";
     Gifts "\u{E7FC}" 200 1 "Bedava oyunlar";
     Deals "\u{E8EC}" 100 2 "Steam indirimleri";
     Usage "\u{E916}" 275 1 "Uygulama süreleri";
+    Calculator "\u{E8EF}" 220 1 "Hesap makinesi";
+    Inbox "\u{E91C}" 30 2 "Bildirimler";
+    Mail "\u{E715}" 215 2 "Posta";
+    Phone "\u{E8EA}" 150 1 "Telefon";
 }
 
 #[cfg(test)]

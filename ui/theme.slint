@@ -84,6 +84,8 @@ export global Theme {
     // Vurgu renginden hafif bir iz taşıyan zemin; hızlı ayarlar gibi geniş yüzeyler için.
     out property <brush> wash: root.glass ? @linear-gradient(165deg, root.accent.with-alpha(10%) 0%, transparent 100%)
         : @linear-gradient(165deg, root.panel.mix(root.accent, 91%) 0%, root.panel 100%);
+    // Camda da saydam olmayan zemin; üst üste binen küçük resimler için.
+    out property <color> ground-solid: root.panel;
     // Bir pencerenin en alttaki düz zemini; camda yerini `Glass` tutar.
     out property <color> ground: root.glass ? transparent : root.panel;
 }
@@ -413,13 +415,15 @@ export component Chip inherits Rectangle {
     min-width: label.preferred-width + 26px;
     height: 30px;
     border-radius: 15px;
-    opacity: root.enabled ? 1 : 0.4;
-    background: root.filled ? (touch.has-hover ? root.accent.brighter(10%) : root.accent)
+    opacity: root.enabled ? 1 : 0.6;
+    // Kapalı düğme rengini bırakır, yoksa üstündeki koyu yazı okunmaz.
+    property <bool> bright: root.filled && root.enabled;
+    background: root.bright ? (touch.has-hover ? root.accent.brighter(10%) : root.accent)
         : touch.has-hover ? Theme.hover : Theme.pill;
     animate background { duration: 120ms; }
     label := Text {
         text: root.text;
-        color: root.filled ? root.on-accent : Theme.text;
+        color: root.bright ? root.on-accent : Theme.text;
         font-size: 12px;
         font-weight: 600;
     }

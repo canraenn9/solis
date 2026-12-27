@@ -18,6 +18,74 @@ pub fn evaluate(text: &str) -> Option<String> {
     (parser.at == tokens.len() && value.is_finite()).then(|| show(value))
 }
 
+/// Hesap makinesi kartının tuşları, karttaki sırasıyla: silme `<`, temizleme `C`.
+const KEYS: &str = "789/456*123-0,<+C()%=";
+
+/// Barın kendi hesap makinesi: yazılan işlem ve bir önceki sonuç.
+#[derive(Default)]
+pub struct Desk {
+    text: String,
+    last: String,
+    /// Az önce `=` ile bitti; yeni sayı baştan başlar, işlem işareti sonuçla sürer.
+    done: bool,
+}
+
+impl Desk {
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub fn last(&self) -> &str {
+        &self.last
+    }
+
+    /// İşlem yarım değilse o anki sonucu.
+    pub fn result(&self) -> Option<String> {
+        evaluate(&self.text)
+    }
+
+    pub fn write(&mut self, text: &str) {
+        self.text = text.chars().take(80).collect();
+        self.done = false;
+    }
+
+    pub fn press(&mut self, key: usize) {
+        let Some(key) = KEYS.chars().nth(key) else { return };
+        let done = std::mem::take(&mut self.done);
+        match key {
+            'C' if self.text.is_empty() => self.last.clear(),
+            'C' => self.text.clear(),
+            '<' => _ = self.text.pop(),
+            '=' => {
+                if let Some(result) = self.result() {
+                    self.last = format!("{} =", self.text);
+                    self.text = result;
+                    self.done = true;
+                }
+            }
+            _ => {
+                if done && (key.is_ascii_digit() || matches!(key, ',' | '(')) {
+                    self.text.clear();
+                }
+                let key = match key {
+                    '/' => '÷',
+                    '*' => '×',
+                    ',' => crate::lang::separators().1,
+                    _ => key,
+                };
+                // Arka arkaya iki işlem yazılmaz, sonuncusu geçer.
+                let sign = |c: char| matches!(c, '÷' | '×' | '+' | '-');
+                if sign(key) && self.text.ends_with(sign) {
+                    self.text.pop();
+                }
+                if self.text.chars().count() < 80 {
+                    self.text.push(key);
+                }
+            }
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Token {
     Number(f64),
@@ -232,6 +300,23 @@ mod tests {
         for text in ["", "42", "-5", "opera", "7-zip", "1/0", "2+", "c++", "(3", "wi-fi 6"] {
             assert_eq!(evaluate(text), None, "{text}");
         }
+    }
+
+    #[test]
+    fn the_desk_carries_the_result_on() {
+        let mut desk = Desk::default();
+        let press = |desk: &mut Desk, keys: &str| keys.chars().for_each(|k| desk.press(KEYS.find(k).unwrap()));
+        press(&mut desk, "12*+3");
+        assert_eq!((desk.text(), desk.result().as_deref()), ("12+3", Some("15")));
+        press(&mut desk, "=");
+        assert_eq!((desk.text(), desk.last()), ("15", "12+3 ="));
+        press(&mut desk, "*2=");
+        assert_eq!(desk.text(), "30");
+        // Sonuçtan sonra yazılan sayı yeni işlemdir.
+        press(&mut desk, "7<8");
+        assert_eq!(desk.text(), "8");
+        press(&mut desk, "C");
+        assert_eq!((desk.text(), desk.last()), ("", "15×2 ="));
     }
 
     #[test]

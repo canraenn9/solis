@@ -20,6 +20,7 @@ macro_rules! fit {
 mod lang;
 mod almanac;
 mod appbar;
+mod apple;
 mod appearance;
 mod apps;
 mod audio;
@@ -34,6 +35,14 @@ mod cards;
 mod catalog;
 mod capture;
 mod clips;
+mod emoji;
+mod gifs;
+mod inbox;
+mod link;
+mod mail;
+mod mime;
+mod tls;
+mod vault;
 mod clipboard;
 mod config;
 mod countdown;
@@ -67,6 +76,7 @@ mod mixer;
 mod monitors;
 mod network;
 mod news;
+mod notes;
 mod notice;
 mod packaged;
 mod palette;
@@ -104,6 +114,7 @@ mod watch;
 mod weather;
 mod welcome;
 mod widgets;
+mod when;
 mod wifi;
 
 use std::cell::{Cell, OnceCell, RefCell};
@@ -205,6 +216,9 @@ struct App {
     shelf: Shelf,
     snippets: Snippets,
     usage: usage::Usage,
+    mail: mail::Post,
+    link: link::Link,
+    inbox: inbox::Inbox,
     studio: StudioBox,
     tuck: Tuck,
     twins: Twins,
@@ -430,6 +444,9 @@ async fn setup(dir: PathBuf) -> Result<(), Box<dyn Error>> {
         shelf: Shelf::new(&dir),
         snippets: Snippets::new(&dir),
         usage: usage::Usage::new(&dir),
+        mail: mail::Post::new(&dir),
+        link: link::Link::new(&dir),
+        inbox: inbox::Inbox::default(),
         studio,
         tuck: Tuck::default(),
         twins: Twins::default(),
@@ -456,6 +473,8 @@ async fn setup(dir: PathBuf) -> Result<(), Box<dyn Error>> {
         app.update_colors();
         app.show_bar()?;
         app.board.refresh();
+        app.mail.start();
+        app.link.start(app);
         app.tuck.sync(app);
         app.twins.sync(app);
         if let Some(welcome) = app.welcome.borrow().as_ref() {
@@ -548,6 +567,13 @@ fn connect(data: &Data) {
             }
         });
     });
+    data.on_app_scrolled(|row, by| {
+        with_app(|app| {
+            if let Some(hwnd) = app.apps.hwnd(row as usize) {
+                app.mixer.nudge_app(app, hwnd, by as f32 * 0.04);
+            }
+        });
+    });
     data.on_app_drag(|on| {
         with_app(|app| {
             app.hide_tooltip();
@@ -604,6 +630,7 @@ impl App {
         }
         self.board.reload();
         self.tiles.reload(self);
+        self.tiles.notes.reload();
         self.tiles.update_note();
         self.cards.refresh_only(self, &[widgets::Card::Notes]);
         self.island.reload_todos();
@@ -959,9 +986,26 @@ impl App {
 
     /// Tekerlekle değişen ses ya da parlaklık, farenin altındaki widget'ın yanında.
     fn show_level(&self, glyph: &str, level: f32) {
+        self.show_level_at(glyph, level, self.tiles.center.get());
+    }
+
+    /// Simgesinin üstünde tekerlek çevrilen uygulamanın sesi; `None` ise sesi yok.
+    fn show_app_level(&self, level: Option<(&str, f32)>) {
+        self.hide_tooltip();
+        let center = self.here().hover_center.get();
+        match level {
+            Some((glyph, level)) => self.show_level_at(glyph, level, center),
+            None => {
+                self.show_label(tr("Bu uygulama ses çıkarmıyor").into(), center);
+                self.tooltip_timer.start(TimerMode::SingleShot, LEVEL_SHOWN, || _ = with_app(App::hide_tooltip));
+            }
+        }
+    }
+
+    fn show_level_at(&self, glyph: &str, level: f32, center: f32) {
         self.tooltip.set_glyph(glyph.into());
         self.tooltip.set_level(level);
-        self.show_label(trf!("%{}", format_args!("{:.0}", level * 100.0)).into(), self.tiles.center.get());
+        self.show_label(trf!("%{}", format_args!("{:.0}", level * 100.0)).into(), center);
         self.tooltip_timer.start(TimerMode::SingleShot, LEVEL_SHOWN, || {
             with_app(App::hide_tooltip);
         });
@@ -1138,6 +1182,11 @@ fn on_key(action: keys::Action) {
             app.twins.sit_by_pointer(app);
             app.clips.toggle(app);
         }
+        keys::Action::Emoji => {
+            app.tuck.reveal(app);
+            app.twins.sit_by_pointer(app);
+            app.clips.toggle_emoji(app);
+        }
         keys::Action::App(row) => match app.apps.folder(row) {
             Some(folder) => {
                 app.close_popups();
@@ -1210,6 +1259,7 @@ fn on_event(event: Event) {
         Event::Pressed => {
             app.twins.sit(app, None);
             app.pressed();
+            app.board.press(app);
         }
         Event::Released => app.released(),
         Event::Pointer => {

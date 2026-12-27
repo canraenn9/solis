@@ -62,7 +62,8 @@ Made for Windows 11 (64-bit).
 
 ### What it changes on your PC
 
-- `%USERPROFILE%\.solis`: your settings, to-dos and pinned clipboard items (encrypted). If Solis starts with the computer, a copy of the program also goes into its `bin` folder, so you can delete the downloaded file.
+- `%USERPROFILE%\.solis`: your settings, to-dos, notes, window layouts and pinned clipboard items (encrypted). If Solis starts with the computer, a copy of the program also goes into its `bin` folder, so you can delete the downloaded file.
+- Windows Credential Manager, only if you use them: your mail app password and GIF key, under names starting with `Solis/`. If you pair an Android phone, the pairing key named `Solis telefon` sits in your Windows key store.
 - `%TEMP%\Solis`: temporary copies of the screenshots you take with Solis.
 - If **Start with the computer** is on: one scheduled task and one startup entry in the registry, both named Solis.
 - While Solis runs, the Windows taskbar is hidden. It comes back when Solis closes, even after a crash.
@@ -71,10 +72,12 @@ It needs no administrator rights and installs no driver or service. Windows sett
 
 ## Uninstall
 
-1. Right-click the bar, choose **Edit the bar**, open **Behavior** and turn off **Start with the computer**. This removes the task and the startup entry.
+1. If you use mail or a phone, sign out on the mail card and remove the pairing on the phone card. Then right-click the bar, choose **Edit the bar**, open **Behavior** and turn off **Start with the computer**. This removes the task and the startup entry.
 2. Right-click the bar and choose **Quit Solis**. The Windows taskbar comes back.
 3. Delete the `%USERPROFILE%\.solis` folder (paste the path into File Explorer). Your Solis settings go with it.
 4. Delete the downloaded **solis.exe** and, if it exists, the `%TEMP%\Solis` folder.
+
+If you had paired an Android phone, this removes the leftover pairing key: `certutil -user -csp "Microsoft Software Key Storage Provider" -delkey "Solis telefon"`
 
 Do step 1 before deleting the folder, otherwise the startup entries stay behind.
 
@@ -89,6 +92,10 @@ Solis has no server, no account and no telemetry. It collects nothing. Widgets t
 | Prices | Yahoo Finance | the symbol you look at |
 | Game deals | epicgames.com, steampowered.com | your country and language |
 | Latency | 1.1.1.1 | a ping |
+| Mail | your own mail provider | your address and app password, over an encrypted connection |
+| Phone (Android) | your phone, inside your own network | replies, files and the ring command, encrypted; works with the KDE Connect app |
+| Phone (iPhone) | your phone, over Bluetooth | nothing; it only reads the notifications you allow |
+| GIFs in Win+V | api.klipy.com, only after you add your own free key | your key, the words you search and your language |
 | Updates | github.com | only when you press Check |
 
 ## Build it yourself

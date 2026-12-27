@@ -14,9 +14,10 @@ use windows::core::w;
 use crate::lang::tr;
 use crate::audio::{Audio, Device, Level};
 use crate::brightness::Brightness;
-use crate::layout::Switch;
+use crate::layout::{KEYS, Switch};
 use crate::network::{Network, Radio, Status};
-use crate::{App, Data, Quick, QuickRow, QuickTile, cards, keys, launch, menu, popup, registry, screen, with_app};
+use crate::widgets::Kind;
+use crate::{App, Data, Quick, QuickKey, QuickRow, QuickTile, cards, keys, launch, menu, popup, registry, screen, with_app};
 
 const WIDTH: f32 = 364.0;
 const HEIGHT: f32 = 620.0;
@@ -172,6 +173,18 @@ impl QuickBox {
         ui.on_mute_microphone(|| call(|q, _| q.audio.toggle_mute(Device::Microphone)));
         ui.on_set_brightness(|to| call(|q, app| q.set_brightness(app, to)));
         ui.on_tile_clicked(|row| call(|q, app| q.tile_clicked(app, row as usize)));
+        ui.on_key_clicked(|row| {
+            // Kart açılırken bu panel kapanır; tuş kendi tıklamasının içinde silinmesin.
+            crate::on_app(move |app| {
+                let Some(kind) = app.quick.keys(app).get(row as usize).copied() else { return };
+                if app.quick.ui.get_editing() {
+                    return app.board.toggle_key(kind);
+                }
+                if let Some(result) = app.tiles.key(app, kind) {
+                    app.quick.ui.set_key_note(result.into());
+                }
+            });
+        });
         ui.on_tile_expanded(|row| {
             call(|q, app| {
                 if let Some(page) = q.shown(app).get(row as usize).and_then(|s| info(*s).page) {
@@ -254,6 +267,16 @@ impl QuickBox {
     /// Kutular: düzenlerken hepsi, yoksa seçilenler.
     fn shown(&self, app: &App) -> Vec<Switch> {
         if self.ui.get_editing() { Switch::ALL.to_vec() } else { app.board.switches() }
+    }
+
+    /// İkinci sayfadaki tuşlar: düzenlerken hepsi, yoksa seçilenler.
+    fn keys(&self, app: &App) -> Vec<Kind> {
+        let mut keys = app.board.keys();
+        keys.retain(|k| KEYS.contains(k));
+        if self.ui.get_editing() {
+            keys.extend(KEYS.iter().filter(|k| !app.board.keys().contains(k)));
+        }
+        keys
     }
 
     fn tile_clicked(&self, app: &App, row: usize) {
@@ -377,6 +400,17 @@ impl QuickBox {
             self.ui.set_tiles(crate::cards::keep(&self.ui.get_tiles(), ModelRc::new(VecModel::from(tiles.clone()))));
             self.tiles.replace(tiles);
         }
+
+        let chosen = app.board.keys();
+        let keys = self
+            .keys(app)
+            .into_iter()
+            .map(|kind| {
+                let info = kind.info();
+                QuickKey { glyph: info.glyph.into(), name: info.title.into(), hue: info.hue, chosen: chosen.contains(&kind) }
+            })
+            .collect();
+        self.ui.set_keys(cards::keep(&self.ui.get_keys(), cards::list(keys)));
 
         let page = self.page.get();
         let status = self.status();
@@ -564,6 +598,8 @@ impl QuickBox {
         self.page.set(None);
         self.ui.set_page_mixes(false);
         self.ui.set_editing(false);
+        self.ui.set_side(0);
+        self.ui.set_key_note("".into());
         let spot = app.beside(center, fit!(app, self.ui, (WIDTH, HEIGHT), GAP), GAP);
         self.ui.set_at_top(spot.from_top);
         popup::place(self.hwnd, spot.x, spot.y);
@@ -679,6 +715,7 @@ impl QuickBox {
         let old = self.status.replace(status.clone());
         if (old.name, old.online, old.wireless) != (status.name, status.online, status.wireless) {
             app.facts.network_changed(app);
+            app.link.network_changed();
         }
         // Sayfa açıkken Wi-Fi açıldıysa ağlar kendiliğinden aransın.
         if old.wifi != Some(true) && status.wifi == Some(true) && self.ui.get_open() && self.page.get() == Some(Page::Network) {

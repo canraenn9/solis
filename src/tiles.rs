@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
-use std::{fs, io};
+use std::io;
 
 use serde::{Deserialize, Serialize};
 use slint::{Global, Image, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -174,9 +174,9 @@ pub struct Tiles {
     tray_live: RefCell<Vec<trayhost::Live>>,
     tray_click: Cell<Option<(usize, Instant)>>,
     file: PathBuf,
-    note_file: PathBuf,
-    /// Notun son okunan hali.
-    note_text: RefCell<String>,
+    pub notes: crate::notes::Notes,
+    /// Hatırlatmalara en son bakılan dakika.
+    reminded: Cell<i64>,
     saved: RefCell<Saved>,
     /// Dosyanın son bilinen hali: elle değiştirildiği buradan anlaşılır.
     on_disk: RefCell<String>,
@@ -200,6 +200,11 @@ pub struct Tiles {
 
 fn tile(glyph: &str, text: impl Into<slint::SharedString>) -> Tile {
     Tile { glyph: glyph.into(), text: text.into(), ..Default::default() }
+}
+
+/// Sıfırsa boş kalan sayı.
+fn some(count: usize) -> String {
+    if count == 0 { String::new() } else { count.to_string() }
 }
 
 fn ring(value: f32, text: String) -> Tile {
@@ -257,8 +262,8 @@ impl Tiles {
             tray_live: RefCell::default(),
             tray_click: Cell::default(),
             file,
-            note_file: dir.join("not.txt"),
-            note_text: RefCell::default(),
+            notes: crate::notes::Notes::new(&dir),
+            reminded: Cell::new(local_minutes()),
             saved: RefCell::new(saved),
             on_disk: RefCell::new(on_disk),
             locked: Cell::new(locked),
@@ -339,6 +344,9 @@ impl Tiles {
             self.update_note();
             self.show_profile(app);
             self.show_shelf(app);
+            self.show_mail(app);
+            self.show_phone(app);
+            app.inbox.sync(app);
             app.island.show_weather(app);
             if tray_changed {
                 self.sync_tray(app);
@@ -396,6 +404,7 @@ impl Tiles {
             self.reload(app);
         }
         self.check_alarm(app, stamp);
+        self.check_reminders(app, stamp);
         self.update_agenda(app);
         // Kimse bakmıyorken ne ölçülür ne de internete sorulur; uyanınca bu işlev bir kez daha çalışır.
         if !app.is_asleep() {
@@ -727,6 +736,29 @@ impl Tiles {
         }
     }
 
+    /// Saati gelen işler. Çanı kapatılan iş haber vermez.
+    fn check_reminders(&self, app: &App, now: i64) {
+        // Bilgisayar o saatte kapalıysa saatler sonra haber vermesin.
+        let since = self.reminded.replace(now).max(now - 30);
+        let due: Vec<(String, u32)> = app.island.with_todos(|todos| {
+            let at = |t: &crate::todos::Todo| Some(t.date()?.to_days() * DAY + t.minute()? as i64);
+            todos.items().iter().filter(|t| !t.done && !t.quiet && at(t).is_some_and(|m| m > since && m <= now)).filter_map(|t| Some((t.text.clone(), t.minute()?))).collect()
+        });
+        let Some((_, minute)) = due.first() else { return };
+        unsafe {
+            let _ = PlaySoundW(w!("Notification.Reminder"), None, SND_ALIAS | SND_ASYNC);
+        }
+        app.notice.show(app, crate::notice::News {
+            glyph: "\u{EA8F}",
+            detail: hm(*minute),
+            name: due.iter().map(|(text, _)| text.as_str()).collect::<Vec<_>>().join(", "),
+            hue: 12.0,
+            action: Some((tr("Tamam"), |_| {})),
+            stay: true,
+            ..Default::default()
+        });
+    }
+
     /// Kalan oran, yazı, çalışıyor mu, molada mı.
     pub fn pomodoro_state(&self) -> (f32, String, bool, bool) {
         let now = Instant::now();
@@ -956,26 +988,7 @@ impl Tiles {
     }
 
     pub fn update_note(&self) {
-        let text = self.note();
-        let line = text.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or(tr("Not ekle")).to_owned();
-        self.set(Kind::Note, tile("\u{E70B}", line));
-    }
-
-    pub fn note(&self) -> String {
-        match fs::read_to_string(&self.note_file) {
-            Ok(text) => _ = self.note_text.replace(text.replace("\r\n", "\n")),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => _ = self.note_text.take(),
-            // Dosya o an kilitliyse not boş görünüp boş kaydedilmesin.
-            Err(_) => {}
-        }
-        self.note_text.borrow().clone()
-    }
-
-    pub fn save_note(&self, text: &str) {
-        if let Err(e) = crate::config::write(&self.note_file, text) {
-            crate::log(&format!("not kaydedilemedi: {e}"));
-        }
-        self.update_note();
+        self.set(Kind::Note, tile("\u{E70B}", self.notes.first().unwrap_or(tr("Not ekle").into())));
     }
 
     fn update_city(&self) {
@@ -1224,6 +1237,19 @@ impl Tiles {
         self.set(Kind::Profiles, tile("\u{E748}", app.profiles.active().unwrap_or_default()));
     }
 
+    pub fn show_mail(&self, app: &App) {
+        self.set(Kind::Mail, tile("\u{E715}", some(app.mail.unread())));
+    }
+
+    pub fn show_phone(&self, app: &App) {
+        let charge = app.link.battery().map(|(charge, _)| trf!("%{}", charge)).unwrap_or_default();
+        self.set(Kind::Phone, tile("\u{E8EA}", charge));
+    }
+
+    pub fn show_inbox(&self, count: usize) {
+        self.set(Kind::Notifications, tile("\u{E91C}", some(count)));
+    }
+
     pub fn show_shelf(&self, app: &App) {
         let count = app.shelf.count();
         self.set(Kind::Shelf, tile("\u{E7B8}", if count == 0 { String::new() } else { count.to_string() }));
@@ -1247,13 +1273,9 @@ impl Tiles {
                 self.levels_changed(app);
             }
             Kind::Music => app.island.toggle_music(),
-            Kind::Desktop | Kind::TaskView | Kind::Notifications => {
+            Kind::Desktop | Kind::TaskView => {
                 app.make_way();
-                keys::shortcut(&[VK_LWIN, match kind {
-                    Kind::Desktop => VK_D,
-                    Kind::TaskView => VK_TAB,
-                    _ => VK_N,
-                }]);
+                keys::shortcut(&[VK_LWIN, if kind == Kind::Desktop { VK_D } else { VK_TAB }]);
             }
             // İkisi de seçileni klavyenin olduğu pencereye yazar.
             Kind::Clipboard | Kind::Copied => {
@@ -1263,6 +1285,7 @@ impl Tiles {
                 app.close_popups();
                 keys::shortcut(&[VK_LWIN, VK_V]);
             }
+            Kind::Emoji if app.bar.config().replace_clipboard => app.clips.toggle_emoji(app),
             Kind::Emoji => {
                 app.close_popups();
                 keys::shortcut(&[VK_LWIN, VK_OEM_PERIOD]);
@@ -1274,7 +1297,6 @@ impl Tiles {
             Kind::Screenshots => launch("shell:Screenshots"),
             Kind::WindowCount => app.switcher.open_sticky(app),
             Kind::Settings => launch("ms-settings:"),
-            Kind::Calculator => launch("calc.exe"),
             Kind::Recycle => launch("shell:RecycleBinFolder"),
             Kind::Lock => crate::lock(),
             Kind::Snip => launch("ms-screenclip:"),
@@ -1294,6 +1316,22 @@ impl Tiles {
             // Kendi işi olmayan her widget kendi kartını açar.
             _ => self.open_card(app, kind),
         }
+    }
+
+    /// Hızlı paneldeki tuş. Sonucu olan iş paneli kapatmaz, sonucu orada görünür.
+    pub fn key(&self, app: &App, kind: Kind) -> Option<String> {
+        let stays = matches!(kind, Kind::Dice | Kind::Coin | Kind::Decide | Kind::Password | Kind::DarkMode);
+        if !stays {
+            // Emoji ve hazır metin, panelden önceki pencereye yazar.
+            app.quick.close(true);
+            self.center.set(app.board.center_of(Kind::QuickPanel).unwrap_or_else(|| self.center.get()));
+        }
+        self.clicked(app, kind);
+        stays.then(|| match kind {
+            Kind::Password => tr("Kopyalandı").into(),
+            Kind::DarkMode => kind.info().title.into(),
+            _ => self.model.row_data(kind as usize).map(|t| t.text.to_string()).unwrap_or_default(),
+        })
     }
 
     /// Widget'ın kart açmadan yaptığı iş: orta tuşta ve sağ tık menüsünde.

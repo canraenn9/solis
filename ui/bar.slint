@@ -35,6 +35,8 @@ export component Bar inherits Window {
     in property <length> desktop-width: 0px;
     // Sürüklenen widget'ın sırası, yoksa -1.
     in property <int> dragged: -1;
+    // Basılı tutulup çekilmeye hazır widget, yoksa -1.
+    in property <int> ready: -1;
     // Sürüklenen widget bırakılınca buraya oturacak.
     in property <length> slot-x;
     in property <length> slot-width: 0px;
@@ -161,6 +163,7 @@ export component Bar inherits Window {
     for item[i] in root.widgets: WidgetHost {
         item: item;
         late: root.opened;
+        ready: root.ready == i;
         index: i;
         depth: root.depth;
         editing: root.editing;

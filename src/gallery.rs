@@ -258,11 +258,12 @@ fn state(card: Card) -> CardState {
         }
         Card::Agenda => {
             state.title = "25 Aralık Cuma".into();
+            state.big = "Aralık 2026".into();
             state.note = "3 iş kaldı".into();
             state.lines = rows(vec![
                 Line { warn: true, ..line("", "Raporu gönder", "Dün", "", -1.0) },
-                line("", "Toplantı", "", "14:30", 0.604),
-                line("", "Spor", "", "18:00", 0.75),
+                line("\u{EA8F}", "Toplantı", "", "14:30", 0.604),
+                line("\u{E7ED}", "Spor", "", "18:00", 0.75),
                 Line { on: true, ..line("", "Kahvaltı", "", "09:00", 0.375) },
             ]);
         }
@@ -303,7 +304,33 @@ fn state(card: Card) -> CardState {
             let used = [("Tarayıcı", "9 sa 5 dk", 1.0, icon(90, 160, 240)), ("Oyun", "6 sa 30 dk", 0.72, icon(240, 170, 60)), ("Kod düzenleyici", "4 sa 10 dk", 0.46, icon(120, 200, 130)), ("Müzik", "1 sa 55 dk", 0.21, icon(230, 90, 120))];
             state.lines = rows(used.map(|(name, time, share, icon)| Line { icon, ..line("", name, "", time, share) }).to_vec());
         }
-        Card::Notes => state.note = "Proje notları\n- tasarımı bitir\n- ölçümü yaz".into(),
+        Card::Mail => {
+            state.sub = "ornek@posta.com".into();
+            state.lines = rows(vec![
+                Line { on: true, ..line("", "Elif Demir", "Hafta sonu gezisi için küçük bir plan", "14:05", -1.0) },
+                Line { warn: true, ..line("", "Kütüphane", "Ayırttığın kitap geldi", "11:20", -1.0) },
+                line("", "Çok uzun adı olan bir gönderen", "Çok uzun bir konu satırı daha", "24 Ara", -1.0),
+            ]);
+        }
+        Card::Phone => {
+            state = CardState { title: "Telefonum".into(), sub: "%82".into(), big: "4F9A21C7".into(), warn: true, value: -1.0, ..Default::default() };
+            state.lines = rows(vec![Line { on: true, ..line("\u{E8BD}", "Elif", "Akşam geliyor musun?", "14:05", -1.0) }, line("\u{E8BD}", "Hava durumu", "Akşama yağmur var", "12:00", -1.0)]);
+        }
+        Card::Inbox => {
+            state.title = "27 Aralık Pazar".into();
+            state.sub = "4 bildirim".into();
+            state.note = "".into();
+        }
+        Card::Notes => {
+            state.note = "Proje notları\n- tasarımı bitir\n- ölçümü yaz".into();
+            state.sub = "Bugün · 41 harf".into();
+            state.warn = true;
+            state.lines = rows(vec![
+                Line { on: true, warn: true, value: "1/3".into(), ..line("", "Proje notları", "- tasarımı bitir", "", 3.0) },
+                line("", "Alışveriş", "süt, ekmek", "", 0.0),
+                line("", "Çok uzun başlığı olan bir not daha", "Dün", "", 4.0),
+            ]);
+        }
         Card::Sun => {
             state.big = "9 sa 12 dk".into();
             state.lines = rows(vec![line("\u{E706}", "Gün doğumu", "", "08:21", -1.0), line("\u{E708}", "Gün batımı", "", "17:33", -1.0)]);
@@ -321,6 +348,15 @@ fn state(card: Card) -> CardState {
 }
 
 fn panel_data(p: PanelData<'_>) {
+    p.set_note_books(list(vec![2, 0, 1, 0, 3, 0]));
+    p.set_note_items(list(vec![("Taslağı oku", true), ("Renkleri seç", false), ("Uzunca bir madde daha, satıra sığmayacak kadar uzun", false)].into_iter().map(|(text, done)| TodoItem { text: text.into(), done, ..Default::default() }).collect()));
+    let notice = |glyph: &str, app: &str, title: &str, text: &str, time: &str, hue: f32| crate::NoticeRow { glyph: glyph.into(), app: app.into(), title: title.into(), text: text.into(), time: time.into(), hue, ..Default::default() };
+    p.set_inbox(list(vec![
+        crate::NoticeRow { phone: true, reply: true, open: true, ..notice("\u{E8EA}", "Mesajlar", "Elif", "Akşam geliyor musun? Biletleri senin adına aldım, kapıda buluşuruz. Geç kalırsan haber ver lütfen, film sekizde başlıyor.", "14:05", 150.0) },
+        crate::NoticeRow { icon: icon(240, 170, 60), ..notice("", "Takvim", "Toplantı", "10 dakika sonra", "13:50", 40.0) },
+        notice("\u{E715}", "Posta", "Kütüphane", "Ayırttığın kitap geldi", "11:20", 215.0),
+        notice("\u{E7F4}", "Güncelleme", "Yeniden başlatma gerekiyor", "", "09:02", 300.0),
+    ]));
     p.set_weather_city("Ankara".into());
     p.set_weather_text("Parçalı bulutlu".into());
     p.set_weather_temperature("9°".into());
@@ -348,10 +384,29 @@ fn panel_data(p: PanelData<'_>) {
                 today: i == 24,
                 selected: i == 26,
                 marked: i == 10,
+                ..Default::default()
             })
             .collect(),
     ));
-    p.set_week(list((0..7).map(|i: i32| DayCell { number: (21 + i).to_string().into(), in_month: true, today: i == 4, selected: i == 4, marked: i % 3 == 1 }).collect()));
+    p.set_agenda_days(list((0..42).map(|i: i32| DayCell { number: ((i + 29) % 31 + 1).to_string().into(), in_month: (1..32).contains(&i), today: i == 27, selected: i == 25, marked: i % 5 == 0, count: [0, 2, 0, 1, 0, 0, 4][i as usize % 7] }).collect()));
+    p.set_note_color(3);
+    let slot = |x: f32, y: f32, width: f32, height: f32, name: &str| SlotItem { x, y, width, height, icon: if name.is_empty() { Image::default() } else { icon(90, 160, 240) }, name: name.into(), filled: !name.is_empty() };
+    p.set_scenes(list(
+        [("Ders", 2), ("Oyun", 3), ("İş", 3), ("Yayın düzeni uzun ad", 2)]
+            .iter()
+            .map(|(name, count)| SceneItem {
+                name: (*name).into(),
+                detail: format!("{count} pencere").into(),
+                editable: true,
+                slots: list(if *count == 2 { vec![slot(0.0, 0.0, 0.66, 1.0, "a"), slot(0.66, 0.0, 0.34, 1.0, "b")] } else { vec![slot(0.0, 0.0, 0.6, 1.0, "a"), slot(0.6, 0.0, 0.4, 0.5, "b"), slot(0.6, 0.5, 0.4, 0.5, "c")] }),
+            })
+            .collect(),
+    ));
+    p.set_scene_shapes(list((0..7).map(|_| SceneItem { slots: list(vec![slot(0.0, 0.0, 0.6, 1.0, ""), slot(0.6, 0.0, 0.4, 0.5, ""), slot(0.6, 0.5, 0.4, 0.5, "")]), ..Default::default() }).collect()));
+    p.set_scene_slots(list(vec![slot(0.0, 0.0, 0.6, 1.0, "Tarayıcı"), slot(0.6, 0.0, 0.4, 0.5, "Notlar"), slot(0.6, 0.5, 0.4, 0.5, "")]));
+    p.set_scene_active(2);
+    p.set_scene_alone(true);
+    p.set_scene_choices(list(["Tarayıcı", "Notlar", "Müzik", "Kod düzenleyici", "Çok uzun adlı bir uygulama"].iter().enumerate().map(|(i, name)| Line { icon: icon(240, 170, 60), on: i < 2, title: (*name).into(), ..Default::default() }).collect()));
     p.set_states(list(Card::ALL.iter().map(|c| state(*c)).collect()));
 }
 
@@ -485,37 +540,31 @@ fn gallery() {
         }
     }
 
-    for (page, cards) in Card::ALL.chunks(8).enumerate() {
+    for (page, cards) in Card::ALL.chunks(5).enumerate() {
         let panel = Panel::new().unwrap();
         tint(Theme::get(&panel));
         data(Data::get(&panel));
         panel_data(PanelData::get(&panel));
-        let (mut column, mut row) = (0, 0);
+        let places = crate::layout::grid(cards);
         let items = Card::ALL.iter().map(|card| {
             let info = card.info();
-            let shown = cards.contains(card);
-            if shown && column + info.span as i32 > 4 {
-                (column, row) = (0, row + 1);
-            }
-            let item = CardItem {
+            let place = cards.iter().position(|c| c == card).map(|i| places[i]);
+            let (column, row) = place.unwrap_or_default();
+            CardItem {
                 kind: info.kind,
                 name: info.title.into(),
                 glyph: info.glyph.into(),
                 hue: info.hue,
                 span: info.span as i32,
-                column,
-                row,
-                shown,
-            };
-            if shown {
-                column += info.span as i32;
+                column: column as i32,
+                row: row as i32,
+                shown: place.is_some(),
             }
-            item
         });
         panel.set_cards(list(items.collect()));
-        panel.set_rows(row + 1);
+        panel.set_rows(places.iter().map(|(_, row)| *row as i32 + 1).max().unwrap_or(1));
         panel.set_room(1100.0);
-        panel.set_anchor(488.0);
+        panel.set_anchor(350.0);
         panel.set_open(true);
         // Günün başka saatleri, müziksiz hali, dar panel ve düzenleme.
         let day = Data::get(&panel);
@@ -531,14 +580,59 @@ fn gallery() {
         day.set_night(night);
         day.set_media_active(media);
         day.set_greeting(greeting.into());
-        if page >= 4 {
-            panel.set_columns(if page == 4 { 3 } else { 2 });
-        }
-        panel.set_editing(page == 6);
-        shoot(&format!("panel{page}"), 976, 1100, || panel.show().unwrap());
+        panel.set_editing(page == 6 || page == 9);
+        shoot(&format!("panel{page}"), 700, 1100, || panel.show().unwrap());
         if page == 0 {
-            panel.set_wide(840.0);
-            shoot("kucuk-panel", 840, 1100, || panel.show().unwrap());
+            panel.set_wide(440.0);
+            shoot("kucuk-panel", 440, 1100, || panel.show().unwrap());
+        }
+    }
+
+    // Uygulama gibi kullanılan kartlar tek başına.
+    for card in [Card::Agenda, Card::Notes, Card::Calculator, Card::Scenes, Card::Mail, Card::Phone, Card::Inbox] {
+        let panel = Panel::new().unwrap();
+        tint(Theme::get(&panel));
+        data(Data::get(&panel));
+        panel_data(PanelData::get(&panel));
+        panel.set_cards(list(
+            Card::ALL
+                .iter()
+                .map(|c| CardItem { kind: c.info().kind, name: c.info().title.into(), glyph: c.info().glyph.into(), hue: c.info().hue, span: c.info().span as i32, column: 0, row: 0, shown: *c == card })
+                .collect(),
+        ));
+        panel.set_solo(card as i32);
+        panel.set_room(460.0);
+        panel.set_anchor(250.0);
+        panel.set_wide(500.0);
+        panel.set_open(true);
+        shoot(&format!("tek-{card:?}").to_lowercase(), 500, 460, || panel.show().unwrap());
+        if card == Card::Scenes {
+            PanelData::get(&panel).set_scene_draft(true);
+            shoot("tek-scenes2", 500, 460, || panel.show().unwrap());
+        }
+        let p = PanelData::get(&panel);
+        if card == Card::Mail {
+            for stage in 1..4 {
+                p.set_mail_stage(stage);
+                if stage == 2 {
+                    p.set_mail_letter(crate::MailLetter {
+                        name: "Elif Demir".into(),
+                        address: "elif@ornek.com".into(),
+                        subject: "Hafta sonu gezisi için küçük bir plan değişikliği".into(),
+                        time: "14:05".into(),
+                        text: "Merhaba,\n\nCumartesi sabahı dokuzda buluşuyoruz. Yağmur görünüyor, yanına mont al.\n\nGelemezsen akşama kadar yazman yeter, bileti başkasına veririm.\n\nGörüşürüz,\nElif\n\nEkler: harita.pdf".into(),
+                    });
+                }
+                shoot(&format!("tek-mail{stage}"), 500, 460, || panel.show().unwrap());
+            }
+        }
+        if card == Card::Phone {
+            for (stage, face) in [(2, 2), (4, 4), (5, 4)] {
+                p.set_phone_stage(face);
+                p.set_phone_files(stage != 5);
+                p.set_phone_answer(if stage == 4 { "Elif" } else { "" }.into());
+                shoot(&format!("tek-phone{stage}"), 500, 460, || panel.show().unwrap());
+            }
         }
     }
 
@@ -557,12 +651,11 @@ fn gallery() {
         PanelData::get(&panel).set_states(list(vec![Default::default(); Card::ALL.len()]));
         PanelData::get(&panel).set_weather_places(list((0..found).map(|i| PlaceItem { name: "Ankara".into(), region: format!("Türkiye {i}").into() }).collect()));
         panel.set_solo(Card::Hourly as i32);
-        panel.set_columns(2);
         panel.set_rows(1);
         panel.set_room(320.0);
-        panel.set_anchor(488.0);
+        panel.set_anchor(350.0);
         panel.set_open(true);
-        shoot(name, 976, 320, || panel.show().unwrap());
+        shoot(name, 700, 320, || panel.show().unwrap());
     }
 
     let quick = Quick::new().unwrap();
@@ -585,6 +678,16 @@ fn gallery() {
     small!(quick, "kucuk-hizli", 364, 300);
     quick.set_brightness_present(true);
     small!(quick, "mini-hizli", 364, 243);
+    let keys = |all: bool| {
+        let chosen = crate::layout::Layout::default().keys;
+        list(crate::layout::KEYS.iter().filter(|k| all || chosen.contains(k)).map(|k| QuickKey { glyph: k.info().glyph.into(), name: k.info().title.into(), hue: k.info().hue, chosen: chosen.contains(k) }).collect())
+    };
+    quick.set_keys(keys(false));
+    quick.set_side(1);
+    small!(quick, "tuslar", 364, 620);
+    quick.set_keys(keys(true));
+    quick.set_editing(true);
+    small!(quick, "tuslar-duzen", 364, 620);
 
     let quick = Quick::new().unwrap();
         tint(Theme::get(&quick));
@@ -739,17 +842,23 @@ fn gallery() {
     notice.set_open(true);
     shoot("notice", 340, 84, || notice.show().unwrap());
 
-    let switcher = Switcher::new().unwrap();
+    for (name, count, chosen) in [("switcher", 3, 1), ("switcher-cok", 9, 4)] {
+        let switcher = Switcher::new().unwrap();
         tint(Theme::get(&switcher));
-    switcher.set_board_width(700.0);
-    switcher.set_board_height(230.0);
-    switcher.set_selected(1);
-    switcher.set_items(list(
-        (0..3)
-            .map(|i| SwitchItem { x: 20.0 + 222.0 * i as f32, y: 20.0, width: 214.0, height: 190.0, icon: icon(90 + 60 * i, 160, 240 - 60 * i), title: "Pencere başlığı".into(), blank: i == 2, closable: true })
-            .collect(),
-    ));
-    shoot("switcher", 700, 230, || switcher.show().unwrap());
+        let ratios: Vec<f32> = (0..count).map(|i| [1.78, 1.5, 0.8, 1.6][i % 4]).collect();
+        let (items, board, height) = crate::switcher::sample(&ratios, chosen, 1766.0);
+        switcher.set_board_width(board);
+        switcher.set_board_height(height);
+        switcher.set_selected(chosen as i32);
+        switcher.set_items(list(
+            items
+                .into_iter()
+                .enumerate()
+                .map(|(i, item)| SwitchItem { icon: icon(90 + 16 * i as u8, 160, 240 - 20 * i as u8), title: ["Belgeler", "Uzunca bir pencere başlığı burada", "Not"][i % 3].into(), blank: true, closable: true, ..item })
+                .collect(),
+        ));
+        shoot(name, board as u32, height as u32, || switcher.show().unwrap());
+    }
 
     let preview = Preview::new().unwrap();
     tint(Theme::get(&preview));
@@ -785,6 +894,33 @@ fn gallery() {
     shoot("kopya", 420, 580, || clips.show().unwrap());
     clips.set_full(900.0);
     small!(clips, "kucuk-kopya", 420, 440);
+    let _ = unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED) };
+    let book = crate::emoji::Book::new(&std::env::temp_dir().join("solis-emoji-yok"));
+    clips.set_groups(list(crate::emoji::GROUPS.iter().map(|g| (*g).into()).collect()));
+    let grid = |columns: usize, height: f32, items: Vec<(String, Image)>| {
+        list(items.into_iter().enumerate().map(|(i, (text, picture))| PickItem { x: (i % columns) as f32 * 388.0 / columns as f32, y: (i / columns) as f32 * height, width: 388.0 / columns as f32, height, picture, name: text.into() }).collect())
+    };
+    let texts: Vec<String> = book.find("", 1).into_iter().take(80).map(|(text, _)| text).collect();
+    let drawn = crate::emoji::draw(&texts, 30, 30, 0.74).unwrap();
+    let pictures = |texts: Vec<String>, wide: u32, side: u32, share: f32| {
+        let drawn = crate::emoji::draw(&texts, wide, side, share).unwrap();
+        texts.into_iter().zip(drawn.into_iter().map(Image::from_rgba8_premultiplied)).collect::<Vec<_>>()
+    };
+    clips.set_tab(1);
+    clips.set_group(1);
+    clips.set_cells(grid(8, 46.0, texts.into_iter().zip(drawn.into_iter().map(Image::from_rgba8_premultiplied)).collect()));
+    clips.set_cells_full(900.0);
+    small!(clips, "emoji", 420, 580);
+    clips.set_tab(2);
+    clips.set_cells(Default::default());
+    clips.set_needs_key(true);
+    small!(clips, "gif", 420, 580);
+    clips.set_tab(3);
+    clips.set_cells(grid(3, 42.0, pictures(crate::emoji::FACES.iter().map(|f| (*f).to_owned()).collect(), 120, 30, 0.44)));
+    small!(clips, "ifadeler", 420, 580);
+    clips.set_tab(4);
+    clips.set_cells(grid(8, 46.0, pictures(crate::emoji::SYMBOLS.split(' ').map(str::to_owned).collect(), 40, 40, 0.48)));
+    small!(clips, "semboller", 420, 580);
 
     let welcome = Welcome::new().unwrap();
     tint(Theme::get(&welcome));

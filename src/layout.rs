@@ -22,9 +22,6 @@ const INNER: f32 = 1.0;
 /// Klasik düzende widget'ların arası.
 const CLOSE: f32 = 4.0;
 
-/// Ada panelinin sütun sayısı.
-pub const COLUMNS: usize = 4;
-
 fn first_cards() -> Vec<Card> {
     vec![Card::Hourly, Card::Calendar, Card::Todos]
 }
@@ -70,6 +67,22 @@ impl Switch {
         Switch::Lock,
         Switch::Files,
     ];
+}
+
+/// Hızlı panele tuş olarak konabilen widget'lar.
+pub const KEYS: [Kind; 54] = {
+    use Kind::*;
+    [
+        Picker, Snippets, Clipboard, Emoji, Snip, ReadText, Calculator, Password, Note, Agenda, Todo, Timer, Pomodoro, Stopwatch, Alarm, Habit, Water, Counter,
+        Shelf, Scenes, Profiles, RecentFile, LatestDownload, Favorites, Explorer, Downloads, Documents, Pictures, Screenshots, Recycle, TaskView, WindowCount, TaskManager,
+        Bars, Drives, Connection, Headset, Weather, Date, World, Convert, Markets, Headlines, FreeGame, Deals, AppTime, Controls, DarkMode, Notifications, Settings, Lock,
+        Dice, Coin, Decide,
+    ]
+};
+
+fn first_keys() -> Vec<Kind> {
+    use Kind::*;
+    vec![Picker, Snippets, Clipboard, Emoji, Snip, ReadText, Calculator, Note, Agenda, Timer, Shelf, Scenes, Convert, Password, Downloads, Screenshots, Recycle, TaskManager, DarkMode, Settings, Dice]
 }
 
 fn first_switches() -> Vec<Switch> {
@@ -138,6 +151,9 @@ pub struct Layout {
     /// Hızlı panelin kutuları.
     #[serde(default = "first_switches", deserialize_with = "known")]
     pub quick: Vec<Switch>,
+    /// Hızlı panelin ikinci sayfasındaki tuşlar.
+    #[serde(default = "first_keys", deserialize_with = "known")]
+    pub keys: Vec<Kind>,
     /// Kullanıcının seçtiği genişlikler, mantıksal piksel. Yazılmayanlar içeriğine göre.
     #[serde(default, deserialize_with = "known_widths", skip_serializing_if = "BTreeMap::is_empty")]
     pub widths: BTreeMap<Kind, u32>,
@@ -161,7 +177,7 @@ impl Default for Layout {
     /// kalanı kullanıcıya kalmış.
     fn default() -> Self {
         use Kind::*;
-        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center, settled: 0 }
+        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), keys: first_keys(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center, settled: 0 }
     }
 }
 
@@ -212,12 +228,13 @@ impl Layout {
             path,
             &format!(
                 "# Barın yerleşimi. Sağ tık > Düzenle bu dosyayı yazar.\n# Widget'lar:\n{}\
-                 # Ada panelinin kartları (panel):\n{}# Hızlı panelin kutuları (quick):\n{}\
+                 # Ada panelinin kartları (panel):\n{}# Hızlı panelin kutuları (quick):\n{}# Hızlı panelin ikinci sayfasındaki tuşlar (keys):\n{}\
                  # Widget genişlikleri (piksel): [widths] altına todo = 120 gibi.\n\
                  # Widget renkleri: [colors] altına clock = \"red\" gibi ({colors}).\n\n{body}",
                 names(Kind::ALL),
                 names(Card::ALL),
                 names(&Switch::ALL),
+                names(&KEYS),
             ),
         )
     }
@@ -433,21 +450,33 @@ impl Layout {
             None => self.quick.push(switch),
         }
     }
+
+    pub fn toggle_key(&mut self, kind: Kind) {
+        match self.keys.iter().position(|k| *k == kind) {
+            Some(at) => drop(self.keys.remove(at)),
+            None => self.keys.push(kind),
+        }
+    }
 }
 
-/// Kartların panelde oturduğu sütun ve satır. Sığmayan geniş kart alta iner.
+/// Kartların iki sütunlu panelde oturduğu sütun ve satır. Geniş kartın boş
+/// bıraktığı yere sonraki dar kart geçer, arada delik kalmaz.
 pub fn grid(cards: &[Card]) -> Vec<(usize, usize)> {
-    let (mut column, mut row) = (0, 0);
+    let (mut hole, mut rows) = (None, 0);
     cards
         .iter()
         .map(|card| {
-            let span = card.info().span;
-            if column + span > COLUMNS {
-                (column, row) = (0, row + 1);
+            if card.info().span == 1
+                && let Some(row) = hole.take()
+            {
+                return (1, row);
             }
-            let at = (column, row);
-            column += span;
-            at
+            let row = rows;
+            rows += 1;
+            if card.info().span == 1 {
+                hole = Some(row);
+            }
+            (0, row)
         })
         .collect()
 }
@@ -589,8 +618,8 @@ mod tests {
     #[test]
     fn wide_cards_wrap_to_the_next_row() {
         use Card::*;
-        assert_eq!(grid(&[Hourly, Clock, News, Clock]), [(0, 0), (2, 0), (0, 1), (2, 1)]);
-        assert_eq!(grid(&[Clock, Clock, Clock, Clock, Clock]).last(), Some(&(0, 1)));
+        assert_eq!(grid(&[Hourly, Clock, News, Clock]), [(0, 0), (0, 1), (0, 2), (1, 1)]);
+        assert_eq!(grid(&[Clock, Clock, Clock, Clock, Clock]).last(), Some(&(0, 2)));
     }
 
     #[test]
@@ -674,6 +703,20 @@ mod tests {
         assert_eq!(Layout::parse(&toml::to_string(&layout).unwrap()).unwrap(), layout);
         layout.set_limit(Ram, None);
         assert_eq!((layout.limit(Ram), layout.zone(Ram), layout.zone(Gpu)), (None, Some(Zone::Right), None));
+    }
+
+    #[test]
+    fn quick_keys_come_and_go() {
+        let mut layout = Layout::parse("left = []").unwrap();
+        assert_eq!(layout.keys, first_keys());
+        assert!(first_keys().iter().all(|k| KEYS.contains(k)));
+        assert!(KEYS.iter().enumerate().all(|(i, k)| !KEYS[..i].contains(k)));
+        layout.toggle_key(Kind::Picker);
+        layout.toggle_key(Kind::Coin);
+        assert!(!layout.keys.contains(&Kind::Picker) && layout.keys.last() == Some(&Kind::Coin));
+        // Hepsi kaldırılınca boş kalır, ilk hali geri gelmez.
+        layout.keys.clear();
+        assert_eq!(Layout::parse(&toml::to_string(&layout).unwrap()).unwrap().keys, []);
     }
 
     #[test]

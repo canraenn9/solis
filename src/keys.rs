@@ -55,6 +55,8 @@ pub enum Action {
     App(usize),
     /// Win+V.
     Clips,
+    /// Win+nokta.
+    Emoji,
 }
 
 /// Devralınan tuşlar.
@@ -124,6 +126,7 @@ impl State {
         let action = match key {
             _ if !(win && down) || alt || shift || others => None,
             VK_V if clips => Some(Action::Clips),
+            VK_OEM_PERIOD if clips => Some(Action::Emoji),
             _ if start && (VK_1.0..=VK_9.0).contains(&key.0) => Some(Action::App((key.0 - VK_1.0) as usize)),
             _ => None,
         };
@@ -375,6 +378,16 @@ pub fn nudge() {
     unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
 }
 
+/// Yazıyı panoya dokunmadan, klavyeden yazılmış gibi gönderir.
+pub fn type_text(text: &str) {
+    let unit = |unit: u16, up: bool| {
+        let flags = if up { KEYEVENTF_UNICODE | KEYEVENTF_KEYUP } else { KEYEVENTF_UNICODE };
+        input(VIRTUAL_KEY(0), unit, flags)
+    };
+    let inputs: Vec<INPUT> = text.encode_utf16().flat_map(|u| [unit(u, false), unit(u, true)]).collect();
+    unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+}
+
 /// Windows'un bir kısayoluna basar, örneğin Win+D. Sondaki tuş asıl tuştur.
 pub fn shortcut(keys: &[VIRTUAL_KEY]) {
     // Win ve Tab gibi tuşlar "genişletilmiş" sayılmazsa bazı kısayollar çalışmaz.
@@ -524,6 +537,8 @@ mod tests {
         assert_eq!(state.handle(with_win(VK_V, false), ALL), (Verdict::Swallow, None));
         assert_eq!(state.handle(press(VK_LWIN, false), ALL), (Verdict::Pass, None));
         assert_eq!(state.handle(press(VK_V, true), ALL), (Verdict::Pass, None));
+        assert_eq!(state.handle(with_win(VK_OEM_PERIOD, true), ALL), (Verdict::Swallow, Some(Action::Emoji)));
+        assert_eq!(state.handle(with_win(VK_OEM_PERIOD, false), ALL), (Verdict::Swallow, None));
         // Başlat Windows'taysa, Win bırakılınca açılmasın diye araya boş tuş girer.
         let only = Taken { start: false, switch: false, clips: true };
         assert_eq!(state.handle(with_win(VK_V, true), only), (Verdict::SwallowMask, Some(Action::Clips)));

@@ -88,6 +88,8 @@ pub struct AppBar {
     /// Kayarken durması gereken yere uzaklığı, ekranın kenarına doğru.
     slide: Cell<i32>,
     pointer: Cell<bool>,
+    /// Gizli masaüstündeki deneme kopyasında gerçek fare yok; yeri son mesajdan bilinir.
+    test_at: Cell<Option<(i32, i32)>>,
     locked: Cell<bool>,
     screen_off: Cell<bool>,
     /// Pano dinleniyor.
@@ -133,6 +135,7 @@ impl AppBar {
             gone: Cell::new(false),
             slide: Cell::new(0),
             pointer: Cell::new(false),
+            test_at: Cell::default(),
             locked: Cell::new(false),
             screen_off: Cell::new(false),
             copies: Cell::new(false),
@@ -267,6 +270,9 @@ impl AppBar {
 
     /// Farenin barın sol üst köşesine göre yeri, fiziksel piksel.
     pub fn cursor(&self) -> Option<(i32, i32)> {
+        if crate::autostart::testing() {
+            return self.test_at.get();
+        }
         let mut at = POINT::default();
         unsafe { GetCursorPos(&mut at) }.ok()?;
         let rect = self.rect();
@@ -518,6 +524,12 @@ unsafe extern "system" fn subclass(
         }
         WM_MOUSEMOVE => {
             bar.set_pointer(true);
+            if crate::autostart::testing() {
+                bar.test_at.set(Some((lparam.0 as i16 as i32, (lparam.0 >> 16) as i16 as i32)));
+            }
+            if crate::with_app(|app| app.board.pointer_moved(wparam.0 as u32 & MK_LBUTTON.0 != 0)) == Some(true) {
+                return LRESULT(0);
+            }
             next()
         }
         WM_MOUSELEAVE => {
@@ -533,6 +545,7 @@ unsafe extern "system" fn subclass(
         }
         WM_LBUTTONUP => {
             let result = next();
+            crate::with_app(|app| app.board.release());
             (bar.on_event)(Event::Released);
             result
         }

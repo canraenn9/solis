@@ -2294,8 +2294,8 @@ msgstr "截取你选择的区域。"
 msgid "Hesap makinesi"
 msgstr "计算器"
 
-msgid "Hesap Makinesi'ni açar."
-msgstr "打开计算器。"
+msgid "Barın üstünde açılan hızlı hesap makinesi."
+msgstr "在任务栏上打开的快速计算器。"
 
 msgid "Pano geçmişi"
 msgstr "剪贴板历史记录"
@@ -2824,3 +2824,396 @@ msgstr "更多应用"
 
 msgid "Saniyeyi göster"
 msgstr "显示秒"
+
+msgid "Bu uygulama ses çıkarmıyor"
+msgstr "此应用没有发出声音"
+
+msgid "Yeni not"
+msgstr "新笔记"
+
+msgid "{} harf"
+msgstr "{} 个字符"
+
+msgid "Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"
+msgstr "这一天没有安排。在下面输入：明天 15:00 看牙"
+
+msgid "Yeni iş: yarın 15.00 dişçi"
+msgstr "新任务：明天 15:00 看牙"
+
+msgid "Henüz not yok"
+msgstr "还没有笔记"
+
+msgid "Bulunamadı"
+msgstr "未找到"
+
+msgid "Not rengi {}"
+msgstr "笔记颜色 {}"
+
+msgid "Üstte tut"
+msgstr "置顶"
+
+msgid "Not defterin. Tıkla, notların renkleriyle açılsın."
+msgstr "你的笔记本。点击以各自的颜色打开笔记。"
+
+msgid "Notlar"
+msgstr "笔记"
+
+msgid "Tuşlar"
+msgstr "按键"
+
+msgid "Kaleme bas, istediğin tuşları seç."
+msgstr "点击铅笔，选择你想要的按键。"
+
+msgid "Hızlı ayarlar"
+msgstr "快速设置"
+
+msgid "Ders, oyun, iş: her biri için uygulamalarını ekranda yerlerine koy. Tek tıkla açılıp dizilirler."
+msgstr "学习、游戏、工作：为每种场景安排好应用的位置，一键打开并排好。"
+
+msgid "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin."
+msgstr "学习、游戏、工作：一键打开应用并放到各自位置。"
+
+msgid "Yeni düzen"
+msgstr "新布局"
+
+msgid "Diğerlerini küçült"
+msgstr "最小化其他窗口"
+
+msgid "Ya da şu anki pencereleri bir adla sakla"
+msgstr "或将当前窗口以名称保存"
+
+msgid "Bölünüş {}"
+msgstr "分屏 {}"
+
+msgid "Uygulama seç"
+msgstr "选择应用"
+
+msgid "Düzenin adı"
+msgstr "布局名称"
+
+msgid "Ders"
+msgstr "学习"
+
+msgid "Oyun"
+msgstr "游戏"
+
+msgid "İş"
+msgstr "工作"
+
+msgid "Kaydet"
+msgstr "保存"
+
+msgid "Anahtar kabul edilmedi"
+msgstr "密钥未被接受"
+
+msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
+msgstr "已达到每小时搜索上限，请稍后再试"
+
+msgid "Aranıyor"
+msgstr "正在搜索"
+
+msgid "GIF indirilemedi"
+msgstr "无法下载 GIF"
+
+msgid "Emoji grubu {}"
+msgstr "表情分组 {}"
+
+msgid "Ten rengi"
+msgstr "肤色"
+
+msgid "GIF aramak için bir anahtar gerekiyor"
+msgstr "搜索 GIF 需要密钥"
+
+msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
+msgstr "GIF 来自 KLIPY。到其网站获取免费密钥并粘贴到此处；密钥只保存在本机的 Windows 凭据库中。"
+
+msgid "Anahtarı yapıştır, Enter'a bas"
+msgstr "粘贴密钥，按回车"
+
+msgid "Anahtar al"
+msgstr "获取密钥"
+
+msgid "Anahtarı unut"
+msgstr "忘记密钥"
+
+msgid "Emoji"
+msgstr "表情"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "İfadeler"
+msgstr "颜文字"
+
+msgid "Semboller"
+msgstr "符号"
+
+msgid "Emoji ara, sağ tıkla biriktir"
+msgstr "搜索表情，右键可累积"
+
+msgid "KLIPY'de ara"
+msgstr "搜索 KLIPY"
+
+msgid "Windows bildirimlerini okuma izni kapalı"
+msgstr "读取 Windows 通知的权限已关闭"
+
+msgid "{} bildirim"
+msgstr "{} 条通知"
+
+msgid "Telefondaki KDE Connect eski, önce onu güncelle"
+msgstr "手机上的 KDE Connect 版本过旧，请先更新"
+
+msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
+msgstr "无法建立连接，此电脑上可能也在运行 KDE Connect"
+
+msgid "Telefon eşleşmeyi kaldırdı"
+msgstr "手机已取消配对"
+
+msgid "Telefon isteği kabul etmedi"
+msgstr "手机未接受请求"
+
+msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
+msgstr "手机与电脑的时间不一致，配对失败"
+
+msgid "Telefon çalıyor"
+msgstr "手机正在响铃"
+
+msgid "Telefon bağlı değil"
+msgstr "手机未连接"
+
+msgid "Telefon cevap vermedi"
+msgstr "手机没有响应"
+
+msgid "Gönderildi"
+msgstr "已发送"
+
+msgid "Dosya gönderilemedi"
+msgstr "无法发送文件"
+
+msgid "Gönderiliyor"
+msgstr "正在发送"
+
+msgid "Telefon dosyayı almadı"
+msgstr "手机未接收文件"
+
+msgid "{} dosya gönderildi"
+msgstr "已发送 {} 个文件"
+
+msgid "%{} · şarj oluyor"
+msgstr "{}% · 充电中"
+
+msgid "Sunucu bulunamadı"
+msgstr "找不到服务器"
+
+msgid "Adres ya da uygulama şifresi kabul edilmedi"
+msgstr "地址或应用专用密码未被接受"
+
+msgid "Sunucu bağlantıyı kesti"
+msgstr "服务器断开了连接"
+
+msgid "Alıcının adresi doğru görünmüyor"
+msgstr "收件人地址似乎不正确"
+
+msgid "Uygulama şifresini yeniden yaz"
+msgstr "请重新输入应用专用密码"
+
+msgid "Adresini ve uygulama şifreni yaz"
+msgstr "请输入您的地址和应用专用密码"
+
+msgid "Outlook ve Hotmail uygulama şifresini kapattı, bu hesaplar bağlanamıyor"
+msgstr "Outlook 和 Hotmail 已停用应用专用密码，这些帐户无法连接"
+
+msgid "Bağlanıyor"
+msgstr "正在连接"
+
+msgid "Bu postada yazı yok"
+msgstr "此邮件没有文字"
+
+msgid "Konu yok"
+msgstr "无主题"
+
+msgid "{} yeni posta"
+msgstr "{} 封新邮件"
+
+msgid "Ekler: {}"
+msgstr "附件：{}"
+
+msgid "{} için cevap yaz"
+msgstr "回复 {}"
+
+msgid "Gönder"
+msgstr "发送"
+
+msgid "Postanı bağla"
+msgstr "连接您的邮箱"
+
+msgid "Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."
+msgstr "电脑直接连接您的邮件服务器。密码保存在 Windows 凭据库中，没有其他人能看到您的邮件。"
+
+msgid "Posta adresin"
+msgstr "您的邮箱地址"
+
+msgid "Uygulama şifresi (normal şifren değil)"
+msgstr "应用专用密码（不是平时的密码）"
+
+msgid "Şifreyi nereden alırım?"
+msgstr "在哪里获取？"
+
+msgid "Sunucular"
+msgstr "服务器"
+
+msgid "Yeni posta"
+msgstr "新邮件"
+
+msgid "Tarayıcıda aç"
+msgstr "在浏览器中打开"
+
+msgid "Hesaptan çık"
+msgstr "退出登录"
+
+msgid "Gelen kutusu boş"
+msgstr "收件箱为空"
+
+msgid "Okumak için bir posta seç"
+msgstr "选择一封邮件阅读"
+
+msgid "Kime: {}"
+msgstr "收件人：{}"
+
+msgid "Kime"
+msgstr "收件人"
+
+msgid "Konu"
+msgstr "主题"
+
+msgid "Cevapla"
+msgstr "回复"
+
+msgid "Yazını buraya yaz"
+msgstr "在此输入内容"
+
+msgid "Telefonunu bağla"
+msgstr "连接您的手机"
+
+msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
+msgstr "在手机上安装并打开 KDE Connect，连接同一网络。一切都留在您的家庭网络内。"
+
+msgid "Telefonu ara"
+msgstr "查找手机"
+
+msgid "Uygulamayı bul"
+msgstr "获取应用"
+
+msgid "Telefon aranıyor"
+msgstr "正在查找手机"
+
+msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
+msgstr "在手机上打开 KDE Connect。若 Windows 询问网络访问权限，请允许。点击找到的手机。"
+
+msgid "Telefonda da bu kod yazıyorsa orada kabul et"
+msgstr "若手机显示相同代码，请在手机上接受"
+
+msgid "Telefonda da bu kod yazıyorsa kabul et"
+msgstr "若手机显示相同代码，请接受"
+
+msgid "Kabul et"
+msgstr "接受"
+
+msgid "Eşleşmeyi kaldır"
+msgstr "取消配对"
+
+msgid "Telefonu çaldır"
+msgstr "让手机响铃"
+
+msgid "Dosya gönder"
+msgstr "发送文件"
+
+msgid "Telefonda bildirim yok"
+msgstr "手机上没有通知"
+
+msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
+msgstr "在手机上打开 KDE Connect，会自动连接"
+
+msgid "Her şeye baktın"
+msgstr "已全部看完"
+
+msgid "Bildirim ayarları"
+msgstr "通知设置"
+
+msgid "Rahatsız etme"
+msgstr "勿扰"
+
+msgid "Hepsini temizle"
+msgstr "全部清除"
+
+msgid "Bildirim yok"
+msgstr "没有通知"
+
+msgid "İzin sayfasını aç"
+msgstr "打开权限页面"
+
+msgid "Bildirimi kaldır"
+msgstr "移除通知"
+
+msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
+msgstr "电脑、手机和邮件的通知集中一处。"
+
+msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
+msgstr "您的收件箱：阅读、回复、写新邮件。"
+
+msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
+msgstr "回复消息、让手机响铃、发送文件。"
+
+msgid "Emoji, GIF ve sembol penceresini açar."
+msgstr "打开表情、GIF 和符号窗口。"
+
+msgid "Posta"
+msgstr "邮件"
+
+msgid "Telefon"
+msgstr "手机"
+
+msgid "Bilgisayar"
+msgstr "电脑"
+
+msgid "Bu deftere ad ver"
+msgstr "为此笔记本命名"
+
+msgid "Defter {}, {} not"
+msgstr "笔记本 {}，{} 条笔记"
+
+msgid "Madde ekle, Enter'a bas"
+msgstr "添加条目后按 Enter"
+
+msgid "Liste"
+msgstr "清单"
+
+msgid "Hatırlat"
+msgstr "提醒"
+
+msgid "Ne zaman? Örneğin yarın 9:00"
+msgstr "什么时候？例如 明天 9:00"
+
+msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
+msgstr "在这里查看通知、发送文件，找不到时让它响铃。"
+
+msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
+msgstr "在 Windows 的蓝牙页面添加 iPhone，在手机上允许通知，然后连接。Apple 不允许回复。"
+
+msgid "Bluetooth sayfasını aç"
+msgstr "打开蓝牙页面"
+
+msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
+msgstr "要发送文件和响铃，iPhone 上必须打开 KDE Connect。"
+
+msgid "Bağla"
+msgstr "连接"
+
+msgid "iPhone yakına gelince kendiliğinden bağlanır"
+msgstr "iPhone 靠近时自动连接"
+
+msgid "iPhone aranıyor"
+msgstr "正在查找 iPhone"
+
+msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
+msgstr "未找到 iPhone。请在蓝牙页面配对，在手机上允许通知，然后重试。"

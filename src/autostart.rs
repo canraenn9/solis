@@ -33,7 +33,8 @@ const LOGON: &str = "--logon";
 
 /// Denemelerde bilgisayarın açılışına dokunulmaz.
 pub fn testing() -> bool {
-    std::env::var_os("SOLIS_TEST").is_some()
+    static ON: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("SOLIS_TEST").is_some());
+    *ON
 }
 
 /// Zamanlanmış görev mi açtı?

@@ -2294,8 +2294,8 @@ msgstr "يلتقط المنطقة التي تحددها."
 msgid "Hesap makinesi"
 msgstr "الحاسبة"
 
-msgid "Hesap Makinesi'ni açar."
-msgstr "يفتح الحاسبة."
+msgid "Barın üstünde açılan hızlı hesap makinesi."
+msgstr "حاسبة سريعة تُفتح فوق الشريط."
 
 msgid "Pano geçmişi"
 msgstr "سجل الحافظة"
@@ -2824,3 +2824,396 @@ msgstr "تطبيقات أخرى"
 
 msgid "Saniyeyi göster"
 msgstr "إظهار الثواني"
+
+msgid "Bu uygulama ses çıkarmıyor"
+msgstr "هذا التطبيق لا يصدر صوتًا"
+
+msgid "Yeni not"
+msgstr "ملاحظة جديدة"
+
+msgid "{} harf"
+msgstr "{} حرفًا"
+
+msgid "Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"
+msgstr "هذا اليوم فارغ. اكتب أدناه: غدًا 15:00 طبيب الأسنان"
+
+msgid "Yeni iş: yarın 15.00 dişçi"
+msgstr "مهمة جديدة: غدًا 15:00 طبيب الأسنان"
+
+msgid "Henüz not yok"
+msgstr "لا توجد ملاحظات بعد"
+
+msgid "Bulunamadı"
+msgstr "غير موجود"
+
+msgid "Not rengi {}"
+msgstr "لون الملاحظة {}"
+
+msgid "Üstte tut"
+msgstr "إبقاء في الأعلى"
+
+msgid "Not defterin. Tıkla, notların renkleriyle açılsın."
+msgstr "دفترك. انقر لفتح ملاحظاتك بألوانها."
+
+msgid "Notlar"
+msgstr "الملاحظات"
+
+msgid "Tuşlar"
+msgstr "الأزرار"
+
+msgid "Kaleme bas, istediğin tuşları seç."
+msgstr "اضغط القلم واختر الأزرار التي تريدها."
+
+msgid "Hızlı ayarlar"
+msgstr "الإعدادات السريعة"
+
+msgid "Ders, oyun, iş: her biri için uygulamalarını ekranda yerlerine koy. Tek tıkla açılıp dizilirler."
+msgstr "الدراسة واللعب والعمل: ضع تطبيقاتك في أماكنها على الشاشة لكل منها. نقرة واحدة تفتحها وترتبها."
+
+msgid "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin."
+msgstr "الدراسة واللعب والعمل: نقرة واحدة تفتح تطبيقاتك في أماكنها."
+
+msgid "Yeni düzen"
+msgstr "تخطيط جديد"
+
+msgid "Diğerlerini küçült"
+msgstr "تصغير البقية"
+
+msgid "Ya da şu anki pencereleri bir adla sakla"
+msgstr "أو احفظ النوافذ الحالية باسم"
+
+msgid "Bölünüş {}"
+msgstr "تقسيم {}"
+
+msgid "Uygulama seç"
+msgstr "اختر تطبيقًا"
+
+msgid "Düzenin adı"
+msgstr "اسم التخطيط"
+
+msgid "Ders"
+msgstr "دراسة"
+
+msgid "Oyun"
+msgstr "ألعاب"
+
+msgid "İş"
+msgstr "عمل"
+
+msgid "Kaydet"
+msgstr "حفظ"
+
+msgid "Anahtar kabul edilmedi"
+msgstr "لم يُقبل المفتاح"
+
+msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
+msgstr "بلغت حد البحث لكل ساعة، حاول لاحقًا"
+
+msgid "Aranıyor"
+msgstr "جارٍ البحث"
+
+msgid "GIF indirilemedi"
+msgstr "تعذر تنزيل GIF"
+
+msgid "Emoji grubu {}"
+msgstr "مجموعة الرموز {}"
+
+msgid "Ten rengi"
+msgstr "لون البشرة"
+
+msgid "GIF aramak için bir anahtar gerekiyor"
+msgstr "البحث عن GIF يحتاج إلى مفتاح"
+
+msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
+msgstr "تأتي صور GIF من KLIPY. احصل على مفتاح مجاني من موقعه والصقه هنا؛ يبقى على هذا الجهاز فقط في خزنة ويندوز."
+
+msgid "Anahtarı yapıştır, Enter'a bas"
+msgstr "الصق المفتاح واضغط Enter"
+
+msgid "Anahtar al"
+msgstr "احصل على مفتاح"
+
+msgid "Anahtarı unut"
+msgstr "نسيان المفتاح"
+
+msgid "Emoji"
+msgstr "رموز"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "İfadeler"
+msgstr "وجوه نصية"
+
+msgid "Semboller"
+msgstr "الرموز"
+
+msgid "Emoji ara, sağ tıkla biriktir"
+msgstr "ابحث عن رمز، انقر يمينًا للتجميع"
+
+msgid "KLIPY'de ara"
+msgstr "ابحث في KLIPY"
+
+msgid "Windows bildirimlerini okuma izni kapalı"
+msgstr "إذن قراءة إشعارات ويندوز معطّل"
+
+msgid "{} bildirim"
+msgstr "{} إشعارات"
+
+msgid "Telefondaki KDE Connect eski, önce onu güncelle"
+msgstr "تطبيق KDE Connect على الهاتف قديم، حدّثه أولًا"
+
+msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
+msgstr "تعذّر فتح الاتصال، ربما يعمل KDE Connect على هذا الحاسوب أيضًا"
+
+msgid "Telefon eşleşmeyi kaldırdı"
+msgstr "ألغى الهاتف الاقتران"
+
+msgid "Telefon isteği kabul etmedi"
+msgstr "لم يقبل الهاتف الطلب"
+
+msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
+msgstr "ساعة الهاتف تختلف عن ساعة الحاسوب، فشل الاقتران"
+
+msgid "Telefon çalıyor"
+msgstr "الهاتف يرن"
+
+msgid "Telefon bağlı değil"
+msgstr "الهاتف غير متصل"
+
+msgid "Telefon cevap vermedi"
+msgstr "لم يستجب الهاتف"
+
+msgid "Gönderildi"
+msgstr "تم الإرسال"
+
+msgid "Dosya gönderilemedi"
+msgstr "تعذّر إرسال الملف"
+
+msgid "Gönderiliyor"
+msgstr "جارٍ الإرسال"
+
+msgid "Telefon dosyayı almadı"
+msgstr "لم يستلم الهاتف الملف"
+
+msgid "{} dosya gönderildi"
+msgstr "تم إرسال {} ملفات"
+
+msgid "%{} · şarj oluyor"
+msgstr "{}% · يشحن"
+
+msgid "Sunucu bulunamadı"
+msgstr "لم يُعثر على الخادم"
+
+msgid "Adres ya da uygulama şifresi kabul edilmedi"
+msgstr "لم يُقبل العنوان أو كلمة مرور التطبيق"
+
+msgid "Sunucu bağlantıyı kesti"
+msgstr "قطع الخادم الاتصال"
+
+msgid "Alıcının adresi doğru görünmüyor"
+msgstr "عنوان المستلم لا يبدو صحيحًا"
+
+msgid "Uygulama şifresini yeniden yaz"
+msgstr "أعد كتابة كلمة مرور التطبيق"
+
+msgid "Adresini ve uygulama şifreni yaz"
+msgstr "اكتب عنوانك وكلمة مرور التطبيق"
+
+msgid "Outlook ve Hotmail uygulama şifresini kapattı, bu hesaplar bağlanamıyor"
+msgstr "أوقف Outlook وHotmail كلمات مرور التطبيقات، لا يمكن ربط هذه الحسابات"
+
+msgid "Bağlanıyor"
+msgstr "جارٍ الاتصال"
+
+msgid "Bu postada yazı yok"
+msgstr "لا يوجد نص في هذه الرسالة"
+
+msgid "Konu yok"
+msgstr "بلا موضوع"
+
+msgid "{} yeni posta"
+msgstr "{} رسائل جديدة"
+
+msgid "Ekler: {}"
+msgstr "المرفقات: {}"
+
+msgid "{} için cevap yaz"
+msgstr "الرد على {}"
+
+msgid "Gönder"
+msgstr "إرسال"
+
+msgid "Postanı bağla"
+msgstr "اربط بريدك"
+
+msgid "Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."
+msgstr "يتصل حاسوبك مباشرة بخادم بريدك. تبقى كلمة المرور في خزنة ويندوز ولا يرى أحد بريدك."
+
+msgid "Posta adresin"
+msgstr "عنوان بريدك"
+
+msgid "Uygulama şifresi (normal şifren değil)"
+msgstr "كلمة مرور التطبيق (ليست المعتادة)"
+
+msgid "Şifreyi nereden alırım?"
+msgstr "من أين أحصل عليها؟"
+
+msgid "Sunucular"
+msgstr "الخوادم"
+
+msgid "Yeni posta"
+msgstr "رسالة جديدة"
+
+msgid "Tarayıcıda aç"
+msgstr "فتح في المتصفح"
+
+msgid "Hesaptan çık"
+msgstr "تسجيل الخروج"
+
+msgid "Gelen kutusu boş"
+msgstr "صندوق الوارد فارغ"
+
+msgid "Okumak için bir posta seç"
+msgstr "اختر رسالة لقراءتها"
+
+msgid "Kime: {}"
+msgstr "إلى: {}"
+
+msgid "Kime"
+msgstr "إلى"
+
+msgid "Konu"
+msgstr "الموضوع"
+
+msgid "Cevapla"
+msgstr "رد"
+
+msgid "Yazını buraya yaz"
+msgstr "اكتب رسالتك هنا"
+
+msgid "Telefonunu bağla"
+msgstr "اربط هاتفك"
+
+msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
+msgstr "ثبّت KDE Connect على هاتفك وافتحه على الشبكة نفسها. كل شيء يبقى داخل شبكتك."
+
+msgid "Telefonu ara"
+msgstr "البحث عن الهاتف"
+
+msgid "Uygulamayı bul"
+msgstr "الحصول على التطبيق"
+
+msgid "Telefon aranıyor"
+msgstr "جارٍ البحث عن الهاتف"
+
+msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
+msgstr "افتح KDE Connect على الهاتف. إذا طلب ويندوز إذن الشبكة فاسمح به. انقر على الهاتف الذي يظهر."
+
+msgid "Telefonda da bu kod yazıyorsa orada kabul et"
+msgstr "إذا ظهر الرمز نفسه على الهاتف فاقبله هناك"
+
+msgid "Telefonda da bu kod yazıyorsa kabul et"
+msgstr "إذا ظهر الرمز نفسه على الهاتف فاقبل"
+
+msgid "Kabul et"
+msgstr "قبول"
+
+msgid "Eşleşmeyi kaldır"
+msgstr "إلغاء الاقتران"
+
+msgid "Telefonu çaldır"
+msgstr "رنّ الهاتف"
+
+msgid "Dosya gönder"
+msgstr "إرسال ملف"
+
+msgid "Telefonda bildirim yok"
+msgstr "لا إشعارات على الهاتف"
+
+msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
+msgstr "افتح KDE Connect على الهاتف وسيتصل تلقائيًا"
+
+msgid "Her şeye baktın"
+msgstr "اطلعت على كل شيء"
+
+msgid "Bildirim ayarları"
+msgstr "إعدادات الإشعارات"
+
+msgid "Rahatsız etme"
+msgstr "عدم الإزعاج"
+
+msgid "Hepsini temizle"
+msgstr "مسح الكل"
+
+msgid "Bildirim yok"
+msgstr "لا إشعارات"
+
+msgid "İzin sayfasını aç"
+msgstr "فتح صفحة الإذن"
+
+msgid "Bildirimi kaldır"
+msgstr "إزالة الإشعار"
+
+msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
+msgstr "إشعارات الحاسوب والهاتف والبريد في مكان واحد."
+
+msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
+msgstr "بريدك الوارد: اقرأ ورد واكتب رسالة جديدة."
+
+msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
+msgstr "رد على الرسائل ورنّ الهاتف وأرسل الملفات."
+
+msgid "Emoji, GIF ve sembol penceresini açar."
+msgstr "يفتح نافذة الإيموجي وصور GIF والرموز."
+
+msgid "Posta"
+msgstr "البريد"
+
+msgid "Telefon"
+msgstr "الهاتف"
+
+msgid "Bilgisayar"
+msgstr "الحاسوب"
+
+msgid "Bu deftere ad ver"
+msgstr "سمِّ هذا الدفتر"
+
+msgid "Defter {}, {} not"
+msgstr "الدفتر {}، {} ملاحظات"
+
+msgid "Madde ekle, Enter'a bas"
+msgstr "أضف عنصرًا واضغط Enter"
+
+msgid "Liste"
+msgstr "قائمة"
+
+msgid "Hatırlat"
+msgstr "ذكّرني"
+
+msgid "Ne zaman? Örneğin yarın 9:00"
+msgstr "متى؟ مثلًا غدًا 9:00"
+
+msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
+msgstr "شاهد إشعاراته هنا، وأرسل الملفات، واجعله يرن عند ضياعه."
+
+msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
+msgstr "أضف جهاز iPhone من صفحة Bluetooth في Windows، واسمح بالإشعارات على الهاتف، ثم اتصل. لا تسمح Apple بالرد."
+
+msgid "Bluetooth sayfasını aç"
+msgstr "افتح صفحة Bluetooth"
+
+msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
+msgstr "لإرسال الملفات والرنين يجب أن يكون KDE Connect مفتوحًا على iPhone."
+
+msgid "Bağla"
+msgstr "اتصال"
+
+msgid "iPhone yakına gelince kendiliğinden bağlanır"
+msgstr "يتصل تلقائيًا عند اقتراب iPhone"
+
+msgid "iPhone aranıyor"
+msgstr "جارٍ البحث عن iPhone"
+
+msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
+msgstr "لم يُعثر على iPhone. اقرنه من صفحة Bluetooth، واسمح بالإشعارات على الهاتف، ثم أعد المحاولة."

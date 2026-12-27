@@ -2294,8 +2294,8 @@ msgstr "Capture la zone que vous sélectionnez."
 msgid "Hesap makinesi"
 msgstr "Calculatrice"
 
-msgid "Hesap Makinesi'ni açar."
-msgstr "Ouvre la Calculatrice."
+msgid "Barın üstünde açılan hızlı hesap makinesi."
+msgstr "Calculatrice rapide qui s’ouvre sur la barre."
 
 msgid "Pano geçmişi"
 msgstr "Historique du presse-papiers"
@@ -2824,3 +2824,396 @@ msgstr "Autres applications"
 
 msgid "Saniyeyi göster"
 msgstr "Afficher les secondes"
+
+msgid "Bu uygulama ses çıkarmıyor"
+msgstr "Cette application n’émet aucun son"
+
+msgid "Yeni not"
+msgstr "Nouvelle note"
+
+msgid "{} harf"
+msgstr "{} caractères"
+
+msgid "Bu gün boş. Aşağıya yaz: yarın 15.00 dişçi"
+msgstr "Rien ce jour-là. Écrivez ci-dessous : demain 15:00 dentiste"
+
+msgid "Yeni iş: yarın 15.00 dişçi"
+msgstr "Nouvelle tâche : demain 15:00 dentiste"
+
+msgid "Henüz not yok"
+msgstr "Aucune note"
+
+msgid "Bulunamadı"
+msgstr "Introuvable"
+
+msgid "Not rengi {}"
+msgstr "Couleur de note {}"
+
+msgid "Üstte tut"
+msgstr "Garder en haut"
+
+msgid "Not defterin. Tıkla, notların renkleriyle açılsın."
+msgstr "Votre carnet. Cliquez pour ouvrir vos notes en couleurs."
+
+msgid "Notlar"
+msgstr "Notes"
+
+msgid "Tuşlar"
+msgstr "Touches"
+
+msgid "Kaleme bas, istediğin tuşları seç."
+msgstr "Cliquez sur le crayon et choisissez vos touches."
+
+msgid "Hızlı ayarlar"
+msgstr "Réglages rapides"
+
+msgid "Ders, oyun, iş: her biri için uygulamalarını ekranda yerlerine koy. Tek tıkla açılıp dizilirler."
+msgstr "Études, jeux, travail : placez vos applications à l’écran pour chacun. Un clic les ouvre et les range."
+
+msgid "Ders, oyun, iş: uygulamaların tek tıkla açılıp yerlerine dizilsin."
+msgstr "Études, jeux, travail : un clic ouvre vos applications à leur place."
+
+msgid "Yeni düzen"
+msgstr "Nouvelle disposition"
+
+msgid "Diğerlerini küçült"
+msgstr "Réduire les autres"
+
+msgid "Ya da şu anki pencereleri bir adla sakla"
+msgstr "Ou enregistrez les fenêtres actuelles sous un nom"
+
+msgid "Bölünüş {}"
+msgstr "Découpage {}"
+
+msgid "Uygulama seç"
+msgstr "Choisir une appli"
+
+msgid "Düzenin adı"
+msgstr "Nom de la disposition"
+
+msgid "Ders"
+msgstr "Études"
+
+msgid "Oyun"
+msgstr "Jeux"
+
+msgid "İş"
+msgstr "Travail"
+
+msgid "Kaydet"
+msgstr "Enregistrer"
+
+msgid "Anahtar kabul edilmedi"
+msgstr "La clé n’a pas été acceptée"
+
+msgid "Saatlik arama sınırı doldu, biraz sonra yine dene"
+msgstr "Limite de recherches horaire atteinte, réessayez plus tard"
+
+msgid "Aranıyor"
+msgstr "Recherche"
+
+msgid "GIF indirilemedi"
+msgstr "Impossible de télécharger le GIF"
+
+msgid "Emoji grubu {}"
+msgstr "Groupe d’émojis {}"
+
+msgid "Ten rengi"
+msgstr "Couleur de peau"
+
+msgid "GIF aramak için bir anahtar gerekiyor"
+msgstr "Une clé est nécessaire pour chercher des GIF"
+
+msgid "GIF'ler KLIPY'den gelir. Sitesinden ücretsiz bir anahtar alıp buraya yapıştır; anahtar yalnızca bu bilgisayarda, Windows'un kasasında durur."
+msgstr "Les GIF viennent de KLIPY. Obtenez une clé gratuite sur son site et collez-la ici ; elle reste sur ce PC, dans le coffre de Windows."
+
+msgid "Anahtarı yapıştır, Enter'a bas"
+msgstr "Collez la clé, appuyez sur Entrée"
+
+msgid "Anahtar al"
+msgstr "Obtenir une clé"
+
+msgid "Anahtarı unut"
+msgstr "Oublier la clé"
+
+msgid "Emoji"
+msgstr "Émojis"
+
+msgid "GIF"
+msgstr "GIF"
+
+msgid "İfadeler"
+msgstr "Kaomoji"
+
+msgid "Semboller"
+msgstr "Symboles"
+
+msgid "Emoji ara, sağ tıkla biriktir"
+msgstr "Chercher un émoji, clic droit pour cumuler"
+
+msgid "KLIPY'de ara"
+msgstr "Rechercher sur KLIPY"
+
+msgid "Windows bildirimlerini okuma izni kapalı"
+msgstr "L’autorisation de lire les notifications Windows est désactivée"
+
+msgid "{} bildirim"
+msgstr "{} notifications"
+
+msgid "Telefondaki KDE Connect eski, önce onu güncelle"
+msgstr "KDE Connect sur le téléphone est obsolète, mettez-le d’abord à jour"
+
+msgid "Bağlantı açılamadı, KDE Connect bu bilgisayarda da açık olabilir"
+msgstr "Connexion impossible, KDE Connect est peut-être aussi ouvert sur ce PC"
+
+msgid "Telefon eşleşmeyi kaldırdı"
+msgstr "Le téléphone a supprimé l’association"
+
+msgid "Telefon isteği kabul etmedi"
+msgstr "Le téléphone n’a pas accepté la demande"
+
+msgid "Telefonun saati bilgisayarınkinden farklı, eşleşme yapılamadı"
+msgstr "L’heure du téléphone diffère de celle du PC, association impossible"
+
+msgid "Telefon çalıyor"
+msgstr "Le téléphone sonne"
+
+msgid "Telefon bağlı değil"
+msgstr "Le téléphone n’est pas connecté"
+
+msgid "Telefon cevap vermedi"
+msgstr "Le téléphone n’a pas répondu"
+
+msgid "Gönderildi"
+msgstr "Envoyé"
+
+msgid "Dosya gönderilemedi"
+msgstr "Impossible d’envoyer le fichier"
+
+msgid "Gönderiliyor"
+msgstr "Envoi en cours"
+
+msgid "Telefon dosyayı almadı"
+msgstr "Le téléphone n’a pas pris le fichier"
+
+msgid "{} dosya gönderildi"
+msgstr "{} fichiers envoyés"
+
+msgid "%{} · şarj oluyor"
+msgstr "{} % · en charge"
+
+msgid "Sunucu bulunamadı"
+msgstr "Serveur introuvable"
+
+msgid "Adres ya da uygulama şifresi kabul edilmedi"
+msgstr "L’adresse ou le mot de passe d’application a été refusé"
+
+msgid "Sunucu bağlantıyı kesti"
+msgstr "Le serveur a coupé la connexion"
+
+msgid "Alıcının adresi doğru görünmüyor"
+msgstr "L’adresse du destinataire semble incorrecte"
+
+msgid "Uygulama şifresini yeniden yaz"
+msgstr "Saisissez à nouveau le mot de passe d’application"
+
+msgid "Adresini ve uygulama şifreni yaz"
+msgstr "Saisissez votre adresse et votre mot de passe d’application"
+
+msgid "Outlook ve Hotmail uygulama şifresini kapattı, bu hesaplar bağlanamıyor"
+msgstr "Outlook et Hotmail ont supprimé les mots de passe d’application, ces comptes ne peuvent pas se connecter"
+
+msgid "Bağlanıyor"
+msgstr "Connexion en cours"
+
+msgid "Bu postada yazı yok"
+msgstr "Ce message ne contient pas de texte"
+
+msgid "Konu yok"
+msgstr "Sans objet"
+
+msgid "{} yeni posta"
+msgstr "{} nouveaux messages"
+
+msgid "Ekler: {}"
+msgstr "Pièces jointes : {}"
+
+msgid "{} için cevap yaz"
+msgstr "Répondre à {}"
+
+msgid "Gönder"
+msgstr "Envoyer"
+
+msgid "Postanı bağla"
+msgstr "Connectez votre messagerie"
+
+msgid "Bilgisayarın doğrudan posta sunucuna bağlanır. Şifre Windows'un kasasında durur, postanı kimse görmez."
+msgstr "Votre PC se connecte directement à votre serveur de messagerie. Le mot de passe reste dans le coffre de Windows, personne ne voit vos messages."
+
+msgid "Posta adresin"
+msgstr "Votre adresse e-mail"
+
+msgid "Uygulama şifresi (normal şifren değil)"
+msgstr "Mot de passe d’application (pas l’habituel)"
+
+msgid "Şifreyi nereden alırım?"
+msgstr "Où l’obtenir ?"
+
+msgid "Sunucular"
+msgstr "Serveurs"
+
+msgid "Yeni posta"
+msgstr "Nouveau message"
+
+msgid "Tarayıcıda aç"
+msgstr "Ouvrir dans le navigateur"
+
+msgid "Hesaptan çık"
+msgstr "Se déconnecter"
+
+msgid "Gelen kutusu boş"
+msgstr "La boîte de réception est vide"
+
+msgid "Okumak için bir posta seç"
+msgstr "Choisissez un message à lire"
+
+msgid "Kime: {}"
+msgstr "À : {}"
+
+msgid "Kime"
+msgstr "À"
+
+msgid "Konu"
+msgstr "Objet"
+
+msgid "Cevapla"
+msgstr "Répondre"
+
+msgid "Yazını buraya yaz"
+msgstr "Écrivez votre message ici"
+
+msgid "Telefonunu bağla"
+msgstr "Connectez votre téléphone"
+
+msgid "Telefonuna KDE Connect uygulamasını kur ve aç. İkisi aynı ağda olsun. Her şey evindeki ağın içinde kalır."
+msgstr "Installez et ouvrez KDE Connect sur le téléphone, sur le même réseau. Tout reste dans votre réseau."
+
+msgid "Telefonu ara"
+msgstr "Chercher le téléphone"
+
+msgid "Uygulamayı bul"
+msgstr "Obtenir l’app"
+
+msgid "Telefon aranıyor"
+msgstr "Recherche du téléphone"
+
+msgid "Telefonda KDE Connect'i aç. Windows ağ izni sorarsa izin ver. Bulunan telefona tıkla."
+msgstr "Ouvrez KDE Connect sur le téléphone. Si Windows demande l’accès au réseau, autorisez-le. Cliquez sur le téléphone trouvé."
+
+msgid "Telefonda da bu kod yazıyorsa orada kabul et"
+msgstr "Si le téléphone affiche le même code, acceptez-le là-bas"
+
+msgid "Telefonda da bu kod yazıyorsa kabul et"
+msgstr "Si le téléphone affiche le même code, acceptez"
+
+msgid "Kabul et"
+msgstr "Accepter"
+
+msgid "Eşleşmeyi kaldır"
+msgstr "Dissocier"
+
+msgid "Telefonu çaldır"
+msgstr "Faire sonner"
+
+msgid "Dosya gönder"
+msgstr "Envoyer un fichier"
+
+msgid "Telefonda bildirim yok"
+msgstr "Aucune notification sur le téléphone"
+
+msgid "Telefonda KDE Connect'i aç, kendiliğinden bağlanır"
+msgstr "Ouvrez KDE Connect sur le téléphone, il se connecte tout seul"
+
+msgid "Her şeye baktın"
+msgstr "Vous êtes à jour"
+
+msgid "Bildirim ayarları"
+msgstr "Paramètres des notifications"
+
+msgid "Rahatsız etme"
+msgstr "Ne pas déranger"
+
+msgid "Hepsini temizle"
+msgstr "Tout effacer"
+
+msgid "Bildirim yok"
+msgstr "Aucune notification"
+
+msgid "İzin sayfasını aç"
+msgstr "Ouvrir la page d’autorisation"
+
+msgid "Bildirimi kaldır"
+msgstr "Supprimer la notification"
+
+msgid "Bilgisayarın, telefonun ve postanın bildirimleri tek yerde."
+msgstr "Notifications du PC, du téléphone et des mails au même endroit."
+
+msgid "Gelen kutun: oku, cevapla, yeni posta yaz."
+msgstr "Votre boîte : lire, répondre, écrire."
+
+msgid "Mesajlara cevap yaz, telefonu çaldır, dosya gönder."
+msgstr "Répondez aux messages, faites sonner le téléphone, envoyez des fichiers."
+
+msgid "Emoji, GIF ve sembol penceresini açar."
+msgstr "Ouvre la fenêtre des emojis, GIF et symboles."
+
+msgid "Posta"
+msgstr "Messagerie"
+
+msgid "Telefon"
+msgstr "Téléphone"
+
+msgid "Bilgisayar"
+msgstr "PC"
+
+msgid "Bu deftere ad ver"
+msgstr "Nommez ce carnet"
+
+msgid "Defter {}, {} not"
+msgstr "Carnet {}, {} notes"
+
+msgid "Madde ekle, Enter'a bas"
+msgstr "Ajoutez un élément, appuyez sur Entrée"
+
+msgid "Liste"
+msgstr "Liste"
+
+msgid "Hatırlat"
+msgstr "Rappel"
+
+msgid "Ne zaman? Örneğin yarın 9:00"
+msgstr "Quand ? Par exemple demain 9:00"
+
+msgid "Bildirimleri burada gör, dosya gönder, kaybolunca çaldır."
+msgstr "Voyez ses notifications ici, envoyez des fichiers, faites-le sonner s'il est perdu."
+
+msgid "iPhone'unu Windows'un Bluetooth sayfasından ekle, telefonda bildirimlere izin ver, sonra bağlan. Cevap yazmaya Apple izin vermiyor."
+msgstr "Ajoutez votre iPhone dans la page Bluetooth de Windows, autorisez les notifications sur le téléphone, puis connectez. Apple ne permet pas de répondre."
+
+msgid "Bluetooth sayfasını aç"
+msgstr "Ouvrir la page Bluetooth"
+
+msgid "Dosya göndermek ve çaldırmak için iPhone'da KDE Connect açık olmalı."
+msgstr "Pour envoyer des fichiers et le faire sonner, KDE Connect doit être ouvert sur l'iPhone."
+
+msgid "Bağla"
+msgstr "Connecter"
+
+msgid "iPhone yakına gelince kendiliğinden bağlanır"
+msgstr "Se connecte tout seul quand l'iPhone est à proximité"
+
+msgid "iPhone aranıyor"
+msgstr "Recherche de l'iPhone"
+
+msgid "iPhone bulunamadı. Bluetooth sayfasından eşle, telefonda bildirimlere izin ver, sonra yeniden dene."
+msgstr "iPhone introuvable. Associez-le dans la page Bluetooth, autorisez les notifications sur le téléphone, puis réessayez."

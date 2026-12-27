@@ -14,6 +14,14 @@ export struct QuickTile {
     chosen: bool,
 }
 
+// İkinci sayfadaki tuş.
+export struct QuickKey {
+    glyph: string,
+    name: string,
+    hue: float,
+    chosen: bool,
+}
+
 // Ayrıntı sayfasının satırı: bir ağ, bir cihaz veya bir bilgi.
 export struct QuickRow {
     glyph: string,
@@ -175,6 +183,13 @@ export component Quick inherits Window {
     // Satırlardan biri parola istiyor.
     in property <bool> asking;
     in-out property <bool> editing;
+    // 0: ayar kutuları, 1: küçük tuşlar.
+    in-out property <int> side;
+    in property <[QuickKey]> keys;
+    // Son tuşun sonucu: atılan zar, kopyalanan şifre.
+    in-out property <string> key-note;
+    property <string> hovered;
+    callback key-clicked(int);
     // Boş değilse ayrıntı sayfası görünür.
     in property <string> page;
     in property <string> page-status;
@@ -222,13 +237,15 @@ export component Quick inherits Window {
     property <int> levels: (root.volume-present ? 1 : 0) + (root.microphone-present ? 1 : 0) + (root.brightness-present ? 1 : 0);
     property <length> levels-height: root.levels > 0 && !root.editing ? 8px + root.levels * 40px : 0px;
     // Sığmayan sıralar kaydırılır.
-    property <int> lines: max(1, min(min(root.editing ? 8 : 5, ceil(root.tiles.length / 2)), floor((root.space-height - 76px - root.levels-height) / 64px)));
+    property <int> lines: max(1, min(min(root.editing ? 8 : 5, ceil(root.tiles.length / 2)), floor((root.space-height - 80px - root.levels-height) / 64px)));
     property <length> tiles-height: root.lines * 64px - 8px;
     // Sayfa içeriği kadar uzar; parola istenirken en uzun haline gelir.
     property <length> page-height: root.asking ? 440px
         : 74px + (root.page-status != "" ? 42px : 0px) + root.rows.length * 50px + (root.page-action != "" ? 42px : 0px)
             + (root.page-mixes ? 42px + max(34px, root.mixer.length * 60px) : 0px);
-    property <length> natural: root.page != "" ? clamp(root.page-height, 176px, 464px) : 32px + root.tiles-height + root.levels-height + 52px;
+    property <length> natural: root.page != "" ? clamp(root.page-height, 176px, 464px) : root.body + 88px;
+    // Tuş sayfası kendi içeriği kadar yer tutar.
+    property <length> body: root.side == 1 && !root.editing ? min(max(3, ceil(root.keys.length / 7)) * 46px, root.space-height - 88px) : root.tiles-height + root.levels-height;
     property <length> full-height: min(root.natural, root.space-height);
     public function report-shape() {
         root.shaped(root.at-top ? 0px : root.height - root.full-height, root.full-height);
@@ -249,6 +266,8 @@ export component Quick inherits Window {
                 if (root.page != "") { root.back(); } else { root.escaped(); }
                 return accept;
             }
+            if (root.page == "" && event.text == Key.RightArrow) { root.side = 1; return accept; }
+            if (root.page == "" && event.text == Key.LeftArrow) { root.side = 0; return accept; }
             reject
         }
     }
@@ -267,6 +286,14 @@ export component Quick inherits Window {
         animate y { duration: root.open ? 340ms : 200ms; easing: Motion.soft; }
         animate opacity { duration: 120ms; }
 
+        // Tuşlardan artan yerde tekerlek de sayfa değiştirir.
+        if root.page == "": TouchArea {
+            scroll-event(event) => {
+                if (event.delta-x == 0 && event.delta-y == 0) { return reject; }
+                root.side = event.delta-x < 0 || event.delta-y < 0 ? 1 : 0;
+                accept
+            }
+        }
         if root.page == "": Flickable {
             interactive: false;
             content-width: self.width;
@@ -275,50 +302,126 @@ export component Quick inherits Window {
                 height: root.natural;
                 padding: 16px;
                 padding-bottom: 10px;
-                spacing: 14px;
+                spacing: 8px;
                 alignment: start;
 
-                Flickable {
-                    height: root.tiles-height;
-                    interactive: false;
-                    content-height: max(self.height, ceil(root.tiles.length / 2) * 64px - 8px);
-                    for tile[i] in root.tiles: Switch {
-                        x: mod(i, 2) * 170px;
-                        y: floor(i / 2) * 64px;
-                        // Tek kalan sonuncu satırı doldurur.
-                        width: i == root.tiles.length - 1 && mod(i, 2) == 0 ? 332px : 162px;
-                        tile: tile;
-                        editing: root.editing;
-                        clicked => { root.tile-clicked(i); }
-                        expanded => { root.tile-expanded(i); }
-                        menu => { root.tile-menu(i); }
+                strip := Rectangle {
+                    height: root.body;
+                    clip: true;
+                    property <float> at: root.side;
+                    animate at { duration: 320ms; easing: Motion.soft; }
+
+                    Rectangle {
+                        x: -strip.at * (strip.width + 16px);
+                        visible: strip.at < 0.99;
+                        SwipeGestureHandler {
+                            y: 0;
+                            height: root.tiles-height;
+                            handle-swipe-left: true;
+                            swiped => { if (self.current-position.x - self.pressed-position.x < -40px) { root.side = 1; } }
+                            Flickable {
+                                interactive: false;
+                                content-height: max(self.height, ceil(root.tiles.length / 2) * 64px - 8px);
+                                for tile[i] in root.tiles: Switch {
+                                    x: mod(i, 2) * 170px;
+                                    y: floor(i / 2) * 64px;
+                                    // Tek kalan sonuncu satırı doldurur.
+                                    width: i == root.tiles.length - 1 && mod(i, 2) == 0 ? 332px : 162px;
+                                    tile: tile;
+                                    editing: root.editing;
+                                    clicked => { root.tile-clicked(i); }
+                                    expanded => { root.tile-expanded(i); }
+                                    menu => { root.tile-menu(i); }
+                                }
+                            }
+                        }
+                        if root.levels > 0 && !root.editing: VerticalLayout {
+                            y: root.tiles-height + 14px;
+                            height: self.preferred-height;
+                            spacing: 6px;
+                            if root.volume-present: Level {
+                                glyph: Data.volume-glyph;
+                                label: @tr("Ses");
+                                value: root.volume;
+                                muted: root.volume-muted;
+                                mute => { root.mute-volume(); }
+                                moved(to) => { root.set-volume(to); }
+                            }
+                            if root.microphone-present: Level {
+                                glyph: root.microphone-muted ? "\u{F781}" : "\u{E720}";
+                                value: root.microphone;
+                                label: @tr("Mikrofon");
+                                muted: root.microphone-muted;
+                                mute => { root.mute-microphone(); }
+                                moved(to) => { root.set-microphone(to); }
+                            }
+                            if root.brightness-present: Level {
+                                glyph: "\u{E706}";
+                                can-mute: false;
+                                value: root.brightness;
+                                label: @tr("Parlaklık");
+                                moved(to) => { root.set-brightness(to); }
+                            }
+                        }
+                    }
+
+                    // İkinci sayfa: zemini olmayan, yan yana küçük tuşlar.
+                    SwipeGestureHandler {
+                        x: (1 - strip.at) * (strip.width + 16px);
+                        visible: strip.at > 0.01;
+                        handle-swipe-right: true;
+                        swiped => { if (self.current-position.x - self.pressed-position.x > 40px) { root.side = 0; } }
+                        if root.keys.length == 0: Text { text: @tr("Kaleme bas, istediğin tuşları seç."); color: Theme.muted; font-size: 12px; }
+                        board := Flickable {
+                            property <length> cell: self.width / 7;
+                            interactive: false;
+                            content-height: max(self.height, ceil(root.keys.length / 7) * 46px);
+                            for key[i] in root.keys: Rectangle {
+                                accessible-role: button;
+                                accessible-label: key.name;
+                                accessible-action-default => { root.key-clicked(i); }
+                                x: mod(i, 7) * board.cell + (board.cell - self.width) / 2;
+                                y: floor(i / 7) * 46px + 2px;
+                                width: 42px;
+                                height: 42px;
+                                border-radius: 14px;
+                                background: push.pressed ? Theme.tint(key.hue).with-alpha(26%) : push.has-hover ? Theme.tint(key.hue).with-alpha(15%) : root.editing && key.chosen ? Theme.pill : transparent;
+                                opacity: root.editing && !key.chosen ? 0.4 : 1;
+                                animate background { duration: 120ms; }
+                                Icon {
+                                    text: key.glyph;
+                                    font-size: push.pressed ? 17px : push.has-hover ? 21px : 19px;
+                                    color: Theme.tint(key.hue);
+                                    animate font-size { duration: 220ms; easing: Motion.bounce; }
+                                }
+                                push := TouchArea {
+                                    changed has-hover => {
+                                        if (self.has-hover) { root.hovered = key.name; root.key-note = ""; } else if (root.hovered == key.name) { root.hovered = ""; }
+                                    }
+                                    clicked => { root.key-clicked(i); }
+                                }
+                            }
+                        }
+                        Trail { x: parent.width - 3px; view: board.height; full: board.content-height; at: board.content-y; }
                     }
                 }
 
-                if root.levels > 0 && !root.editing: VerticalLayout {
-                    spacing: 6px;
-                    if root.volume-present: Level {
-                        glyph: Data.volume-glyph;
-                        label: @tr("Ses");
-                        value: root.volume;
-                        muted: root.volume-muted;
-                        mute => { root.mute-volume(); }
-                        moved(to) => { root.set-volume(to); }
-                    }
-                    if root.microphone-present: Level {
-                        glyph: root.microphone-muted ? "\u{F781}" : "\u{E720}";
-                        value: root.microphone;
-                        label: @tr("Mikrofon");
-                        muted: root.microphone-muted;
-                        mute => { root.mute-microphone(); }
-                        moved(to) => { root.set-microphone(to); }
-                    }
-                    if root.brightness-present: Level {
-                        glyph: "\u{E706}";
-                        can-mute: false;
-                        value: root.brightness;
-                        label: @tr("Parlaklık");
-                        moved(to) => { root.set-brightness(to); }
+                // Hangi sayfadayız; tıklayınca ötekine geçer.
+                HorizontalLayout {
+                    height: 12px;
+                    alignment: center;
+                    for which in [0, 1]: dot := TouchArea {
+                        width: 26px;
+                        accessible-role: button;
+                        accessible-label: which == 0 ? @tr("Hızlı ayarlar") : @tr("Tuşlar");
+                        clicked => { root.side = which; }
+                        Rectangle {
+                            width: root.side == which ? 18px : 6px;
+                            height: 6px;
+                            border-radius: 3px;
+                            background: root.side == which ? Theme.accent : dot.has-hover ? Theme.muted : Theme.track;
+                            animate width { duration: 240ms; easing: Motion.soft; }
+                        }
                     }
                 }
 
@@ -328,8 +431,9 @@ export component Quick inherits Window {
                     Text {
                         horizontal-stretch: 1;
                         text: root.editing ? @tr("Göstermek istediklerini seç")
+                            : root.side == 1 ? (root.key-note != "" ? root.key-note : root.hovered != "" ? root.hovered : @tr("Tuşlar"))
                             : Data.battery-present ? (Data.battery-charging ? @tr("Pil %{}, şarj oluyor", Data.battery-percent) : @tr("Pil %{}", Data.battery-percent)) : Data.long-date;
-                        color: Theme.muted;
+                        color: root.side == 1 && (root.key-note != "" || root.hovered != "") ? Theme.text : Theme.muted;
                         font-size: 12px;
                         vertical-alignment: center;
                         overflow: elide;

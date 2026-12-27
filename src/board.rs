@@ -3,8 +3,10 @@
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
+use std::time::Duration;
 
-use slint::{ComponentHandle, Global, Model, ModelRc, VecModel};
+use slint::platform::WindowEvent;
+use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
 
 use crate::config::Config;
 use crate::layout::{self, Accent, Align, Card, Kind, Layout, Switch, Zone};
@@ -15,6 +17,8 @@ use crate::{Bar, CardItem, Data, PaletteItem, PillItem, WidgetItem};
 const LEAVE_DISTANCE: f32 = 24.0;
 /// Bundan az oynayan fare sürükleme değil tıklamadır.
 const CLICK_DISTANCE: f32 = 5.0;
+/// Widget bu kadar basılı tutulunca yerinden çekilebilir.
+const HOLD: Duration = Duration::from_millis(420);
 
 struct Drag {
     kind: Kind,
@@ -26,6 +30,18 @@ struct Drag {
     moved: bool,
     x: f32,
     leaving: bool,
+}
+
+/// Düzenleme kapalıyken basılı tutulan widget.
+#[derive(Clone, Copy, Default)]
+enum Hold {
+    #[default]
+    None,
+    /// Basıldı, süre dolmadı.
+    Waiting(Kind, (f32, f32)),
+    /// Süre doldu; fare oynarsa yerinden çekilir, oynamazsa sıradan bir tıklamadır.
+    Ready(Kind, (f32, f32)),
+    Dragging,
 }
 
 /// Kenarından tutulan widget.
@@ -126,6 +142,8 @@ pub struct Board {
     layout: RefCell<Layout>,
     drag: RefCell<Option<Drag>>,
     resize: RefCell<Option<Resize>>,
+    hold: Cell<Hold>,
+    hold_timer: Timer,
     palette: Rc<VecModel<PaletteItem>>,
     cards: Rc<VecModel<CardItem>>,
     /// Sağ uçta masaüstü düğmesine ayrılan yer.
@@ -248,6 +266,8 @@ impl Board {
                 layout: RefCell::new(layout),
                 drag: RefCell::default(),
                 resize: RefCell::default(),
+                hold: Cell::default(),
+                hold_timer: Timer::default(),
                 palette: Rc::new(Kind::ALL.iter().copied().map(card).collect::<Vec<_>>().into()),
                 cards: Rc::new(Card::ALL.iter().copied().map(panel_card).collect::<Vec<_>>().into()),
                 reserved: Cell::default(),
@@ -334,7 +354,7 @@ impl Board {
     /// Paneldeki kartlar ve kapladıkları satır.
     pub fn panel(&self) -> (Vec<Card>, usize) {
         let cards = self.layout.borrow().panel.clone();
-        let rows = layout::grid(&cards).last().map_or(1, |(_, row)| row + 1);
+        let rows = layout::grid(&cards).iter().map(|(_, row)| row + 1).max().unwrap_or(1);
         (cards, rows)
     }
 
@@ -344,6 +364,14 @@ impl Board {
 
     pub fn switches(&self) -> Vec<Switch> {
         self.layout.borrow().quick.clone()
+    }
+
+    pub fn keys(&self) -> Vec<Kind> {
+        self.layout.borrow().keys.clone()
+    }
+
+    pub fn toggle_key(&self, kind: Kind) {
+        self.change(|layout| layout.toggle_key(kind));
     }
 
     pub fn toggle_switch(&self, switch: Switch) {
@@ -397,7 +425,7 @@ impl Board {
             .zip(&cards)
             .filter(|((c, r), other)| {
                 let middle = *c as f32 + other.info().span as f32 / 2.0;
-                (*r as f32) < line.floor() || (*r as f32 == line.floor() && middle < column)
+                (*r as f32) < line.floor() || (*r as f32 == line.floor() && card.info().span == 1 && middle < column)
             })
             .count();
         self.card_moved(row, slot);
@@ -504,8 +532,88 @@ impl Board {
         self.refresh();
     }
 
+    /// Bara basıldı. Düzenleme ekranı açılmadan da widget'lar basılı tutulup taşınabilir.
+    pub fn press(&self, app: &crate::App) {
+        self.release();
+        if app.bar.editing.get() {
+            return;
+        }
+        let (Some(kind), Some(at)) = (self.under_pointer(), self.pointer()) else { return };
+        self.hold.set(Hold::Waiting(kind, at));
+        self.hold_timer.start(TimerMode::SingleShot, HOLD, || {
+            crate::with_app(|app| app.board.held());
+        });
+    }
+
+    fn held(&self) {
+        if let Hold::Waiting(kind, at) = self.hold.get() {
+            self.hold.set(Hold::Ready(kind, at));
+            self.show_ready(index(kind) as i32);
+        }
+    }
+
+    fn show_ready(&self, row: i32) {
+        if let Some(ui) = self.ui.upgrade() {
+            ui.set_ready(row);
+        }
+    }
+
+    /// Fare bar üstünde oynadı. Taşınan widget varsa olay başkasına gitmez.
+    pub fn pointer_moved(&self, pressed: bool) -> bool {
+        let far = |from: (f32, f32)| self.pointer().is_some_and(|at| (at.0 - from.0).hypot(at.1 - from.1) >= CLICK_DISTANCE);
+        match self.hold.get() {
+            Hold::None => return false,
+            // Tuş başka bir pencerede bırakılmış.
+            _ if !pressed => {
+                self.release();
+                return false;
+            }
+            // Beklemeden çekilen simge kendi sırasında yer değiştirir.
+            Hold::Waiting(_, at) => {
+                if far(at) {
+                    self.release();
+                }
+                return false;
+            }
+            Hold::Ready(kind, at) => {
+                if !far(at) {
+                    return false;
+                }
+                self.hold.set(Hold::Dragging);
+                self.show_ready(-1);
+                // Widget kendi tıklamasını beklemeyi bıraksın.
+                if let Some(ui) = self.ui.upgrade() {
+                    let _ = ui.window().dispatch_event_with_result(WindowEvent::PointerExited);
+                }
+                crate::with_app(|app| {
+                    app.close_popups();
+                    app.hide_tooltip();
+                });
+                self.drag_from(kind, at, false);
+            }
+            Hold::Dragging => {}
+        }
+        self.drag_moved();
+        true
+    }
+
+    /// Tuş bırakıldı.
+    pub fn release(&self) {
+        self.hold_timer.stop();
+        match self.hold.take() {
+            Hold::Ready(..) => self.show_ready(-1),
+            Hold::Dragging => self.drag_ended(),
+            _ => {}
+        }
+    }
+
     pub fn drag_started(&self, kind: Kind, from_palette: bool) {
-        let Some(start) = self.pointer() else { return };
+        if let Some(start) = self.pointer() {
+            self.drag_from(kind, start, from_palette);
+        }
+    }
+
+    fn drag_from(&self, kind: Kind, start: (f32, f32), from_palette: bool) {
         let x = self.main.widgets.row_data(index(kind)).map_or(0.0, |item| item.x);
         self.drag.replace(Some(Drag {
             kind,
@@ -532,7 +640,10 @@ impl Board {
             drag.x = x - drag.grab;
             drag.leaving = y < -LEAVE_DISTANCE || y > height + LEAVE_DISTANCE;
             let mut layout = self.layout.borrow_mut();
-            if drag.leaving {
+            // Düzenleme kapalıyken bardan uzaklaşan widget silinmez, eski yerine döner.
+            if drag.leaving && matches!(self.hold.get(), Hold::Dragging) {
+                *layout = drag.before.clone();
+            } else if drag.leaving {
                 layout.remove(drag.kind);
             } else {
                 let laid = self.lay(layout.clone());

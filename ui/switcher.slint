@@ -1,10 +1,13 @@
 import { Theme, Icon, Glass } from "theme.slint";
 
 export struct SwitchItem {
+    // Görüntünün yeri; isim altındadır.
     x: length,
     y: length,
     width: length,
     height: length,
+    // Sığmayan pencerede 0, geride duranlarda 1'den az.
+    shown: float,
     icon: image,
     title: string,
     // Canlı görüntüsü yok, yerine simgesi çizilir.
@@ -14,7 +17,7 @@ export struct SwitchItem {
 }
 
 // Alt+Tab ekranı. Pencerelerin canlı görüntülerini Windows, kartların
-// ortasındaki boşluğa çizer.
+// yerine çizer; üstlerine hiçbir şey konamaz.
 export component Switcher inherits Window {
     in property <length> board-width: 400px;
     in property <length> board-height: 200px;
@@ -34,7 +37,7 @@ export component Switcher inherits Window {
     height: root.board-height;
 
     Rectangle {
-        border-radius: 24px;
+        border-radius: 28px;
         background: Theme.ground;
         border-width: 1px;
         border-color: Theme.line;
@@ -57,58 +60,78 @@ export component Switcher inherits Window {
             accessible-label: item.title;
             accessible-action-default => { root.chosen(i); }
             property <bool> current: i == root.selected;
-            property <bool> closing: (current || touch.has-hover) && item.closable;
-            property <bool> numbered: i < 9 && root.query == "";
+            property <bool> over: touch.has-hover || close.has-hover;
+            visible: item.shown > 0.02;
+            opacity: item.shown > 0.7 ? 1 : item.shown / 0.7;
             x: item.x;
             y: item.y;
             width: item.width;
-            height: item.height;
-            border-radius: 14px;
-            background: current ? Theme.hover : touch.has-hover ? Theme.pill : transparent;
-            border-width: 2px;
-            border-color: i == root.selected ? Theme.accent : transparent;
+            height: item.height + 44px;
 
-            if item.icon.width > 0: Image {
-                x: 11px;
-                y: 9px;
-                width: 22px;
-                height: 22px;
-                source: item.icon;
-                image-rendering: smooth;
+            // Öndekinin arkasındaki ışık ve çerçeve.
+            if current: Rectangle {
+                x: -8px;
+                y: -8px;
+                width: parent.width + 16px;
+                height: item.height + 16px;
+                border-radius: 16px;
+                background: Theme.accent.with-alpha(16%);
+                border-width: 2px;
+                border-color: Theme.accent;
             }
-            Text {
-                x: item.icon.width > 0 ? 41px : 12px;
-                y: 10px;
-                width: parent.width - self.x - (closing ? 40px : numbered ? 30px : 12px);
-                height: 20px;
-                vertical-alignment: center;
-                text: item.title;
-                color: i == root.selected ? Theme.text : Theme.muted;
-                font-size: 12px;
-                font-weight: 600;
-                overflow: elide;
-            }
-            // Bu rakama basınca doğrudan geçilir. Seçili ya da farenin altındaki kartta yerini kapatma düğmesi alır.
-            if numbered && !closing: Text {
-                x: parent.width - 24px;
-                y: 10px;
-                height: 20px;
-                vertical-alignment: center;
-                text: i + 1;
-                color: Theme.muted;
-                font-size: 11px;
+            if !current && over: Rectangle {
+                x: -5px;
+                y: -5px;
+                width: parent.width + 10px;
+                height: item.height + 10px;
+                border-radius: 12px;
+                background: Theme.hover;
             }
             if item.blank: Rectangle {
-                x: 10px;
-                y: 38px;
-                width: parent.width - 20px;
-                height: parent.height - 48px;
-                border-radius: 8px;
+                y: 0;
+                width: parent.width;
+                height: item.height;
+                border-radius: 9px;
                 background: Theme.pill;
-                Image {
-                    width: 22px;
-                    height: 22px;
-                    source: item.icon;
+                Image { width: 24px; height: 24px; source: item.icon; image-rendering: smooth; }
+            }
+
+            // İsim görüntünün altında, ortada.
+            HorizontalLayout {
+                y: item.height + (current ? 15px : 9px);
+                width: parent.width;
+                height: 24px;
+                alignment: center;
+                spacing: 8px;
+                if item.icon.width > 0: VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: current ? 20px : 16px;
+                        height: self.width;
+                        source: item.icon;
+                        image-rendering: smooth;
+                        opacity: current || over ? 1 : 0.75;
+                    }
+                }
+                Text {
+                    max-width: max(20px, item.width - (current ? 90px : 56px));
+                    vertical-alignment: center;
+                    text: item.title;
+                    color: current || over ? Theme.text : Theme.muted;
+                    font-size: current ? 15px : 12px;
+                    font-weight: current ? 700 : 500;
+                    overflow: elide;
+                }
+                // Bu rakama basınca doğrudan geçilir.
+                if i < 9 && root.query == "" && !over: VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 16px;
+                        height: 16px;
+                        border-radius: 5px;
+                        background: Theme.pill;
+                        Text { text: i + 1; color: Theme.muted; font-size: 10px; font-weight: 600; }
+                    }
                 }
             }
             // Fare gezinirken seçim değişmez; Alt bırakılınca klavyeyle seçilen açılır.
@@ -117,16 +140,17 @@ export component Switcher inherits Window {
                 pointer-event(event) => {
                     if (event.button == PointerEventButton.middle && event.kind == PointerEventKind.up && item.closable) { root.closed(i); }
                 }
-                if closing: Rectangle {
-                    x: parent.width - 34px;
-                    y: 6px;
-                    width: 28px;
-                    height: 28px;
-                    border-radius: 9px;
-                    background: close.has-hover ? Theme.warning : Theme.hover;
-                    Icon { text: "\u{E8BB}"; font-size: 10px; color: close.has-hover ? Theme.panel : Theme.text; }
-                    close := TouchArea { clicked => { root.closed(i); } }
-                }
+            }
+            Rectangle {
+                visible: over && item.closable;
+                x: parent.width - 24px;
+                y: item.height + (current ? 15px : 9px);
+                width: 24px;
+                height: 24px;
+                border-radius: 8px;
+                background: close.has-hover ? Theme.warning : Theme.hover;
+                Icon { text: "\u{E8BB}"; font-size: 9px; color: close.has-hover ? Theme.panel : Theme.text; }
+                close := TouchArea { clicked => { root.closed(i); } }
             }
         }
     }

@@ -1,7 +1,8 @@
 //! Takvim hesabı. Hafta pazartesi başlar.
 
-use windows::Win32::Foundation::SYSTEMTIME;
+use windows::Win32::Foundation::{FILETIME, SYSTEMTIME};
 use windows::Win32::System::SystemInformation::GetLocalTime;
+use windows::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub struct Date {
@@ -77,6 +78,29 @@ impl Date {
         };
         crate::lang::date(&time, pattern)
     }
+}
+
+/// 1970'ten beri saniye → posta başlığındaki tarih.
+pub fn mail_date(seconds: i64) -> String {
+    let date = Date::from_days(seconds.div_euclid(86_400));
+    let clock = seconds.rem_euclid(86_400);
+    let day = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][date.weekday() as usize];
+    let month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][date.month as usize - 1];
+    format!("{day}, {} {month} {} {:02}:{:02}:{:02} +0000", date.day, date.year, clock / 3600, clock / 60 % 60, clock % 60)
+}
+
+/// Bir anın kısa yazılışı: bugünse saati, değilse günü.
+pub fn when(seconds: i64) -> String {
+    let ticks = (seconds + 11_644_473_600).max(0) as u64 * 10_000_000;
+    let time = FILETIME { dwLowDateTime: ticks as u32, dwHighDateTime: (ticks >> 32) as u32 };
+    let (mut utc, mut local) = (SYSTEMTIME::default(), SYSTEMTIME::default());
+    unsafe {
+        if FileTimeToSystemTime(&time, &mut utc).is_err() || SystemTimeToTzSpecificLocalTime(None, &utc, &mut local).is_err() {
+            return String::new();
+        }
+    }
+    let date = Date::new(local.wYear as i32, local.wMonth as u32, local.wDay as u32);
+    if date == Date::today() { format!("{:02}:{:02}", local.wHour, local.wMinute) } else { date.format("d MMM") }
 }
 
 /// Ayın takvim sayfası: pazartesiyle başlayan 6 hafta.

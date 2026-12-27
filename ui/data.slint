@@ -53,6 +53,8 @@ export struct DayCell {
     today: bool,
     selected: bool,
     marked: bool,
+    // Bitmemiş iş sayısı.
+    count: int,
 }
 
 export struct ForecastDay {
@@ -102,6 +104,48 @@ export struct CardState {
     ask: string,
 }
 
+// Açık duran mektup.
+export struct MailLetter {
+    name: string,
+    address: string,
+    subject: string,
+    time: string,
+    text: string,
+}
+
+export struct NoticeRow {
+    icon: image,
+    glyph: string,
+    app: string,
+    title: string,
+    text: string,
+    time: string,
+    hue: float,
+    phone: bool,
+    // Cevap yazılabilir.
+    reply: bool,
+    open: bool,
+}
+
+// Pencere düzeninde bir bölme; ölçüler ekranın payı.
+export struct SlotItem {
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    icon: image,
+    name: string,
+    filled: bool,
+}
+
+export struct SceneItem {
+    name: string,
+    detail: string,
+    slots: [SlotItem],
+    // Bölmelerle kurulmuş, yeniden düzenlenebilir.
+    editable: bool,
+}
+
 export struct Hour {
     name: string,
     sky: int,
@@ -129,6 +173,8 @@ export global Data {
     callback app-clicked(int);
     // Sıra -1 ise fare hiçbir pencerenin üstünde değil.
     callback app-hovered(int, length);
+    // Tekerlek: o uygulamanın sesi. 1 yukarı, -1 aşağı.
+    callback app-scrolled(int, int);
     // Orta tuş: yeni pencere.
     callback app-another(int);
     // Sığmayan uygulamalar: ilkinin sırası ve düğmenin ortası.
