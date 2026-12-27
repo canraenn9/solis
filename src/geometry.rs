@@ -14,6 +14,11 @@ impl Rect {
     pub fn contains(&self, x: i32, y: i32) -> bool {
         (self.left..self.right).contains(&x) && (self.top..self.bottom).contains(&y)
     }
+
+    /// Ortak alanları var mı? Yalnızca kenarları değiyorsa yoktur.
+    pub fn overlaps(self, other: Self) -> bool {
+        self.left < other.right && other.left < self.right && self.top < other.bottom && other.top < self.bottom
+    }
 }
 
 /// %100 ölçekteki yüksekliği ekranın ölçeğine çevirir.
@@ -78,6 +83,14 @@ mod tests {
     use super::*;
 
     const SCREEN: Rect = Rect { left: 0, top: 0, right: 1920, bottom: 1080 };
+
+    #[test]
+    fn bar_overlaps_free_space_only_when_its_space_is_not_kept() {
+        let screen = Rect { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let bar = strip(screen, Edge::Bottom, 42);
+        assert!(!bar.overlaps(Rect { bottom: 1038, ..screen }));
+        assert!(bar.overlaps(Rect { top: 42, ..screen }));
+    }
 
     #[test]
     fn strip_sticks_to_the_edge() {

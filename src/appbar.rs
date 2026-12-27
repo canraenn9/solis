@@ -4,7 +4,9 @@
 
 use std::cell::Cell;
 use std::ffi::c_void;
+use std::time::Duration;
 
+use slint::{Timer, TimerMode};
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::*;
 
@@ -22,6 +24,9 @@ use crate::geometry::{self, Rect};
 use crate::monitors::{self, Monitor, from_win};
 
 const CALLBACK: u32 = WM_APP + 1;
+/// Ayrılan yere bakmadan önce Windows'a ve öteki pencerelere tanınan süre.
+const SPACE_WAIT: Duration = Duration::from_millis(1500);
+const SPACE_TRIES: u32 = 3;
 
 pub enum Event {
     /// Bara sağ tıklandı.
@@ -87,6 +92,10 @@ pub struct AppBar {
     screen_off: Cell<bool>,
     /// Pano dinleniyor.
     copies: Cell<bool>,
+    /// Windows'a kayıtlı, yer ayırabilir.
+    registered: Cell<bool>,
+    space_check: Timer,
+    space_tries: Cell<u32>,
 }
 
 impl AppBar {
@@ -127,6 +136,9 @@ impl AppBar {
             locked: Cell::new(false),
             screen_off: Cell::new(false),
             copies: Cell::new(false),
+            registered: Cell::new(false),
+            space_check: Timer::default(),
+            space_tries: Cell::new(0),
         }));
         unsafe {
             if !SetWindowSubclass(hwnd, Some(subclass), 1, bar as *const Self as usize).as_bool() {
@@ -166,7 +178,7 @@ impl AppBar {
         monitors::all().into_iter().find(|m| m.name == name)
     }
 
-    pub fn apply(&self, config: Config) {
+    pub fn apply(&'static self, config: Config) {
         if config.edge != self.config().edge {
             // Çekilmişse kayma payı eski kenara göredir.
             self.slide.set(0);
@@ -181,6 +193,8 @@ impl AppBar {
 
     /// Ayrılan yeri Windows'a geri verir.
     pub fn remove(&self) {
+        self.registered.set(false);
+        self.space_check.stop();
         unsafe { SHAppBarMessage(ABM_REMOVE, &mut self.data()) };
     }
 
@@ -290,15 +304,44 @@ impl AppBar {
         }
     }
 
-    fn register(&self) {
+    fn register(&'static self) {
         // Oturum açılırken Explorer henüz hazır olmayabilir; hazır olunca yeniden gelinir.
         if unsafe { SHAppBarMessage(ABM_NEW, &mut self.data()) } == 0 && crate::trayhost::real().is_some() {
             crate::log("bar Windows'a kaydedilemedi");
         }
+        self.registered.set(true);
         self.reposition();
     }
 
-    fn reposition(&self) {
+    /// Windows'un ayırdığı yer barın durduğu yer mi? Kayıt eski kenarda kalırsa
+    /// orada boşluk oluşur, büyütülmüş pencerenin altı da barın arkasında kalır.
+    fn check_space(&'static self) {
+        let Some(place) = self.rect.get().filter(|_| self.registered.get()) else { return };
+        let Some(screen) = self.monitor() else { return };
+        let own = !self.config.get().hide_for_maximized || self.screen.is_some();
+        if !own || !place.overlaps(screen.work) {
+            return self.space_tries.set(0);
+        }
+        let tries = self.space_tries.get();
+        if tries == SPACE_TRIES {
+            return;
+        }
+        self.space_tries.set(tries + 1);
+        crate::log(&format!("barın yeri ayrılmamış, yeniden isteniyor ({}): bar {place:?}, boş alan {:?}", tries + 1, screen.work));
+        if tries == 0 {
+            self.reposition();
+        } else {
+            self.remove();
+            self.register();
+        }
+    }
+
+    /// Ardı ardına gelen haberlerde tek kez, ortalık durulunca bakılır.
+    fn check_space_soon(&'static self) {
+        self.space_check.start(TimerMode::SingleShot, SPACE_WAIT, || self.check_space());
+    }
+
+    fn reposition(&'static self) {
         let Some(Monitor { area: screen, dpi, .. }) = self.monitor() else { return };
         let config = self.config.get();
         let Config { edge, hide_for_maximized, .. } = config;
@@ -331,6 +374,7 @@ impl AppBar {
         let moved = self.rect.replace(place) != place;
         let rc = data.rc;
         self.set_pos(Some(HWND_TOPMOST), rc, SWP_NOACTIVATE);
+        self.check_space_soon();
         // Windows tema değişince de haber verir; yer aynıysa açık panel kapanmasın.
         if moved {
             (self.on_event)(Event::Moved);
@@ -457,6 +501,9 @@ unsafe extern "system" fn subclass(
             let colors = !what.is_null() && unsafe { what.to_string() }.is_ok_and(|w| w == "ImmersiveColorSet");
             if colors || wparam.0 == SPI_SETDESKWALLPAPER.0 as usize {
                 (bar.on_event)(Event::Appearance);
+            }
+            if wparam.0 == SPI_SETWORKAREA.0 as usize {
+                bar.check_space_soon();
             }
             next()
         }
