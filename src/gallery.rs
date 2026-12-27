@@ -146,6 +146,14 @@ fn tile(kind: Kind) -> Tile {
     if kind == Kind::Agenda {
         return Tile { text: "25".into(), sub: "CUM".into(), value: 0.42, more: list(vec![0.38, 0.6, 0.75]), names: words(&["Toplantı", "14:30, 2 sa sonra"]), ..Default::default() };
     }
+    let shop = |text: &str, sub: &str| Tile { glyph: info.glyph.into(), text: text.into(), sub: sub.into(), ..Default::default() };
+    match kind {
+        Kind::FreeGame => return shop("Kayıp Orman", "3 sa 12 dk kaldı"),
+        Kind::Deals => return shop("Yıldız Yolu", "-%75 $4,99"),
+        Kind::AppTime => return shop("Tarayıcı", "2 sa 14 dk"),
+        Kind::Fox => return Tile { on: true, ..Default::default() },
+        _ => {}
+    }
     Tile {
         glyph: info.glyph.into(),
         text: "%42".into(),
@@ -278,6 +286,23 @@ fn state(card: Card) -> CardState {
             state = CardState { value: -1.0, ask: "Yeni metin, Enter'a bas".into(), actions: words(&["Panodakini ekle"]), ..Default::default() };
             state.lines = rows(vec![line("\u{E8C8}", "Merhaba, ilginiz için teşekkürler.", "4 satır", "", -1.0), line("\u{E8C8}", "ornek@ornek.com", "", "", -1.0)]);
         }
+        Card::Gifts => {
+            state = CardState { value: -1.0, sub: "Epic Games".into(), ..Default::default() };
+            state.lines = rows(vec![
+                Line { on: true, ..line("\u{E7FC}", "Kayıp Orman", "3 sa 12 dk kaldı", "Bedava", -1.0) },
+                line("\u{E7FC}", "Gizemli oyun", "3 sa 12 dk sonra", "Sırada", -1.0),
+            ]);
+        }
+        Card::Deals => {
+            state = CardState { value: -1.0, ..Default::default() };
+            let deals = [("Yıldız Yolu", "%75 indirim, eskiden $19,99", "$4,99"), ("Uzak Kıyı", "%50 indirim, eskiden $39,99", "$19,99"), ("Çok uzun adı olan bir macera oyunu", "%20 indirim, eskiden $49,99", "$39,99")];
+            state.lines = rows(deals.map(|(name, before, price)| line("\u{E8EC}", name, before, price, -1.0)).to_vec());
+        }
+        Card::Usage => {
+            state = CardState { value: -1.0, title: "Son 7 gün".into(), sub: "21 sa 40 dk".into(), ..Default::default() };
+            let used = [("Tarayıcı", "9 sa 5 dk", 1.0, icon(90, 160, 240)), ("Oyun", "6 sa 30 dk", 0.72, icon(240, 170, 60)), ("Kod düzenleyici", "4 sa 10 dk", 0.46, icon(120, 200, 130)), ("Müzik", "1 sa 55 dk", 0.21, icon(230, 90, 120))];
+            state.lines = rows(used.map(|(name, time, share, icon)| Line { icon, ..line("", name, "", time, share) }).to_vec());
+        }
         Card::Notes => state.note = "Proje notları\n- tasarımı bitir\n- ölçümü yaz".into(),
         Card::Sun => {
             state.big = "9 sa 12 dk".into();
@@ -360,6 +385,9 @@ fn gallery() {
     for name in ["sekil", "sekil-acik", "sekil-cam", "sekil-cam-acik"] {
         boards.push((name.into(), [Apps, Clock, QuickPanel, Volume, Ram, Net, Bars, Island, Date].map(|k| (k, 0.0)).to_vec()));
     }
+    for name in ["kar", "kar-acik", "kar-serit", "kar-cam", "dik-kar"] {
+        boards.push((name.into(), [Apps, Fox, FreeGame, Deals, AppTime, Clock, Island].map(|k| (k, 0.0)).to_vec()));
+    }
     for (name, kinds) in boards {
         let shaped = name.starts_with("sekil");
         let editing = name == "edit";
@@ -375,6 +403,16 @@ fn gallery() {
             let theme = Theme::get(&bar);
             theme.set_corner(20.0);
             theme.set_glass(name.contains("cam"));
+            if name.contains("acik") {
+                theme.set_light(true);
+                theme.set_panel(slint::Color::from_rgb_u8(246, 247, 250));
+            }
+        }
+        if name.contains("kar") {
+            let theme = Theme::get(&bar);
+            theme.set_snow(true);
+            theme.set_glass(name.contains("cam"));
+            theme.set_strip(name.contains("serit"));
             if name.contains("acik") {
                 theme.set_light(true);
                 theme.set_panel(slint::Color::from_rgb_u8(246, 247, 250));
@@ -601,6 +639,9 @@ fn gallery() {
         }
         search.set_open(true);
         shoot(if grid { "search" } else { "search2" }, 860, 600, || search.show().unwrap());
+        search.set_powering(true);
+        shoot(if grid { "guc" } else { "guc2" }, 860, 600, || {});
+        search.set_powering(false);
         small!(search, if grid { "kucuk-arama" } else { "kucuk-arama2" }, 760, 440);
         small!(search, if grid { "mini-arama" } else { "mini-arama2" }, 545, 300);
     }

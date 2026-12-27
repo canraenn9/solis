@@ -1760,8 +1760,8 @@ msgstr "Приложения"
 msgid "Dinamik ada"
 msgstr "Динамический остров"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "Часы, музыка и таймер. Наведите мышь, чтобы открыть панель."
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "Часы, музыка и таймер. По клику открывается панель."
 
 msgid "Uygulama aramasını açar."
 msgstr "Открывает поиск приложений."
@@ -2525,12 +2525,6 @@ msgstr "Применить"
 msgid "Klasörünü göster"
 msgstr "Показать в папке"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "Перезагрузить? Нажмите ещё раз."
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "Выключить? Нажмите ещё раз."
-
 msgid "Uygulama ara"
 msgstr "Поиск приложений"
 
@@ -2755,3 +2749,78 @@ msgstr "Цвет"
 
 msgid "Kendi rengi"
 msgstr "Собственный цвет"
+
+msgid "Bedava oyun"
+msgstr "Бесплатная игра"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "Игра, которая сейчас бесплатна в Epic Games, и оставшееся время."
+
+msgid "Steam indirimleri"
+msgstr "Скидки Steam"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "Избранные скидки Steam. Колесо листает, щелчок открывает список."
+
+msgid "Uygulama süreleri"
+msgstr "Время в приложениях"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "Сколько времени вы провели в каждом приложении. Данные не покидают компьютер."
+
+msgid "Tilki"
+msgstr "Лиса"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "Лисёнок, живущий на панели. Радуется щелчку, танцует под музыку, ночью спит."
+
+msgid "Bedava oyunlar"
+msgstr "Бесплатные игры"
+
+msgid "Yılbaşı efekti"
+msgstr "Новогодний эффект"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "На панель падает снег и ложится на островки"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "Магазин недоступен"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "Магазин недоступен, скоро будет новая попытка."
+
+msgid "Şu an bedava oyun yok"
+msgstr "Сейчас нет бесплатных игр"
+
+msgid "Şu an indirim yok"
+msgstr "Сейчас нет скидок"
+
+msgid "Saymaya başladı"
+msgstr "Отсчёт начат"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "Отсчёт начат. Приложение появится здесь после минуты работы."
+
+msgid "Bedava"
+msgstr "Бесплатно"
+
+msgid "Sırada"
+msgstr "Скоро"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "Скидка {} %, было {}"
+
+msgid "Son 7 gün"
+msgstr "Последние 7 дней"
+
+msgid "{} kaldı"
+msgstr "осталось {}"
+
+msgid "{} sonra"
+msgstr "через {}"
+
+msgid "Diğer uygulamalar"
+msgstr "Другие приложения"
+
+msgid "Saniyeyi göster"
+msgstr "Показывать секунды"

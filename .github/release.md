@@ -2,6 +2,21 @@
 
 **Türkçe:** `solis.exe` dosyasını indirip çalıştır. Dosya henüz imzalı olmadığı için Windows SmartScreen uyarısı gösterebilir: *Ek bilgi > Yine de çalıştır*.
 
+### New in 1.0.8
+
+- **New widgets:** Epic's free game, Steam deals, how long you use each app (kept only on your PC), and a little fox that lives on your bar
+- **New Year effect:** snow on the bar. It is off by default, turn it on in *Behavior*
+- **The app row grows as you open apps.** When space runs out, the icons move closer together and the rest go into a "+N" button, so no app disappears
+- The dynamic island now opens when you click it, not when the mouse passes over it
+- Restart, shut down, sleep and lock are together behind one power button, with their names
+- The clock shows seconds. Right-click it to turn them off
+- Right-click the Start icon to change its color
+- The clock with seconds follows your Windows time format, including AM/PM
+- Moving the mouse no longer steals your selection in Alt+Tab
+- App icons that Windows could not give at first now come back on their own, also after an app updates itself
+- Smoother edges on rounded corners
+- Fixed the empty gap that could stay at the screen edge after moving the bar or restarting Solis
+
 ### New in 1.0.7
 
 - **A color for each widget:** right-click a widget on the bar and choose *Color*

@@ -290,9 +290,17 @@ impl Board {
         found
     }
 
+    fn lay(&self, layout: Layout) -> Layout {
+        let upright = self.ui.upgrade().is_some_and(|ui| Data::get(&ui).get_upright());
+        // Simge başına yer ve hiçbiri yokkenki yazı, `AppsWidget`taki gibi.
+        let (each, none) = if upright { (38, 38) } else { (42, 132) };
+        let pinned = crate::apps::pinned() as u32;
+        Layout { align: self.align.get(), settled: if pinned == 0 { none } else { pinned * each }, ..layout }
+    }
+
     /// Bardaki dizilişi: yerleşim ve ayarlardaki hizalama birlikte.
     fn laid(&self) -> Layout {
-        Layout { align: self.align.get(), ..self.layout() }
+        self.lay(self.layout())
     }
 
     pub fn layout(&self) -> Layout {
@@ -328,6 +336,10 @@ impl Board {
         let cards = self.layout.borrow().panel.clone();
         let rows = layout::grid(&cards).last().map_or(1, |(_, row)| row + 1);
         (cards, rows)
+    }
+
+    pub fn has_card(&self, card: Card) -> bool {
+        self.layout.borrow().panel.contains(&card)
     }
 
     pub fn switches(&self) -> Vec<Switch> {
@@ -523,7 +535,7 @@ impl Board {
             if drag.leaving {
                 layout.remove(drag.kind);
             } else {
-                let laid = Layout { align: self.align.get(), ..layout.clone() };
+                let laid = self.lay(layout.clone());
                 let (zone, at) = laid.target(drag.kind, x, total, self.reserved.get(), |k| self.width(k));
                 layout.put(drag.kind, zone, at);
             }

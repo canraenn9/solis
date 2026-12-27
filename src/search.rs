@@ -417,7 +417,7 @@ impl SearchBox {
         self.file_timer.stop();
         let turn = self.file_turn.get().wrapping_add(1);
         self.file_turn.set(turn);
-        self.ui.set_confirming(-1);
+        self.ui.set_powering(false);
         let text = text.trim().to_owned();
         self.ui.set_grid(text.is_empty());
         if text.is_empty() {
@@ -821,9 +821,10 @@ fn power(which: i32) {
         }),
         // Kaydedilmemiş iş varsa Windows uygulamaların kapanmayı durdurmasına izin verir.
         2 => crate::privilege::shutdown().and_then(|()| unsafe { ExitWindowsEx(EWX_REBOOT, SHTDN_REASON_FLAG_PLANNED) }),
-        _ => crate::privilege::shutdown().and_then(|()| unsafe {
+        3 => crate::privilege::shutdown().and_then(|()| unsafe {
             ExitWindowsEx(EWX_SHUTDOWN | EWX_HYBRID_SHUTDOWN | EWX_POWEROFF, SHTDN_REASON_FLAG_PLANNED)
         }),
+        _ => return,
     };
     if let Err(e) = result {
         crate::log(&format!("güç komutu çalışmadı: {e}"));

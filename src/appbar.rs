@@ -319,7 +319,10 @@ impl AppBar {
         let Some(place) = self.rect.get().filter(|_| self.registered.get()) else { return };
         let Some(screen) = self.monitor() else { return };
         let own = !self.config.get().hide_for_maximized || self.screen.is_some();
-        if !own || !place.overlaps(screen.work) {
+        // Açılışta Windows'un çubuğu henüz gizlenmemişken yer alınırsa bar onun
+        // üstünde asılı kalır; altında boşluk olur.
+        let hangs = self.config.get().hide_windows_taskbar && !place.touches(screen.area, self.config.get().edge);
+        if !hangs && (!own || !place.overlaps(screen.work)) {
             return self.space_tries.set(0);
         }
         let tries = self.space_tries.get();
@@ -327,8 +330,10 @@ impl AppBar {
             return;
         }
         self.space_tries.set(tries + 1);
-        crate::log(&format!("barın yeri ayrılmamış, yeniden isteniyor ({}): bar {place:?}, boş alan {:?}", tries + 1, screen.work));
-        if tries == 0 {
+        crate::log(&format!("barın yeri yanlış, yeniden isteniyor ({}): bar {place:?}, boş alan {:?}", tries + 1, screen.work));
+        if hangs {
+            crate::taskbar::free_space(|| self.reposition());
+        } else if tries == 0 {
             self.reposition();
         } else {
             self.remove();

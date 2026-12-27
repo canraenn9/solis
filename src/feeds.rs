@@ -6,11 +6,14 @@ use std::hash::Hash;
 use std::time::{Duration, Instant};
 
 use crate::finance::{self, Asset, Quote, Range};
+use crate::games::{self, Deal, Gift};
 use crate::news::{self, Item, Topic};
 use crate::{App, catalog};
 
 const QUOTE_AGE: Duration = Duration::from_secs(5 * 60);
 const NEWS_AGE: Duration = Duration::from_secs(15 * 60);
+/// Mağazaların listeleri günde bir iki kez değişir.
+const GAMES_AGE: Duration = Duration::from_secs(60 * 60);
 /// Hata sonrası bu kadar beklenir.
 const RETRY: Duration = Duration::from_secs(60);
 
@@ -61,6 +64,8 @@ impl<K: Hash + Eq + Clone, V> Shelf<K, V> {
 pub struct Feeds {
     quotes: RefCell<Shelf<(Asset, Range), Quote>>,
     news: RefCell<Shelf<Topic, Vec<Item>>>,
+    gifts: RefCell<Shelf<(), Vec<Gift>>>,
+    deals: RefCell<Shelf<(), Vec<Deal>>>,
 }
 
 impl Feeds {
@@ -87,6 +92,36 @@ impl Feeds {
             let quote = finance::fetch(&key.0, key.1).inspect_err(|e| crate::log(&format!("fiyat alınamadı ({}): {e}", key.0.name())));
             arrived(move |app| app.feeds.quotes.borrow_mut().answer(key, turn, quote, Instant::now()));
         });
+    }
+
+    /// Epic Games'te bedava olanlar, sonra sıradakiler. Daha gelmediyse `None`.
+    pub fn gifts(&self) -> Option<Vec<Gift>> {
+        self.gifts.borrow().ready.get(&()).map(|(gifts, _)| games::standing(gifts, games::now()))
+    }
+
+    pub fn deals(&self) -> Option<Vec<Deal>> {
+        self.deals.borrow().ready.get(&()).map(|(deals, _)| deals.clone())
+    }
+
+    pub fn want_gifts(&self) {
+        let Some(turn) = self.gifts.borrow_mut().ask(&(), GAMES_AGE, Instant::now()) else { return };
+        catalog::worker(move || {
+            let gifts = games::gifts().inspect_err(|e| crate::log(&format!("bedava oyunlar alınamadı: {e}")));
+            arrived(move |app| app.feeds.gifts.borrow_mut().answer((), turn, gifts, Instant::now()));
+        });
+    }
+
+    pub fn want_deals(&self) {
+        let Some(turn) = self.deals.borrow_mut().ask(&(), GAMES_AGE, Instant::now()) else { return };
+        catalog::worker(move || {
+            let deals = games::deals().inspect_err(|e| crate::log(&format!("indirimler alınamadı: {e}")));
+            arrived(move |app| app.feeds.deals.borrow_mut().answer((), turn, deals, Instant::now()));
+        });
+    }
+
+    /// Epic ve Steam'in son denemesi olmadı mı?
+    pub fn games_failed(&self) -> (bool, bool) {
+        (self.gifts.borrow().failed.contains_key(&()), self.deals.borrow().failed.contains_key(&()))
     }
 
     pub fn want_news(&self, topic: Topic) {

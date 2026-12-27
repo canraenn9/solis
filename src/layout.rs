@@ -150,6 +150,10 @@ pub struct Layout {
     /// Orta bölgenin yeri; ayar dosyasından gelir.
     #[serde(skip)]
     pub align: Align,
+    /// Ortadaki uygulamaların hiçbiri açık değilken kapladığı yer. Açılanlar orta
+    /// bölgeyi kaydırmaz, sona doğru büyütür. 0: bilinmiyor.
+    #[serde(skip)]
+    pub settled: u32,
 }
 
 impl Default for Layout {
@@ -157,7 +161,7 @@ impl Default for Layout {
     /// kalanı kullanıcıya kalmış.
     fn default() -> Self {
         use Kind::*;
-        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center }
+        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center, settled: 0 }
     }
 }
 
@@ -309,10 +313,11 @@ impl Layout {
         let [left_width, center_width, right_width] = self.zones().map(|zone| zone_width(zone));
         let after = |width: f32| EDGE + if width > 0.0 { width + BETWEEN } else { 0.0 };
         let right = total - EDGE - reserved - right_width;
+        let grown = if self.settled > 0 && self.center.contains(&Kind::Apps) { (width(Kind::Apps) - self.settled as f32).max(0.0) } else { 0.0 };
         let before_right = if self.right.is_empty() { right } else { right - BETWEEN };
         let (left, center) = match self.align {
             Align::Left => (after(center_width), EDGE),
-            Align::Center => (EDGE, ((total - center_width) / 2.0).min(before_right - center_width).max(after(left_width))),
+            Align::Center => (EDGE, ((total - center_width + grown) / 2.0).min(before_right - center_width).max(after(left_width))),
             Align::Right => (EDGE, (before_right - center_width).max(after(left_width))),
         };
         [(left, left_width), (center, center_width), (right, right_width)]
@@ -636,6 +641,18 @@ mod tests {
         assert_eq!(layout.panel, [Card::Timer, Card::Todos, Card::Calendar]);
         layout.remove_card(Card::Timer);
         assert_eq!(layout.panel, [Card::Todos, Card::Calendar]);
+    }
+
+    #[test]
+    fn opened_apps_grow_towards_the_end() {
+        let start = |apps: f32, right: Vec<Kind>| {
+            let layout = Layout { left: vec![], center: vec![Start, Apps], right, settled: 100, ..Layout::default() };
+            layout.positions(1000.0, 0.0, |k| if k == Apps { apps } else { 100.0 })[0].1
+        };
+        assert_eq!(start(100.0, vec![]), start(300.0, vec![]));
+        assert_eq!(start(60.0, vec![]), start(100.0, vec![]) + 20.0);
+        // Sağdakilere dayanınca sola kayar, üstlerine binmez.
+        assert!(start(600.0, vec![Clock, Ram]) < start(300.0, vec![Clock, Ram]));
     }
 
     #[test]

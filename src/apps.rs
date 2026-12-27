@@ -22,7 +22,7 @@ use crate::{AppItem, icon, popup};
 /// `HSHELL_REDRAW`, pencere dikkat isterken gelen biçimi.
 const HSHELL_FLASH: u32 = HSHELL_REDRAW | 0x8000;
 /// Windows bir simgeyi veremediyse yeniden denemeden önceki bekleme.
-const FACE_RETRY: Duration = Duration::from_secs(4);
+const FACE_RETRY: [u64; 6] = [4, 4, 4, 30, 120, 600];
 const LOOK_AGAIN: Duration = Duration::from_secs(60);
 
 struct Window {
@@ -225,8 +225,9 @@ thread_local! {
     static APPS: OnceCell<Rc<Apps>> = const { OnceCell::new() };
 }
 
-/// Sabitlenmiş programın simgesini okur; Windows veremezse `left` kez daha dener.
-fn read_face(program: String, left: u32) {
+/// Sabitlenmiş programın simgesini okur; Windows veremezse (açılışın yoğunluğu, süren
+/// bir güncelleme) `FACE_RETRY` aralıklarıyla yeniden dener.
+fn read_face(program: String, tried: usize) {
     crate::catalog::icons(vec![program], move |program, pixels| {
         // Uygulamanın geri kalanı beklenmez: bar ondan önce görünür.
         let _ = slint::invoke_from_event_loop(move || match pixels {
@@ -235,8 +236,17 @@ fn read_face(program: String, left: u32) {
                 apps.publish();
                 crate::with_app(crate::folders::refresh);
             }),
-            None if left > 0 => Timer::single_shot(FACE_RETRY, move || read_face(program, left - 1)),
-            None => {}
+            None => {
+                if let Some(wait) = FACE_RETRY.get(tried) {
+                    Timer::single_shot(Duration::from_secs(*wait), move || {
+                        let mut missing = false;
+                        with(|apps| missing = apps.pin_faces.borrow().get(&program).is_some_and(|face| face.icon.size().width == 0));
+                        if missing {
+                            read_face(program, tried + 1);
+                        }
+                    });
+                }
+            }
         });
     });
 }
@@ -323,6 +333,18 @@ impl Apps {
         self.slot(index).map(|slot| slot.program).filter(|p| !p.starts_with(FOLDER))
     }
 
+    /// `from` ve sonrasında duran simgeler: penceresi, programı, adı ve görünüşü.
+    pub fn rest(&self, from: usize) -> Vec<(Option<HWND>, String, String, AppItem)> {
+        let slots = self.slots.borrow();
+        let rest = slots.iter().skip(from).filter_map(|slot| {
+            let face = self.row(slot)?;
+            let window = Some(slot.hwnd).filter(|hwnd| !hwnd.is_invalid());
+            let name = window.map_or_else(|| face.name.to_string(), |hwnd| title(hwnd).into());
+            Some((window, slot.program.clone(), name, face))
+        });
+        rest.collect()
+    }
+
     /// Simge bir klasörse numarası.
     pub fn folder(&self, index: usize) -> Option<String> {
         self.slot(index).map(|slot| slot.program).filter(|p| p.starts_with(FOLDER))
@@ -330,6 +352,17 @@ impl Apps {
 
     pub fn program_of(&self, hwnd: HWND) -> Option<String> {
         self.windows.borrow().iter().find(|w| w.hwnd == hwnd).map(|w| w.program.clone())
+    }
+
+    /// Öndeki uygulamanın yolu ya da mağaza kimliği. Masaüstü, Başlat gibi Windows
+    /// parçaları ve Solis'in kendisi sayılmaz.
+    pub fn in_use(&self) -> Option<String> {
+        let hwnd = foreground();
+        if hwnd.is_invalid() || process_of(hwnd) == std::process::id() {
+            return None;
+        }
+        // Yeni açılan pencere listeye girince `reload` yeniden sorar.
+        self.program_of(hwnd).filter(|p| !p.is_empty())
     }
 
     /// Aynı programın bütün pencereleri.
@@ -391,6 +424,8 @@ impl Apps {
         change(&mut self.pins.borrow_mut());
         self.save();
         self.publish();
+        // Orta bölgenin yeri sabitlenenlerin sayısına bağlı.
+        crate::with_app(|app| app.board.refresh());
     }
 
     fn save(&self) {
@@ -558,7 +593,7 @@ impl Apps {
             return face.clone();
         }
         self.pin_faces.borrow_mut().insert(program.to_owned(), Face::default());
-        read_face(program.to_owned(), 3);
+        read_face(program.to_owned(), 0);
         Face::default()
     }
 
@@ -578,7 +613,7 @@ impl Apps {
         self.toggle_window(hwnd);
     }
 
-    fn toggle_window(&self, hwnd: HWND) {
+    pub fn toggle_window(&self, hwnd: HWND) {
         unsafe {
             if !IsIconic(hwnd).as_bool() && foreground() == hwnd {
                 let _ = ShowWindowAsync(hwnd, SW_MINIMIZE);
@@ -634,6 +669,17 @@ impl Apps {
             windows.extend(new);
         }
         self.follow_versions();
+        self.lend_faces();
+        // Yeni açılan pencere simgesini biraz sonra veriyor olabilir.
+        let late: Vec<HWND> = self.windows.borrow().iter().filter(|w| fresh.contains(&w.hwnd) && w.face.icon.size().width == 0).map(|w| w.hwnd).collect();
+        if !late.is_empty() {
+            Timer::single_shot(Duration::from_secs(FACE_RETRY[0]), move || {
+                with(|apps| {
+                    late.iter().for_each(|hwnd| apps.reload_icon(*hwnd));
+                    apps.publish();
+                })
+            });
+        }
         self.marks.borrow_mut().retain(|hwnd, _| unsafe { IsWindow(Some(HWND(*hwnd as *mut _))) }.as_bool());
         self.arrived();
         self.publish();
@@ -641,9 +687,22 @@ impl Apps {
             app.tiles.windows_changed(app);
             app.preview.windows_changed(app);
             app.scenes.opened(app, &fresh);
+            if !fresh.is_empty() {
+                app.usage.settle(app);
+            }
             crate::folders::refresh(app);
             app.tuck.sync(app);
         });
+    }
+
+    /// Simgesi okunamamış sabit uygulama, penceresi açılınca onun simgesini alır.
+    fn lend_faces(&self) {
+        let windows = self.windows.borrow();
+        for (program, face) in self.pin_faces.borrow_mut().iter_mut().filter(|(_, face)| face.icon.size().width == 0) {
+            if let Some(window) = windows.iter().find(|w| w.face.icon.size().width > 0 && same(&w.program, program)) {
+                *face = window.face.clone();
+            }
+        }
     }
 
     /// Güncellenip klasör değiştiren uygulamanın kaydı da yeni yerini gösterir.
@@ -797,6 +856,7 @@ impl Apps {
                 }
                 crate::trayhost::raise();
                 crate::with_app(|app| {
+                    app.usage.settle(app);
                     app.bar.update_fullscreen();
                     app.twins.each(|twin| twin.bar.update_fullscreen());
                     if listed {
@@ -842,6 +902,13 @@ pub fn shell_event(code: usize, hwnd: HWND) {
         HSHELL_REDRAW => apps.renamed(hwnd),
         _ => {}
     });
+}
+
+/// Kapalıyken de barda duran simgelerin sayısı.
+pub fn pinned() -> usize {
+    let mut count = 0;
+    with(|apps| count = apps.pins.borrow().len());
+    count
 }
 
 fn with(action: impl FnOnce(&Apps)) {
@@ -954,6 +1021,10 @@ fn launcher(hwnd: HWND, path: &str, processes: &Processes) -> Option<String> {
 /// `parent` programı, `child` programının bir üst klasöründe mi?
 fn is_above(parent: &str, child: &str) -> bool {
     let (parent, child) = (parent.to_lowercase(), child.to_lowercase());
+    // Steam'in açtığı oyun onun yardımcısı değildir.
+    if child.contains("\\steamapps\\common\\") {
+        return false;
+    }
     let folder = |path: &str| path.rfind('\\').map(|at| path[..=at].to_owned()).unwrap_or_default();
     let (above, below) = (folder(&parent), folder(&child));
     above.matches('\\').count() > 2 && below.len() > above.len() && below.starts_with(&above)
@@ -1092,6 +1163,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn an_app_that_moved_to_a_new_version_keeps_its_icon() {
+        let dir = std::env::temp_dir().join(format!("solis-simge-{}", std::process::id()));
+        let new = dir.join("app-1.0.2");
+        std::fs::create_dir_all(&new).unwrap();
+        let windows = std::env::var("windir").unwrap();
+        std::fs::copy(Path::new(&windows).join("System32\\cmd.exe"), new.join("deneme.exe")).unwrap();
+        let (send, receive) = std::sync::mpsc::channel();
+        let old = dir.join("app-1.0.1\\deneme.exe").to_string_lossy().into_owned();
+        crate::catalog::icons(vec![old], move |_, pixels| _ = send.send(pixels.is_some()));
+        let found = receive.recv_timeout(Duration::from_secs(20));
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(found, Ok(true));
+    }
+
+    #[test]
     fn the_desktop_and_its_menu_are_not_apps() {
         for class in ["Progman", "WorkerW", "XamlExplorerHostIslandWindow", "XamlExplorerHostIslandWindow_WASDK"] {
             assert!(is_shell_surface(class), "{class}");
@@ -1140,6 +1226,7 @@ mod tests {
     #[test]
     fn helpers_belong_to_the_program_above_them() {
         assert!(is_above("C:\\Apps\\Steam\\steam.exe", "C:\\Apps\\Steam\\bin\\cef\\helper.exe"));
+        assert!(!is_above("C:\\Apps\\Steam\\steam.exe", "C:\\Apps\\Steam\\steamapps\\common\\Oyun\\oyun.exe"));
         assert!(!is_above("C:\\Windows\\explorer.exe", "C:\\Windows\\System32\\notepad.exe"));
         assert!(!is_above("C:\\Apps\\Other\\a.exe", "C:\\Apps\\Steam\\b.exe"));
         assert!(!is_above("C:\\Apps\\Steam\\a.exe", "C:\\Apps\\Steam\\b.exe"));

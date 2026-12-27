@@ -33,7 +33,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Deine Anordnung</b><br>Über 100 Widgets: Uhr, Wetter, Kalender, Aufgaben, System, Märkte, Nachrichten, Notizen und mehr. Auf die Leiste ziehen, zum Entfernen herunterziehen.</td>
-<td width="50%" valign="top"><b>🏝️ Dynamische Insel</b><br>Uhr, Musik und Timer in der Mitte der Leiste. Beim Darüberfahren öffnet sich ein Bereich, in dem Sonne oder Mond durch deinen Tag wandern.</td>
+<td width="50%" valign="top"><b>🏝️ Dynamische Insel</b><br>Uhr, Musik und Timer in der Mitte der Leiste. Ein Klick öffnet einen Bereich, in dem Sonne oder Mond durch deinen Tag wandern.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Alles finden</b><br>Apps, Dateien, Windows-Einstellungen, Rechnungen und Währungen in einem Feld. Auf Wunsch per Win-Taste.</td>
@@ -87,6 +87,7 @@ Solis hat keinen Server, kein Konto und keine Telemetrie und sammelt nichts. Wid
 | Wetter | open-meteo.com | die eingegebene Stadt und ihre Koordinaten |
 | Nachrichten | rss.dw.com, trthaber.com | nichts über dich |
 | Kurse | Yahoo Finance | das angezeigte Symbol |
+| Spieleangebote | epicgames.com, steampowered.com | dein Land und deine Sprache |
 | Latenz | 1.1.1.1 | ein Ping |
 | Updates | github.com | nur beim Klick auf Prüfen |
 

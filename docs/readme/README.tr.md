@@ -33,7 +33,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Düzeni senin</b><br>100'den fazla widget: saat, hava, takvim, yapılacaklar, sistem, piyasalar, haberler, not ve daha fazlası. Bara sürükle, kaldırmak için dışarı çek.</td>
-<td width="50%" valign="top"><b>🏝️ Dinamik ada</b><br>Barın ortasında saat, müzik ve zamanlayıcı. Üstüne gelince, güneşin ve ayın gününle birlikte ilerlediği panel açılır.</td>
+<td width="50%" valign="top"><b>🏝️ Dinamik ada</b><br>Barın ortasında saat, müzik ve zamanlayıcı. Tıklayınca, güneşin ve ayın gününle birlikte ilerlediği panel açılır.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Her şeyi bul</b><br>Uygulamalar, dosyalar, Windows ayarları, hesaplama ve döviz tek kutuda. İstersen Win tuşuyla açılır.</td>
@@ -87,6 +87,7 @@ Solis'in sunucusu, hesabı ve izleme kodu yoktur; hiçbir bilgi toplamaz. Widget
 | Hava | open-meteo.com | yazdığın şehir ve koordinatı |
 | Haberler | trthaber.com, rss.dw.com | seninle ilgili hiçbir şey |
 | Fiyatlar | Yahoo Finance | baktığın sembol |
+| Oyun fırsatları | epicgames.com, steampowered.com | ülken ve dilin |
 | Gecikme | 1.1.1.1 | bir ping |
 | Güncelleme | github.com | yalnızca Denetle'ye basınca |
 

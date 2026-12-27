@@ -532,11 +532,20 @@ fn widget_items(app: &App, kind: Kind) -> Vec<Item> {
     match kind {
         Kind::Island => items.push(item("\u{E8A7}", tr("Paneli aç"), |app| app.island.open_from_menu(app))),
         Kind::Tray => items.push(item("\u{E70E}", tr("Windows tepsisini göster"), |app| app.peek_taskbar())),
+        Kind::Clock if !app.bar.config().edge.is_upright() => {
+            let on = app.bar.config().clock_seconds;
+            items.push(item("\u{E916}", tr("Saniyeyi göster"), move |app| crate::change_config(app, |c| c.clock_seconds = !on)).check(on));
+        }
         Kind::Pomodoro => items.push(item("\u{E72C}", tr("Baştan başlat"), |app| app.tiles.reset_pomodoro(app))),
         Kind::Stopwatch => items.push(item("\u{E72C}", tr("Sıfırla"), |app| app.tiles.reset_stopwatch(app))),
         Kind::Counter => items.push(item("\u{E72C}", tr("Sıfırla"), |app| app.tiles.change_saved(|s| s.counter = 0))),
         Kind::Water => items.push(item("\u{E738}", tr("Bir bardak azalt"), |app| {
             app.tiles.change_saved(|s| s.water = s.water.saturating_sub(1));
+        })),
+        Kind::AppTime => items.push(item("\u{E72C}", tr("Sıfırla"), |app| {
+            app.usage.clear();
+            app.tiles.usage_changed(app);
+            app.cards.refresh(app);
         })),
         _ => {}
     }

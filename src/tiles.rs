@@ -10,7 +10,7 @@ use std::{fs, io};
 
 use serde::{Deserialize, Serialize};
 use slint::{Global, Image, Model, ModelRc, Timer, TimerMode, VecModel};
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{RECT, SYSTEMTIME};
 use windows::Win32::Media::Audio::{PlaySoundW, SND_ALIAS, SND_ASYNC};
 use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom};
 use windows::Win32::System::SystemInformation::GetLocalTime;
@@ -148,6 +148,11 @@ fn idle_minutes() -> u32 {
     }
 }
 
+/// Bir süredir klavyeye ve fareye dokunulmadı.
+pub fn is_idle() -> bool {
+    idle_minutes() >= AWAY
+}
+
 #[derive(Clone, Copy, Default)]
 struct Stopwatch {
     before: Duration,
@@ -222,6 +227,12 @@ const QUOTES: [Kind; 8] =
 
 const STORIES: [Kind; 7] =
     [Kind::Headlines, Kind::WorldNews, Kind::Economy, Kind::Tech, Kind::Sport, Kind::Health, Kind::Culture];
+
+/// Saat widget'ı saniyeyi gösteriyor mu? Dik barın enine sığmaz.
+fn clock_ticks(app: &App) -> bool {
+    let config = app.bar.config();
+    config.clock_seconds && !config.edge.is_upright()
+}
 
 impl Tiles {
     pub fn new(dir: &std::path::Path) -> Self {
@@ -340,12 +351,17 @@ impl Tiles {
         self.second(app);
     }
 
+    fn show_clock(&self, app: &App, now: &SYSTEMTIME) {
+        let clock = system::clock();
+        let time = if clock_ticks(app) { system::seconds(now) } else { clock.time };
+        self.set(Kind::Clock, Tile { chars: time.chars().count() as i32, sub: clock.date.into(), ..tile("", time) });
+    }
+
     /// Her dakika başında.
     pub fn minute(&self, app: &App) {
         let now = unsafe { GetLocalTime() };
         let today = Date::today();
-        let clock = system::clock();
-        self.set(Kind::Clock, Tile { sub: clock.date.into(), ..tile("", clock.time) });
+        self.show_clock(app, &now);
         self.set(Kind::Date, Tile { sub: today.format("ddd").to_uppercase().into(), ..tile("", today.day.to_string()) });
         // "52." yalnızca Türkçe ve Almancada sıra sayısı demektir.
         let dot = if matches!(crate::lang::current(), crate::config::Language::Turkish | crate::config::Language::German) { "." } else { "" };
@@ -359,6 +375,7 @@ impl Tiles {
         let phase = almanac::moon(today);
         self.set(Kind::Moon, ring(phase, almanac::moon_name(phase).into()));
         self.set(Kind::Greeting, tile("", almanac::greeting(now.wHour as u32)));
+        self.set(Kind::Fox, Tile { on: almanac::is_festive(today), ..Tile::default() });
         self.set(Kind::Uptime, tile("\u{E7E8}", almanac::duration(meters::uptime_minutes())));
         self.update_city();
         let digits = [now.wHour / 10, now.wHour % 10, now.wMinute / 10, now.wMinute % 10];
@@ -369,6 +386,8 @@ impl Tiles {
         self.set(Kind::Words, tile("", almanac::in_words(now.wHour as u32, now.wMinute as u32)));
         let utc = unsafe { windows::Win32::System::SystemInformation::GetSystemTime() };
         self.set(Kind::Utc, Tile { sub: "UTC".into(), ..tile("", format!("{:02}:{:02}", utc.wHour, utc.wMinute)) });
+        app.usage.settle(app);
+        self.usage_changed(app);
         let stamp = local_minutes();
         if self.last_minute.replace(stamp) != stamp {
             self.count_minute(app);
@@ -402,7 +421,9 @@ impl Tiles {
     pub fn second(&self, app: &App) {
         let now = Instant::now();
         let time = unsafe { GetLocalTime() };
-        self.set(Kind::Seconds, Tile { chars: 8, ..tile("", format!("{:02}:{:02}:{:02}", time.wHour, time.wMinute, time.wSecond)) });
+        let shown = system::seconds(&time);
+        self.set(Kind::Seconds, Tile { chars: shown.chars().count() as i32, ..tile("", shown) });
+        self.show_clock(app, &time);
 
         let watch = self.stopwatch.get();
         let elapsed = watch.elapsed(now);
@@ -441,7 +462,7 @@ impl Tiles {
             app.quick.refresh(app);
         }
         let asleep = app.is_asleep();
-        let every_second = self.shows(app, &[Kind::Seconds]) || face;
+        let every_second = self.shows(app, &[Kind::Seconds]) || (clock_ticks(app) && self.shows(app, &[Kind::Clock])) || face;
         let ticking = (every_second
             || ((self.shows(app, &[Kind::Stopwatch]) || cards.contains(&Card::Stopwatch)) && watch.since.is_some()))
             && !asleep;
@@ -558,6 +579,37 @@ impl Tiles {
             let title = items.get(at % items.len().max(1)).map_or(missing, |item| item.title.as_str());
             self.set(kind, tile(kind.info().glyph, title));
         }
+        let (gifts_failed, deals_failed) = app.feeds.games_failed();
+        let missing = |failed| if failed { tr("Mağazaya ulaşılamadı") } else { tr("Yükleniyor…") };
+        let at = |kind: Kind, count: usize| self.stories.borrow().get(&(kind as usize)).copied().unwrap_or(0) % count.max(1);
+        if app.board.shows(Kind::FreeGame) {
+            let gifts = app.feeds.gifts();
+            let shown = gifts.as_ref().map(|gifts| gifts.get(at(Kind::FreeGame, gifts.len())));
+            self.set(Kind::FreeGame, match shown {
+                Some(Some(gift)) => Tile { sub: cards::gift_time(gift).into(), ..tile("\u{E7FC}", gift.title.as_str()) },
+                Some(None) => tile("\u{E7FC}", tr("Şu an bedava oyun yok")),
+                None => tile("\u{E7FC}", missing(gifts_failed)),
+            });
+        }
+        if app.board.shows(Kind::Deals) {
+            let deals = app.feeds.deals();
+            let shown = deals.as_ref().map(|deals| deals.get(at(Kind::Deals, deals.len())));
+            self.set(Kind::Deals, match shown {
+                Some(Some(deal)) => Tile { sub: format!("-{} {}", trf!("%{}", deal.percent), deal.price).into(), ..tile("\u{E8EC}", deal.title.as_str()) },
+                Some(None) => tile("\u{E8EC}", tr("Şu an indirim yok")),
+                None => tile("\u{E8EC}", missing(deals_failed)),
+            });
+        }
+    }
+
+    /// Bugün en çok kullanılan uygulama.
+    pub fn usage_changed(&self, app: &App) {
+        if app.board.shows(Kind::AppTime) {
+            self.set(Kind::AppTime, match app.usage.list(false).first() {
+                Some(top) => Tile { sub: almanac::duration(top.minutes as u64).into(), ..tile("\u{E916}", top.name.as_str()) },
+                None => tile("\u{E916}", tr("Saymaya başladı")),
+            });
+        }
     }
 
     /// Bardaki fiyat ve haberler eskidiyse yenilerini ister.
@@ -567,6 +619,12 @@ impl Tiles {
         }
         for topic in STORIES.into_iter().filter(|k| app.board.shows(*k)).filter_map(cards::topic_of) {
             app.feeds.want_news(topic);
+        }
+        if app.board.shows(Kind::FreeGame) {
+            app.feeds.want_gifts();
+        }
+        if app.board.shows(Kind::Deals) {
+            app.feeds.want_deals();
         }
         self.feeds_changed(app);
     }
@@ -619,7 +677,7 @@ impl Tiles {
             return;
         }
         self.start_day();
-        let away = idle_minutes() >= AWAY;
+        let away = is_idle();
         // Ekran kilitliyken geçen süre sayılmaz; oyun ve film sayılır.
         if !away && app.bar.is_away() {
             return;
@@ -1231,7 +1289,8 @@ impl Tiles {
             }
             Kind::Coin => self.set(kind, tile("\u{E8C7}", [tr("Yazı"), tr("Tura")][random_below(2)])),
             Kind::Decide => self.set(kind, tile("\u{E897}", [tr("Evet"), tr("Hayır")][random_below(2)])),
-            Kind::Apps | Kind::Island => {}
+            // Tilkinin sevinci çiziminde.
+            Kind::Apps | Kind::Island | Kind::Fox => {}
             // Kendi işi olmayan her widget kendi kartını açar.
             _ => self.open_card(app, kind),
         }
@@ -1315,8 +1374,13 @@ impl Tiles {
                 self.change_saved(|s| s.stock = cards::step(s.stock, by, s.stocks.len().max(1)));
                 self.update_feeds(app);
             }
-            _ if STORIES.contains(&kind) => {
-                let count = cards::topic_of(kind).map_or(0, |t| app.feeds.news(t).len()).max(1);
+            _ if STORIES.contains(&kind) || matches!(kind, Kind::FreeGame | Kind::Deals) => {
+                let count = match kind {
+                    Kind::FreeGame => app.feeds.gifts().map_or(0, |g| g.len()),
+                    Kind::Deals => app.feeds.deals().map_or(0, |d| d.len()),
+                    _ => cards::topic_of(kind).map_or(0, |t| app.feeds.news(t).len()),
+                }
+                .max(1);
                 {
                     let mut stories = self.stories.borrow_mut();
                     let at = stories.entry(kind as usize).or_default();

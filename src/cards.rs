@@ -31,6 +31,9 @@ const CHART: (f64, f64) = (434.0, 160.0);
 /// Çeviricinin para birimleri.
 const MONEY: [&str; 4] = ["TRY", "USD", "EUR", "GBP"];
 
+/// Süreler kartında gösterilen uygulama sayısı.
+const USED: usize = 20;
+
 /// Zamanlayıcının tek tıkla başlayan süreleri, dakika.
 const READY: [u32; 5] = [5, 10, 15, 30, 60];
 
@@ -215,7 +218,7 @@ impl Cards {
             crate::on_app(move |app| {
                 if let Some(pixels) = pixels {
                     app.cards.icons.borrow_mut().insert(name, crate::icon::fit(&Image::from_rgba8_premultiplied(pixels), 20.0));
-                    app.cards.refresh_only(app, &[Card::Favorites, Card::Recent, Card::Processes, Card::Shelf]);
+                    app.cards.refresh_only(app, &[Card::Favorites, Card::Recent, Card::Processes, Card::Shelf, Card::Usage]);
                     app.mixer.show(app);
                 }
             });
@@ -616,6 +619,69 @@ impl Cards {
             Card::Scenes => app.scenes.card(),
             Card::Shelf => app.shelf.card(app),
             Card::Snippets => app.snippets.card(),
+            Card::Gifts => {
+                app.feeds.want_gifts();
+                let now = crate::games::now();
+                let gifts = app.feeds.gifts();
+                let note = match &gifts {
+                    Some(_) => tr("Şu an bedava oyun yok"),
+                    None if app.feeds.games_failed().0 => tr("Mağazaya ulaşılamadı, birazdan yeniden denenecek."),
+                    None => tr("Yükleniyor…"),
+                };
+                let lines = gifts
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|gift| {
+                        let open = gift.is_open(now);
+                        let value = if open { tr("Bedava") } else { tr("Sırada") };
+                        Line { detail: gift_time(gift).into(), value: value.into(), on: open, ..line("\u{E7FC}", gift.title.as_str()) }
+                    })
+                    .collect();
+                (CardState { sub: "Epic Games".into(), note: note.into(), ..none }, lines)
+            }
+            Card::Deals => {
+                app.feeds.want_deals();
+                let deals = app.feeds.deals();
+                let note = match &deals {
+                    Some(_) => tr("Şu an indirim yok"),
+                    None if app.feeds.games_failed().1 => tr("Mağazaya ulaşılamadı, birazdan yeniden denenecek."),
+                    None => tr("Yükleniyor…"),
+                };
+                let lines = deals
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|deal| Line {
+                        detail: trf!("%{} indirim, eskiden {}", deal.percent, deal.before).into(),
+                        value: deal.price.as_str().into(),
+                        ..line("\u{E8EC}", deal.title.as_str())
+                    })
+                    .collect();
+                (CardState { note: note.into(), ..none }, lines)
+            }
+            Card::Usage => {
+                app.usage.settle(app);
+                let week = app.usage.week.get();
+                let used = app.usage.list(week);
+                let total: u32 = used.iter().map(|u| u.minutes).sum();
+                let most = used.first().map_or(1, |u| u.minutes) as f32;
+                let lines = used
+                    .iter()
+                    .take(USED)
+                    .map(|u| Line {
+                        icon: self.icon(&u.program),
+                        value: almanac::duration(u.minutes as u64).into(),
+                        share: u.minutes as f32 / most,
+                        ..line("\u{E7B8}", u.name.as_str())
+                    })
+                    .collect();
+                let state = CardState {
+                    title: if week { tr("Son 7 gün") } else { tr("Bugün") }.into(),
+                    sub: if total > 0 { almanac::duration(total as u64) } else { String::new() }.into(),
+                    note: tr("Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür.").into(),
+                    ..none
+                };
+                (state, lines)
+            }
         }
     }
 
@@ -674,6 +740,17 @@ impl Cards {
                 let link = app.feeds.news(self.topic.get()).get(row).map(|item| item.link.clone());
                 self.leave_to(app, link);
             }
+            // Liste o anda değişmiş olabilir; satırda yazan oyun açılır.
+            Card::Gifts => {
+                let title = self.title_of(card, row);
+                let link = app.feeds.gifts().and_then(|gifts| gifts.into_iter().find(|g| g.title == title).map(|g| g.link));
+                self.leave_to(app, link);
+            }
+            Card::Deals => {
+                let title = self.title_of(card, row);
+                let link = app.feeds.deals().and_then(|deals| deals.into_iter().find(|d| d.title == title).map(|d| d.link));
+                self.leave_to(app, link);
+            }
             Card::Favorites => {
                 let id = app.search.favorites(row + 1).pop().map(|(_, id)| catalog::shell_name(&id));
                 self.leave_to(app, id);
@@ -689,6 +766,10 @@ impl Cards {
             _ => {}
         }
         self.refresh_only(app, &[card]);
+    }
+
+    fn title_of(&self, card: Card, row: usize) -> String {
+        self.lines[card as usize].row_data(row).map(|line| line.title.to_string()).unwrap_or_default()
     }
 
     fn leave_to(&self, app: &App, what: Option<String>) {
@@ -741,6 +822,7 @@ impl Cards {
             Card::Water => app.tiles.change_saved(|s| s.water = s.water.saturating_add_signed(if which == 0 { -1 } else { 1 })),
             Card::Convert => self.money.set(step(self.money.get(), 1, MONEY.len())),
             Card::News => self.scrolled(app, card, if which == 0 { 1 } else { -1 }),
+            Card::Usage => app.usage.week.set(!app.usage.week.get()),
             Card::Asset => {
                 let all = app.tiles.assets();
                 let at = all.iter().position(|a| *a == *self.asset.borrow()).unwrap_or(0);
@@ -843,11 +925,18 @@ impl Cards {
                 let at = topics.iter().position(|topic| *topic == self.topic.get()).unwrap_or(0);
                 self.topic.set(topics[step(at, -by, topics.len())]);
             }
-            Card::Asset => self.action(app, card, (by < 0) as usize),
+            Card::Asset | Card::Usage => self.action(app, card, (by < 0) as usize),
             _ => {}
         }
         self.refresh_only(app, &[card]);
     }
+}
+
+/// Bedava oyunun bitmesine ya da başlamasına kalan süre.
+pub fn gift_time(gift: &crate::games::Gift) -> String {
+    let now = crate::games::now();
+    let left = |until: i64| almanac::duration((until - now).max(0) as u64);
+    if gift.is_open(now) { trf!("{} kaldı", left(gift.until)) } else { trf!("{} sonra", left(gift.from)) }
 }
 
 /// Liranın kendisi ve üç para biriminin lira fiyatı. Kurlar gelmediyse `None`.

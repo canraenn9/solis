@@ -33,7 +33,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Tú la ordenas</b><br>Más de 100 widgets: reloj, tiempo, calendario, tareas, sistema, mercados, noticias, notas y más. Arrástralos a la barra o sácalos para quitarlos.</td>
-<td width="50%" valign="top"><b>🏝️ Isla dinámica</b><br>Reloj, música y temporizador en el centro de la barra. Pasa el ratón y se abre un panel donde el sol o la luna recorren tu día.</td>
+<td width="50%" valign="top"><b>🏝️ Isla dinámica</b><br>Reloj, música y temporizador en el centro de la barra. Haz clic y se abre un panel donde el sol o la luna recorren tu día.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Encuéntralo todo</b><br>Aplicaciones, archivos, ajustes de Windows, cálculos y divisas en un solo cuadro. Con la tecla Win, si quieres.</td>
@@ -87,6 +87,7 @@ Solis no tiene servidor, cuenta ni telemetría, y no recopila nada. Los widgets 
 | Tiempo | open-meteo.com | la ciudad que escribes y sus coordenadas |
 | Noticias | rss.dw.com, trthaber.com | nada sobre ti |
 | Precios | Yahoo Finance | el símbolo que miras |
+| Ofertas de juegos | epicgames.com, steampowered.com | tu país e idioma |
 | Latencia | 1.1.1.1 | un ping |
 | Actualizaciones | github.com | solo al pulsar Comprobar |
 

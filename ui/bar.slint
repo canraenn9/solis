@@ -11,6 +11,7 @@ import { Preview } from "preview.slint";
 import { Quick, QuickTile, QuickRow } from "quick.slint";
 import { Menu, MenuRow } from "menu.slint";
 import { Clips, ClipRow, Capture } from "clips.slint";
+import { Snowfall, Snowcap } from "festive.slint";
 import { Welcome } from "welcome.slint";
 
 export { Panel, PanelData, CardKind, CardItem, TodoItem, DayCell, ForecastDay, PlaceItem, Line, CardState, Setting, Hour }
@@ -110,7 +111,7 @@ export component Bar inherits Window {
             height: parent.height + 2px * ring;
             border-radius: Theme.corner + ring * 1px;
             border-width: 1px;
-            border-color: #000000.with-alpha(ring == 1 ? 20% : 9%);
+            border-color: #000000.with-alpha(ring == 1 ? 12% : 5%);
         }
         Rectangle {
             border-radius: Theme.corner;
@@ -119,7 +120,10 @@ export component Bar inherits Window {
             Glass { bare: Theme.haze; }
         }
         Rim { corner: Theme.corner; }
+        if Theme.snow: Snowcap { inset: max(4px, Theme.corner * 0.7); }
     }
+    if Theme.snow && Theme.strip && !root.upright: Snowcap { hangs: true; }
+    if Theme.snow: Snowfall { }
 
     // Düzenlerken sol, orta ve sağ bölgenin sınırları.
     if root.editing && root.thirds: Rectangle {

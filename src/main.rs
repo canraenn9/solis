@@ -44,6 +44,7 @@ mod finance;
 mod folders;
 #[cfg(test)]
 mod gallery;
+mod games;
 mod gauges;
 mod geometry;
 mod glass;
@@ -98,6 +99,7 @@ mod trayhost;
 mod tuck;
 mod twins;
 mod update;
+mod usage;
 mod watch;
 mod weather;
 mod welcome;
@@ -202,6 +204,7 @@ struct App {
     scenes: Scenes,
     shelf: Shelf,
     snippets: Snippets,
+    usage: usage::Usage,
     studio: StudioBox,
     tuck: Tuck,
     twins: Twins,
@@ -320,7 +323,7 @@ fn run() -> Result<(), Box<dyn Error>> {
 
     let config_path = dir.join("config.toml");
     // Günlük ve `write`ın taslakları da bu klasörde.
-    watch::directory(&dir, |name| name.ends_with(".toml") || name.ends_with(".txt"), move || {
+    watch::directory(&dir, |name| name.ends_with(".toml") && name != usage::FILE || name.ends_with(".txt"), move || {
         // Yarım yazılmış veya hatalı dosyada son geçerli ayar kalır.
         let config = Config::load(&config_path).ok();
         on_app(move |app| app.files_changed(config));
@@ -329,7 +332,10 @@ fn run() -> Result<(), Box<dyn Error>> {
     let result = slint::run_event_loop_until_quit();
     restore_taskbar();
     screen::restore();
-    with_app(|app| app.bar.remove());
+    with_app(|app| {
+        app.usage.close(app);
+        app.bar.remove();
+    });
     Ok(result?)
 }
 
@@ -423,6 +429,7 @@ async fn setup(dir: PathBuf) -> Result<(), Box<dyn Error>> {
         scenes: Scenes::new(&dir),
         shelf: Shelf::new(&dir),
         snippets: Snippets::new(&dir),
+        usage: usage::Usage::new(&dir),
         studio,
         tuck: Tuck::default(),
         twins: Twins::default(),
@@ -553,6 +560,9 @@ fn connect(data: &Data) {
     data.on_app_joined(|from, into| {
         with_app(|app| folders::join(app, from as usize, into as usize));
     });
+    data.on_apps_more(|from, center| {
+        with_app(|app| folders::open_rest(app, from as usize, center));
+    });
     data.on_show_desktop(|| {
         with_app(|app| app.hide_tooltip());
         keys::shortcut(&[VK_LWIN, VK_D]);
@@ -582,6 +592,8 @@ impl App {
             self.sync_keys();
             self.sync_corner();
             self.tuck.sync(self);
+            // Saatin saniyesi açılıp kapanmış olabilir.
+            self.tiles.second(self);
             if start {
                 self.sync_autostart();
             }
@@ -1031,6 +1043,13 @@ impl App {
         if self.bar.is_hidden() { self.ui.hide() } else { self.ui.show() }
     }
 
+    /// Ekranlardan birini tam ekran bir oyun ya da film kaplıyor.
+    fn is_covered(&self) -> bool {
+        let mut covered = self.bar.is_fullscreen();
+        self.twins.each(|twin| covered |= twin.bar.is_fullscreen());
+        covered
+    }
+
     /// Barların hiçbirini kimse göremiyor. Bir ekranda oyun açıkken ötekindeki
     /// bar yaşamaya devam eder.
     fn is_asleep(&self) -> bool {
@@ -1101,6 +1120,7 @@ fn paint(theme: Theme<'_>, config: &Config, colors: palette::Colors) {
     theme.set_strip(matches!(config.surface, themes::Surface::Strip | themes::Surface::Classic));
     theme.set_glass(config.theme.is_glass());
     theme.set_veil(glass::veil(config.solid));
+    theme.set_snow(config.snow);
     theme.set_haze(glass::haze(config.solid));
     theme.set_bare(config.surface == themes::Surface::Bare);
 }
@@ -1171,7 +1191,9 @@ fn change_config(app: &App, change: impl FnOnce(&mut Config)) {
 fn on_event(event: Event) {
     if matches!(event, Event::SessionEnding) {
         restore_taskbar();
-        return screen::restore();
+        screen::restore();
+        _ = with_app(|app| app.usage.close(app));
+        return;
     }
     with_app(|app| match event {
         Event::Menu => {

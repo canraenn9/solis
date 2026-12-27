@@ -428,10 +428,10 @@ export component Studio inherits Window {
                 accessible-checkable: true;
                 accessible-checked: card.on;
                 accessible-action-default => { root.flip(i); }
-                x: mod(i + 1, 2) * (parent.width + 8px) / 2;
-                y: floor((i + 1) / 2) * 43px;
+                x: mod(i, 2) * (parent.width + 8px) / 2;
+                y: (floor(i / 2) + 1) * 38px;
                 width: (parent.width - 8px) / 2;
-                height: 39px;
+                height: 35px;
                 border-radius: 13px;
                 background: switch-touch.has-hover ? Theme.hover : Theme.pill;
                 Badge { x: 8px; size: 26px; glyph: card.glyph; tint: card.on ? Theme.accent : Theme.muted; }
@@ -445,12 +445,11 @@ export component Studio inherits Window {
                 Toggle { x: parent.width - 50px; on: card.on; }
                 switch-touch := TouchArea { clicked => { root.flip(i); } }
             }
-            // Barın yeri ilk sırada, düğmeler ondan sonra gelir.
+            // Barın yeri ilk sırayı kaplar, düğmeler altında ikişer ikişer durur.
             Rectangle {
                 x: 0;
                 y: 0;
-                width: (parent.width - 8px) / 2;
-                height: 39px;
+                height: 35px;
                 border-radius: 13px;
                 background: Theme.pill;
                 Badge { x: 8px; size: 26px; glyph: "\u{E7C2}"; }
@@ -466,9 +465,9 @@ export component Studio inherits Window {
             // Dil, düğmelerin son sırasındaki boş yerde.
             Rectangle {
                 x: (parent.width + 8px) / 2;
-                y: 6 * 43px;
+                y: 7 * 38px;
                 width: (parent.width - 8px) / 2;
-                height: 39px;
+                height: 35px;
                 border-radius: 13px;
                 background: Theme.pill;
                 Badge { x: 8px; size: 26px; glyph: "\u{E774}"; }
@@ -481,9 +480,9 @@ export component Studio inherits Window {
                 }
             }
             Rectangle {
-                y: 7 * 43px;
+                y: 8 * 38px;
                 width: parent.width;
-                height: 43px;
+                height: 40px;
                 border-radius: 13px;
                 background: Theme.pill;
                 Badge { x: 8px; size: 26px; glyph: "\u{E895}"; tint: root.update-ready ? Theme.accent : Theme.muted; }
@@ -513,7 +512,7 @@ export component Studio inherits Window {
                 clicked => { root.choosing-language = false; }
                 Rectangle {
                     x: (parent.width + 8px) / 2;
-                    y: 6 * 43px - self.height - 4px;
+                    y: 7 * 38px - self.height - 4px;
                     width: (parent.width - 8px) / 2;
                     height: 4 * 36px + 10px;
                     border-radius: 15px;

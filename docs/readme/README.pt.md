@@ -33,7 +33,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Você organiza</b><br>Mais de 100 widgets: relógio, tempo, calendário, tarefas, sistema, mercados, notícias, notas e mais. Arraste para a barra ou para fora para remover.</td>
-<td width="50%" valign="top"><b>🏝️ Ilha dinâmica</b><br>Relógio, música e temporizador no meio da barra. Passe o mouse e abre um painel onde o sol ou a lua acompanha o seu dia.</td>
+<td width="50%" valign="top"><b>🏝️ Ilha dinâmica</b><br>Relógio, música e temporizador no meio da barra. Clique e abre um painel onde o sol ou a lua acompanha o seu dia.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Encontre tudo</b><br>Aplicativos, arquivos, configurações do Windows, contas e moedas em uma só caixa. Com a tecla Win, se quiser.</td>
@@ -87,6 +87,7 @@ O Solis não tem servidor, conta nem telemetria, e não coleta nada. Os widgets 
 | Tempo | open-meteo.com | a cidade digitada e suas coordenadas |
 | Notícias | rss.dw.com, trthaber.com | nada sobre você |
 | Preços | Yahoo Finance | o símbolo que você vê |
+| Ofertas de jogos | epicgames.com, steampowered.com | seu país e idioma |
 | Latência | 1.1.1.1 | um ping |
 | Atualizações | github.com | só ao clicar em Verificar |
 

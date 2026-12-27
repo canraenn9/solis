@@ -33,7 +33,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 布局由你决定</b><br>100 多个小组件：时钟、天气、日历、待办、系统、市场、新闻、笔记等。拖到任务栏上即可添加，拖出即可移除。</td>
-<td width="50%" valign="top"><b>🏝️ 动态岛</b><br>任务栏中央的时钟、音乐和计时器。悬停即可打开面板，太阳或月亮随你的一天移动。</td>
+<td width="50%" valign="top"><b>🏝️ 动态岛</b><br>任务栏中央的时钟、音乐和计时器。点击即可打开面板，太阳或月亮随你的一天移动。</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 一处查找</b><br>应用、文件、Windows 设置、计算和汇率都在一个搜索框里。也可以用 Win 键打开。</td>
@@ -87,6 +87,7 @@ Solis 没有服务器、没有账户、没有遥测，不收集任何信息。�
 | 天气 | open-meteo.com | 你输入的城市及其坐标 |
 | 新闻 | rss.dw.com, trthaber.com | 不含任何个人信息 |
 | 价格 | Yahoo Finance | 你查看的代码 |
+| 游戏优惠 | epicgames.com, steampowered.com | 你的国家和语言 |
 | 延迟 | 1.1.1.1 | 一次 ping |
 | 更新 | github.com | 仅在点击“检查”时 |
 

@@ -1760,8 +1760,8 @@ msgstr "برنامه‌ها"
 msgid "Dinamik ada"
 msgstr "جزیره پویا"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "ساعت، موسیقی و زمان‌سنج. برای باز شدن پنل ماوس را رویش ببرید."
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "ساعت، موسیقی و زمان‌سنج. برای باز شدن پنل کلیک کنید."
 
 msgid "Uygulama aramasını açar."
 msgstr "جستجوی برنامه را باز می‌کند."
@@ -2525,12 +2525,6 @@ msgstr "اعمال"
 msgid "Klasörünü göster"
 msgstr "نمایش در پوشه"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "راه‌اندازی دوباره؟ یک بار دیگر کلیک کنید."
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "خاموش شود؟ یک بار دیگر کلیک کنید."
-
 msgid "Uygulama ara"
 msgstr "جستجوی برنامه"
 
@@ -2755,3 +2749,78 @@ msgstr "رنگ"
 
 msgid "Kendi rengi"
 msgstr "رنگ خودش"
+
+msgid "Bedava oyun"
+msgstr "بازی رایگان"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "بازی رایگان فعلی در Epic Games و زمان باقی‌مانده."
+
+msgid "Steam indirimleri"
+msgstr "تخفیف‌های Steam"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "تخفیف‌های برگزیده Steam. با چرخ مرور کن، برای فهرست کلیک کن."
+
+msgid "Uygulama süreleri"
+msgstr "زمان برنامه‌ها"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "چقدر در هر برنامه بوده‌ای. از رایانه‌ات خارج نمی‌شود."
+
+msgid "Tilki"
+msgstr "روباه"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "روباه کوچکی که روی نوار زندگی می‌کند. با کلیک خوشحال می‌شود، با موسیقی می‌رقصد و شب می‌خوابد."
+
+msgid "Bedava oyunlar"
+msgstr "بازی‌های رایگان"
+
+msgid "Yılbaşı efekti"
+msgstr "جلوه سال نو"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "روی نوار برف می‌بارد و روی جزیره‌ها می‌نشیند"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "فروشگاه در دسترس نیست"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "دسترسی به فروشگاه ممکن نشد، به‌زودی دوباره امتحان می‌شود."
+
+msgid "Şu an bedava oyun yok"
+msgstr "الان بازی رایگانی نیست"
+
+msgid "Şu an indirim yok"
+msgstr "الان تخفیفی نیست"
+
+msgid "Saymaya başladı"
+msgstr "شمارش آغاز شد"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "شمارش آغاز شد. هر برنامه پس از یک دقیقه استفاده اینجا دیده می‌شود."
+
+msgid "Bedava"
+msgstr "رایگان"
+
+msgid "Sırada"
+msgstr "بعدی"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "{}٪ تخفیف، قبلاً {}"
+
+msgid "Son 7 gün"
+msgstr "۷ روز گذشته"
+
+msgid "{} kaldı"
+msgstr "{} مانده"
+
+msgid "{} sonra"
+msgstr "{} دیگر"
+
+msgid "Diğer uygulamalar"
+msgstr "برنامه‌های دیگر"
+
+msgid "Saniyeyi göster"
+msgstr "نمایش ثانیه"

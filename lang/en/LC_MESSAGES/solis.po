@@ -1760,8 +1760,8 @@ msgstr "Apps"
 msgid "Dinamik ada"
 msgstr "Dynamic island"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "Clock, music and timer. Hover to open the panel."
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "Clock, music and timer. Click to open the panel."
 
 msgid "Uygulama aramasını açar."
 msgstr "Opens app search."
@@ -2525,12 +2525,6 @@ msgstr "Apply"
 msgid "Klasörünü göster"
 msgstr "Show in folder"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "Restart? Click once more."
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "Shut down? Click once more."
-
 msgid "Uygulama ara"
 msgstr "Search apps"
 
@@ -2755,3 +2749,78 @@ msgstr "Color"
 
 msgid "Kendi rengi"
 msgstr "Its own color"
+
+msgid "Bedava oyun"
+msgstr "Free game"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "The game that is free on Epic Games right now and the time left."
+
+msgid "Steam indirimleri"
+msgstr "Steam deals"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "Featured Steam deals. Scroll to browse, click for the list."
+
+msgid "Uygulama süreleri"
+msgstr "App time"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "How long you spent in each app. It never leaves your PC."
+
+msgid "Tilki"
+msgstr "Fox"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "A little fox that lives on the bar. Cheers when clicked, dances to music, sleeps at night."
+
+msgid "Bedava oyunlar"
+msgstr "Free games"
+
+msgid "Yılbaşı efekti"
+msgstr "New Year effect"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "Snow falls on the bar and settles on the islands"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "Store unreachable"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "Could not reach the store, trying again shortly."
+
+msgid "Şu an bedava oyun yok"
+msgstr "No free game right now"
+
+msgid "Şu an indirim yok"
+msgstr "No deals right now"
+
+msgid "Saymaya başladı"
+msgstr "Started counting"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "Started counting. An app appears here after a minute of use."
+
+msgid "Bedava"
+msgstr "Free"
+
+msgid "Sırada"
+msgstr "Up next"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "{}% off, was {}"
+
+msgid "Son 7 gün"
+msgstr "Last 7 days"
+
+msgid "{} kaldı"
+msgstr "{} left"
+
+msgid "{} sonra"
+msgstr "in {}"
+
+msgid "Diğer uygulamalar"
+msgstr "More apps"
+
+msgid "Saniyeyi göster"
+msgstr "Show seconds"

@@ -33,7 +33,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 A bar you arrange</b><br>Over 100 widgets: clock, weather, calendar, tasks, system, markets, news, notes and more. Drag them onto the bar, drag them off to remove.</td>
-<td width="50%" valign="top"><b>🏝️ Dynamic island</b><br>Clock, music and timer in the middle of the bar. Hover to open a panel whose sun or moon moves through your day.</td>
+<td width="50%" valign="top"><b>🏝️ Dynamic island</b><br>Clock, music and timer in the middle of the bar. Click it to open a panel whose sun or moon moves through your day.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Find anything</b><br>Apps, files, Windows settings, sums and currencies in one box. Opens with the Win key if you like.</td>
@@ -87,6 +87,7 @@ Solis has no server, no account and no telemetry. It collects nothing. Widgets t
 | Weather | open-meteo.com | the city you type and its coordinates |
 | News | rss.dw.com, trthaber.com | nothing about you |
 | Prices | Yahoo Finance | the symbol you look at |
+| Game deals | epicgames.com, steampowered.com | your country and language |
 | Latency | 1.1.1.1 | a ping |
 | Updates | github.com | only when you press Check |
 

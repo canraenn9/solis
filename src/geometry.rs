@@ -19,6 +19,16 @@ impl Rect {
     pub fn overlaps(self, other: Self) -> bool {
         self.left < other.right && other.left < self.right && self.top < other.bottom && other.top < self.bottom
     }
+
+    /// Bu yer ekranın o kenarına dayanıyor mu?
+    pub fn touches(self, screen: Self, edge: Edge) -> bool {
+        match edge {
+            Edge::Top => self.top <= screen.top,
+            Edge::Bottom => self.bottom >= screen.bottom,
+            Edge::Left => self.left <= screen.left,
+            Edge::Right => self.right >= screen.right,
+        }
+    }
 }
 
 /// %100 ölçekteki yüksekliği ekranın ölçeğine çevirir.
@@ -90,6 +100,15 @@ mod tests {
         let bar = strip(screen, Edge::Bottom, 42);
         assert!(!bar.overlaps(Rect { bottom: 1038, ..screen }));
         assert!(bar.overlaps(Rect { top: 42, ..screen }));
+    }
+
+    #[test]
+    fn a_bar_left_hanging_is_noticed() {
+        for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
+            assert!(strip(SCREEN, edge, 45).touches(SCREEN, edge));
+        }
+        let above_the_taskbar = strip(Rect { bottom: 1032, ..SCREEN }, Edge::Bottom, 45);
+        assert!(!above_the_taskbar.touches(SCREEN, Edge::Bottom));
     }
 
     #[test]

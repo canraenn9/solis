@@ -23,7 +23,6 @@ export component Switcher inherits Window {
     // Alt basılıyken yazılan arama ve altındaki kısa açıklama.
     in property <string> query;
     in property <string> hint;
-    callback hovered(int);
     callback chosen(int);
     callback closed(int);
 
@@ -58,13 +57,14 @@ export component Switcher inherits Window {
             accessible-label: item.title;
             accessible-action-default => { root.chosen(i); }
             property <bool> current: i == root.selected;
+            property <bool> closing: (current || touch.has-hover) && item.closable;
             property <bool> numbered: i < 9 && root.query == "";
             x: item.x;
             y: item.y;
             width: item.width;
             height: item.height;
             border-radius: 14px;
-            background: i == root.selected ? Theme.hover : transparent;
+            background: current ? Theme.hover : touch.has-hover ? Theme.pill : transparent;
             border-width: 2px;
             border-color: i == root.selected ? Theme.accent : transparent;
 
@@ -79,7 +79,7 @@ export component Switcher inherits Window {
             Text {
                 x: item.icon.width > 0 ? 41px : 12px;
                 y: 10px;
-                width: parent.width - self.x - (current && item.closable ? 40px : numbered ? 30px : 12px);
+                width: parent.width - self.x - (closing ? 40px : numbered ? 30px : 12px);
                 height: 20px;
                 vertical-alignment: center;
                 text: item.title;
@@ -88,8 +88,8 @@ export component Switcher inherits Window {
                 font-weight: 600;
                 overflow: elide;
             }
-            // Bu rakama basınca doğrudan geçilir. Seçili kartta yerini kapatma düğmesi alır.
-            if numbered && !(current && item.closable): Text {
+            // Bu rakama basınca doğrudan geçilir. Seçili ya da farenin altındaki kartta yerini kapatma düğmesi alır.
+            if numbered && !closing: Text {
                 x: parent.width - 24px;
                 y: 10px;
                 height: 20px;
@@ -111,22 +111,22 @@ export component Switcher inherits Window {
                     source: item.icon;
                 }
             }
-            TouchArea {
-                changed mouse-x => { if (self.has-hover) { root.hovered(i); } }
+            // Fare gezinirken seçim değişmez; Alt bırakılınca klavyeyle seçilen açılır.
+            touch := TouchArea {
                 clicked => { root.chosen(i); }
                 pointer-event(event) => {
                     if (event.button == PointerEventButton.middle && event.kind == PointerEventKind.up && item.closable) { root.closed(i); }
                 }
-            }
-            if current && item.closable: Rectangle {
-                x: parent.width - 34px;
-                y: 6px;
-                width: 28px;
-                height: 28px;
-                border-radius: 9px;
-                background: close.has-hover ? Theme.warning : Theme.hover;
-                Icon { text: "\u{E8BB}"; font-size: 10px; color: close.has-hover ? Theme.panel : Theme.text; }
-                close := TouchArea { clicked => { root.closed(i); } }
+                if closing: Rectangle {
+                    x: parent.width - 34px;
+                    y: 6px;
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 9px;
+                    background: close.has-hover ? Theme.warning : Theme.hover;
+                    Icon { text: "\u{E8BB}"; font-size: 10px; color: close.has-hover ? Theme.panel : Theme.text; }
+                    close := TouchArea { clicked => { root.closed(i); } }
+                }
             }
         }
     }

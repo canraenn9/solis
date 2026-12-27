@@ -131,6 +131,8 @@ export global Data {
     callback app-hovered(int, length);
     // Orta tuş: yeni pencere.
     callback app-another(int);
+    // Sığmayan uygulamalar: ilkinin sırası ve düğmenin ortası.
+    callback apps-more(int, length);
     // Simge sürükleniyor: sıra o sırada dışarıdan değişmesin.
     callback app-drag(bool);
     callback app-moved(int, int);
@@ -171,6 +173,7 @@ export global Data {
 
     // Fare adanın üstünde mi, adanın ortası nerede ve ne kadar geniş?
     callback island-hovered(bool, length, length);
+    callback island-clicked(length, length);
 
     in property <bool> media-active;
     in property <bool> media-playing;

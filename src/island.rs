@@ -1,4 +1,4 @@
-//! Ada ve kart paneli. Adanın üstüne gelince bütün kartlar, bir widget'a
+//! Ada ve kart paneli. Adaya tıklayınca bütün kartlar, bir widget'a
 //! tıklayınca yalnızca onun kartı açılır. Kartların genel içeriği `cards`
 //! modülünde; müzik, sayaç, hava durumu, takvim ve yapılacaklar burada.
 
@@ -26,7 +26,6 @@ use crate::weather::{self, Forecast, Place};
 use crate::widgets::{Card, Kind};
 use crate::{App, Bar, Data, DayCell, ForecastDay, Hour, Panel, PanelData, PlaceItem, TodoItem, popup, with_app};
 
-const OPEN_DELAY: Duration = Duration::from_millis(120);
 const CLOSE_DELAY: Duration = Duration::from_millis(280);
 /// Panelin ekran kenarına en az uzaklığı.
 const EDGE: f32 = 10.0;
@@ -115,10 +114,16 @@ pub fn connect_media(data: &Data) {
 
 pub fn connect_hover(data: &Data) {
     data.on_island_hovered(|on, center, width| {
-        call(|i, app| {
+        call(|i, _| {
             i.over_island.set(on);
             i.anchor.set((center, width));
-            i.hover_changed(app);
+            i.hover_changed();
+        })
+    });
+    data.on_island_clicked(|center, width| {
+        call(|i, app| {
+            i.anchor.set((center, width));
+            i.clicked(app);
         })
     });
 }
@@ -201,7 +206,7 @@ impl Island {
         connect_media(&Data::get(&self.panel));
         connect_hover(&Data::get(bar));
 
-        self.panel.on_hover_changed(|_| call(|i, app| i.hover_changed(app)));
+        self.panel.on_hover_changed(|_| call(|i, _| i.hover_changed()));
         self.panel.on_shaped(|x, y, w, h| call(|i, app| i.shape(app, x, y, w, h)));
         let data = PanelData::get(&self.panel);
         data.on_wants_keyboard(|| {
@@ -270,30 +275,22 @@ impl Island {
 
     // Açılıp kapanma
 
-    fn hover_changed(&self, app: &App) {
-        let inside = self.over_island.get() || self.cursor_inside();
-        // Başka bir widget'ın kartı hâlâ açıkken adaya gelindi: yerine ada açılsın.
-        let other_card = self.over_island.get() && self.panel.get_solo() >= 0;
-        if self.panel.get_open() && !other_card {
-            if inside {
-                self.hover_timer.stop();
-            } else {
-                self.hover_timer.start(TimerMode::SingleShot, CLOSE_DELAY, || {
-                    with_app(|app| app.island.close_if_left());
-                });
-            }
-        } else if self.over_island.get() && !app.bar.editing.get() {
-            self.hover_timer.start(TimerMode::SingleShot, OPEN_DELAY, || {
-                with_app(|app| {
-                    // Ada açılırken öteki kutuları kapatır; fare yalnızca üstünden
-                    // geçti diye açık arama ya da kopyalama geçmişi gitmesin.
-                    if !app.has_open_box() {
-                        app.island.open(app);
-                    }
-                });
+    fn hover_changed(&self) {
+        if self.panel.get_open() && !self.over_island.get() && !self.cursor_inside() {
+            self.hover_timer.start(TimerMode::SingleShot, CLOSE_DELAY, || {
+                with_app(|app| app.island.close_if_left());
             });
         } else {
             self.hover_timer.stop();
+        }
+    }
+
+    /// Panel yalnızca tıklayınca açılır: fare müzik düğmelerine giderken büyümesin.
+    fn clicked(&self, app: &App) {
+        if self.panel.get_open() && self.panel.get_solo() < 0 {
+            self.close();
+        } else if !app.bar.editing.get() {
+            self.open(app);
         }
     }
 

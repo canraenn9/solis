@@ -1760,8 +1760,8 @@ msgstr "应用"
 msgid "Dinamik ada"
 msgstr "动态岛"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "时钟、音乐和计时器。悬停即可打开面板。"
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "时钟、音乐和计时器。点击打开面板。"
 
 msgid "Uygulama aramasını açar."
 msgstr "打开应用搜索。"
@@ -2525,12 +2525,6 @@ msgstr "应用"
 msgid "Klasörünü göster"
 msgstr "在文件夹中显示"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "要重启吗？再点一次。"
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "要关机吗？再点一次。"
-
 msgid "Uygulama ara"
 msgstr "搜索应用"
 
@@ -2755,3 +2749,78 @@ msgstr "颜色"
 
 msgid "Kendi rengi"
 msgstr "默认颜色"
+
+msgid "Bedava oyun"
+msgstr "免费游戏"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "Epic Games 当前免费的游戏及剩余时间。"
+
+msgid "Steam indirimleri"
+msgstr "Steam 特惠"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "Steam 精选特惠。滚轮浏览，点击打开列表。"
+
+msgid "Uygulama süreleri"
+msgstr "应用使用时间"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "你在每个应用中停留了多久。数据不会离开你的电脑。"
+
+msgid "Tilki"
+msgstr "小狐狸"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "住在任务栏上的小狐狸。点击会开心，有音乐会跳舞，夜里会睡觉。"
+
+msgid "Bedava oyunlar"
+msgstr "免费游戏"
+
+msgid "Yılbaşı efekti"
+msgstr "新年效果"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "雪花飘落在任务栏上，积在各个小岛上"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "无法连接商店"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "无法连接商店，稍后会重试。"
+
+msgid "Şu an bedava oyun yok"
+msgstr "目前没有免费游戏"
+
+msgid "Şu an indirim yok"
+msgstr "目前没有特惠"
+
+msgid "Saymaya başladı"
+msgstr "已开始计时"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "已开始计时。应用使用满一分钟后会显示在这里。"
+
+msgid "Bedava"
+msgstr "免费"
+
+msgid "Sırada"
+msgstr "即将"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "-{}%，原价 {}"
+
+msgid "Son 7 gün"
+msgstr "最近 7 天"
+
+msgid "{} kaldı"
+msgstr "剩余 {}"
+
+msgid "{} sonra"
+msgstr "{}后"
+
+msgid "Diğer uygulamalar"
+msgstr "更多应用"
+
+msgid "Saniyeyi göster"
+msgstr "显示秒"

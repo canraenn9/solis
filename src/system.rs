@@ -2,6 +2,7 @@
 
 use std::time::Duration;
 
+use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::Globalization::*;
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::System::SystemInformation::{GetLocalTime, GlobalMemoryStatusEx, MEMORYSTATUSEX};
@@ -23,7 +24,14 @@ pub fn clock() -> Clock {
     Clock { time: text(&time, time_len), date: crate::lang::date(&now, "d MMM ddd"), next: until_next_minute(passed) }
 }
 
-/// Birkaz pay eklenir ki zamanlayıcı dakika dolmadan çalışıp boşa dönmesin.
+/// Saniyesiyle, yine Windows'taki saat biçiminde.
+pub fn seconds(now: &SYSTEMTIME) -> String {
+    let mut time = [0u16; 64];
+    let len = unsafe { GetTimeFormatEx(PCWSTR::null(), TIME_FORMAT_FLAGS(0), Some(now), PCWSTR::null(), Some(&mut time)) };
+    text(&time, len)
+}
+
+/// Biraz pay eklenir ki zamanlayıcı dakika dolmadan çalışıp boşa dönmesin.
 fn until_next_minute(passed_ms: u64) -> Duration {
     Duration::from_millis(60_000_u64.saturating_sub(passed_ms) + 20)
 }

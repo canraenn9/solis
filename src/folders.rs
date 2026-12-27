@@ -55,6 +55,29 @@ pub fn open(app: &App, folder: &str) {
     app.menu.open_folder(app, folder, &name, items);
 }
 
+/// Bara sığmayan uygulamalar, sondaki düğmenin üstünde.
+pub fn open_rest(app: &App, from: usize, center: f32) {
+    app.close_popups();
+    // Kutu açıkken pencere kapanmış, numarası başkasına geçmiş olabilir.
+    let live = |app: &App, window: Option<HWND>, program: &str| window.filter(|hwnd| app.apps.program_of(*hwnd).as_deref() == Some(program));
+    let rest = app.apps.rest(from).into_iter().map(|(window, program, name, face)| {
+        let (open, more, label) = (program.clone(), program, name.clone());
+        let click = move |app: &App| match live(app, window, &open) {
+            Some(hwnd) => app.apps.toggle_window(hwnd),
+            None if face.folder => self::open(app, &open),
+            None => app.apps.open_program(&open),
+        };
+        menu::cell(name, face.icon, !face.closed, click, move |app| match app.apps.folder_apps(&more) {
+            Some((name, _)) => app.menu.open(app, items(app, &more, &name)),
+            None => {
+                let window = live(app, window, &more);
+                menu::open_for_program(app, menu::program_items(app, &more, window), more.clone(), window, label.as_str().into());
+            }
+        })
+    });
+    app.menu.open_grid(app, rest.collect(), center);
+}
+
 /// Kutu açıkken içi değişti.
 pub fn refresh(app: &App) {
     let folder = app.menu.folder();

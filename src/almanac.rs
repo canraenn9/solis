@@ -26,6 +26,11 @@ pub fn days_to_new_year(date: Date) -> i64 {
     Date::new(date.year + 1, 1, 1).to_days() - date.to_days()
 }
 
+/// Yılbaşının öncesi ve sonrası: 15 Aralık ile 7 Ocak arası.
+pub fn is_festive(date: Date) -> bool {
+    matches!((date.month, date.day), (12, 15..) | (1, ..=7))
+}
+
 /// Ayın evresi: 0 yeni ay, 0,5 dolunay. Öğlene göre, birkaç saat yanılabilir.
 pub fn moon(date: Date) -> f32 {
     // 6 Ocak 2000 18:14 UTC yeni aydı.

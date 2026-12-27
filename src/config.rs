@@ -206,6 +206,10 @@ pub struct Config {
     pub replace_clipboard: bool,
     /// Alınan ekran görüntüsü adanın yanında belirsin.
     pub show_captures: bool,
+    /// Saat widget'ı saniyeyi de göstersin. Dik bara sığmaz.
+    pub clock_seconds: bool,
+    /// Yılbaşı süsü: barda kar.
+    pub snow: bool,
     pub language: Language,
     /// Karşılamada "Önce dene" seçildi: sonraki açılışta yeniden sorulur.
     pub trial: bool,
@@ -234,6 +238,8 @@ impl Default for Config {
             every_screen: true,
             replace_clipboard: true,
             show_captures: true,
+            clock_seconds: true,
+            snow: false,
             language: Language::System,
             trial: false,
         }
@@ -307,6 +313,10 @@ impl Config {
              replace_clipboard = {}\n\n\
              # Ekran görüntüsü alınca adanın yanında belirsin mi\n\
              show_captures = {}\n\n\
+             # Saat saniyeyi de göstersin mi\n\
+             clock_seconds = {}\n\n\
+             # Yılbaşı efekti: bara kar yağsın mı\n\
+             snow = {}\n\n\
              # Dil: {}\n\
              language = \"{}\"\n{}",
             self.height,
@@ -330,6 +340,8 @@ impl Config {
             self.every_screen,
             self.replace_clipboard,
             self.show_captures,
+            self.clock_seconds,
+            self.snow,
             names(Language::ALL, Language::id),
             self.language.id(),
             if self.trial { "\n# \"Önce dene\" seçildi; Solis açılınca yeniden sorar\ntrial = true\n" } else { "" }
@@ -546,6 +558,8 @@ mod tests {
                 every_screen: top,
                 replace_clipboard: !top,
                 show_captures: top,
+                clock_seconds: !top,
+                snow: true,
                 language: if top { Language::English } else { Language::Turkish },
                 trial: top,
             };

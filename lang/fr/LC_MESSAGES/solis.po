@@ -1760,8 +1760,8 @@ msgstr "Applications"
 msgid "Dinamik ada"
 msgstr "Île dynamique"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "Horloge, musique et minuteur. Survolez pour ouvrir le panneau."
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "Horloge, musique et minuteur. Un clic ouvre le panneau."
 
 msgid "Uygulama aramasını açar."
 msgstr "Ouvre la recherche d'applications."
@@ -2525,12 +2525,6 @@ msgstr "Appliquer"
 msgid "Klasörünü göster"
 msgstr "Afficher dans le dossier"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "Redémarrer ? Cliquez encore une fois."
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "Éteindre ? Cliquez encore une fois."
-
 msgid "Uygulama ara"
 msgstr "Rechercher des applications"
 
@@ -2755,3 +2749,78 @@ msgstr "Couleur"
 
 msgid "Kendi rengi"
 msgstr "Sa propre couleur"
+
+msgid "Bedava oyun"
+msgstr "Jeu gratuit"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "Le jeu gratuit en ce moment sur Epic Games et le temps restant."
+
+msgid "Steam indirimleri"
+msgstr "Promos Steam"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "Promos à la une sur Steam. Molette pour parcourir, clic pour la liste."
+
+msgid "Uygulama süreleri"
+msgstr "Temps par application"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "Le temps passé dans chaque application. Rien ne quitte votre PC."
+
+msgid "Tilki"
+msgstr "Renard"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "Un petit renard qui vit dans la barre. Content quand on clique, il danse en musique et dort la nuit."
+
+msgid "Bedava oyunlar"
+msgstr "Jeux gratuits"
+
+msgid "Yılbaşı efekti"
+msgstr "Effet Nouvel An"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "La neige tombe sur la barre et se pose sur les îlots"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "Boutique injoignable"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "Boutique injoignable, nouvel essai dans un instant."
+
+msgid "Şu an bedava oyun yok"
+msgstr "Aucun jeu gratuit pour l’instant"
+
+msgid "Şu an indirim yok"
+msgstr "Aucune promo pour l’instant"
+
+msgid "Saymaya başladı"
+msgstr "Comptage lancé"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "Comptage lancé. Une application apparaît ici après une minute d’utilisation."
+
+msgid "Bedava"
+msgstr "Gratuit"
+
+msgid "Sırada"
+msgstr "À venir"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "-{} %, au lieu de {}"
+
+msgid "Son 7 gün"
+msgstr "7 derniers jours"
+
+msgid "{} kaldı"
+msgstr "reste {}"
+
+msgid "{} sonra"
+msgstr "dans {}"
+
+msgid "Diğer uygulamalar"
+msgstr "Autres applications"
+
+msgid "Saniyeyi göster"
+msgstr "Afficher les secondes"

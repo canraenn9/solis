@@ -22,7 +22,7 @@ const STEPS: usize = 60;
 /// Aç kapa ayarları: simge, ad, açıklama, şimdiki hali, değiştiren.
 pub type Switch = (&'static str, &'static str, &'static str, fn(&Config) -> bool, fn(&mut Config));
 
-pub const SWITCHES: [Switch; 12] = [
+pub const SWITCHES: [Switch; 13] = [
     ("\u{E90E}", "Windows görev çubuğunu gizle", "Solis kapanınca kendiliğinden geri gelir", |c| c.hide_windows_taskbar, |c| {
         c.hide_windows_taskbar = !c.hide_windows_taskbar
     }),
@@ -39,6 +39,7 @@ pub const SWITCHES: [Switch; 12] = [
     ("\u{E7F4}", "Bar bütün ekranlarda dursun", "Birden çok ekran bağlıyken her birinde", |c| c.every_screen, |c| c.every_screen = !c.every_screen),
     ("\u{E77F}", "Win+V'yi Solis açsın", "Kopyaladıkların bellekte durur, sabitlediklerin kalır", |c| c.replace_clipboard, |c| c.replace_clipboard = !c.replace_clipboard),
     ("\u{E722}", "Ekran görüntüsü dinamik adada belirsin", "Oradan istediğin yere sürüklenir", |c| c.show_captures, |c| c.show_captures = !c.show_captures),
+    ("\u{F133}", "Yılbaşı efekti", "Bara kar yağar, adacıkların üstünde birikir", |c| c.snow, |c| c.snow = !c.snow),
 ];
 
 #[derive(Clone, PartialEq)]

@@ -3,7 +3,7 @@ import { SkyIcon } from "sky.slint";
 import { Data, TodoItem, DayCell, ForecastDay, PlaceItem, CardState, Line, Setting } from "data.slint";
 
 export enum CardKind { clock, world, calendar, sun, moon, year, hourly, weather, air, todos, timer, pomodoro, habits, notes, water, system, processes, disks, network, devices, markets, asset, convert, news, favorites, recent, music, alarm, workend, break, counter, stopwatch, agenda,
-    profiles, scenes, shelf, snippets }
+    profiles, scenes, shelf, snippets, gifts, deals, usage }
 
 export global PanelData {
     in property <string> weather-city;
@@ -440,6 +440,7 @@ component ListCard inherits StateCard {
     in property <bool> wrap: false;
     // Başlığın yanında önceki ve sonraki düğmeleri.
     in property <bool> browse: false;
+    in property <bool> clickable: true;
     HorizontalLayout {
         height: 24px;
         Title { horizontal-stretch: 1; text: root.state.title != "" ? root.state.title : root.name; overflow: elide; }
@@ -454,6 +455,7 @@ component ListCard inherits StateCard {
         lines: root.state.lines;
         tint: root.tint;
         wrap: root.wrap;
+        clickable: root.clickable;
         if root.state.note != "" && root.state.lines.length == 0: Text {
             width: 100%;
             text: root.state.note;
@@ -1200,8 +1202,10 @@ export component CardBody inherits Rectangle {
     if root.kind == CardKind.convert: ConvertCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.music: MusicCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.world || root.kind == CardKind.processes || root.kind == CardKind.disks || root.kind == CardKind.network
-        || root.kind == CardKind.markets || root.kind == CardKind.favorites || root.kind == CardKind.recent: ListCard { index: root.index; hue: root.hue; name: root.name; }
+        || root.kind == CardKind.markets || root.kind == CardKind.favorites || root.kind == CardKind.recent || root.kind == CardKind.deals: ListCard { index: root.index; hue: root.hue; name: root.name; }
+    if root.kind == CardKind.gifts: ListCard { index: root.index; hue: root.hue; name: root.name; wrap: true; }
     if root.kind == CardKind.news: ListCard { index: root.index; hue: root.hue; name: root.name; wrap: true; browse: true; }
+    if root.kind == CardKind.usage: ListCard { index: root.index; hue: root.hue; name: root.name; browse: true; clickable: false; }
     if root.kind == CardKind.agenda: AgendaCard { index: root.index; hue: root.hue; name: root.name; }
     if root.kind == CardKind.calendar: CalendarCard { hue: root.hue; }
     if root.kind == CardKind.weather: WeatherCard { hue: root.hue; }
@@ -1210,7 +1214,7 @@ export component CardBody inherits Rectangle {
         // Altta durur, yalnızca kartın boş yerindeki tekerleği yakalar.
         z: -1;
         scroll-event(event) => {
-            if ((root.kind == CardKind.asset || root.kind == CardKind.news) && event.delta-y != 0) {
+            if ((root.kind == CardKind.asset || root.kind == CardKind.news || root.kind == CardKind.usage) && event.delta-y != 0) {
                 PanelData.card-scrolled(root.index, event.delta-y > 0 ? 1 : -1);
                 return accept;
             }

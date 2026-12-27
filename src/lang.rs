@@ -247,6 +247,7 @@ mod tests {
         }
         wanted.extend(crate::widgets::Card::ALL.iter().map(|c| c.info().title.to_owned()));
         wanted.extend(crate::widgets::GROUPS.iter().map(|g| (*g).to_owned()));
+        wanted.extend(crate::studio::SWITCHES.iter().flat_map(|s| [s.1.to_owned(), s.2.to_owned()]));
         wanted.extend(["hafta", "nem", "bardak", "kurulu"].map(str::to_owned));
         for (language, .., po) in TONGUES {
             let words = read(po);

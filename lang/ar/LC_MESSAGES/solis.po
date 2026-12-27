@@ -1760,8 +1760,8 @@ msgstr "التطبيقات"
 msgid "Dinamik ada"
 msgstr "الجزيرة الديناميكية"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "الساعة والموسيقى والمؤقت. مرّر الماوس لفتح اللوحة."
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "الساعة والموسيقى والمؤقت. انقر لفتح اللوحة."
 
 msgid "Uygulama aramasını açar."
 msgstr "يفتح البحث عن التطبيقات."
@@ -2525,12 +2525,6 @@ msgstr "تطبيق"
 msgid "Klasörünü göster"
 msgstr "إظهار في المجلد"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "إعادة التشغيل؟ انقر مرة أخرى."
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "إيقاف التشغيل؟ انقر مرة أخرى."
-
 msgid "Uygulama ara"
 msgstr "البحث عن تطبيقات"
 
@@ -2755,3 +2749,78 @@ msgstr "اللون"
 
 msgid "Kendi rengi"
 msgstr "لونه الأصلي"
+
+msgid "Bedava oyun"
+msgstr "لعبة مجانية"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "اللعبة المجانية الآن على Epic Games والوقت المتبقي."
+
+msgid "Steam indirimleri"
+msgstr "عروض Steam"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "عروض Steam المميزة. مرّر للتصفح وانقر لفتح القائمة."
+
+msgid "Uygulama süreleri"
+msgstr "وقت التطبيقات"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "المدة التي قضيتها في كل تطبيق. لا تغادر جهازك."
+
+msgid "Tilki"
+msgstr "ثعلب"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "ثعلب صغير يعيش على الشريط. يفرح عند النقر ويرقص مع الموسيقى وينام ليلًا."
+
+msgid "Bedava oyunlar"
+msgstr "ألعاب مجانية"
+
+msgid "Yılbaşı efekti"
+msgstr "تأثير رأس السنة"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "يتساقط الثلج على الشريط ويتراكم فوق الجزر"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "تعذر الوصول إلى المتجر"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "تعذر الوصول إلى المتجر، ستُعاد المحاولة قريبًا."
+
+msgid "Şu an bedava oyun yok"
+msgstr "لا توجد لعبة مجانية الآن"
+
+msgid "Şu an indirim yok"
+msgstr "لا توجد عروض الآن"
+
+msgid "Saymaya başladı"
+msgstr "بدأ العد"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "بدأ العد. يظهر التطبيق هنا بعد دقيقة من الاستخدام."
+
+msgid "Bedava"
+msgstr "مجاني"
+
+msgid "Sırada"
+msgstr "التالي"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "خصم {}%، كان {}"
+
+msgid "Son 7 gün"
+msgstr "آخر 7 أيام"
+
+msgid "{} kaldı"
+msgstr "متبقٍ {}"
+
+msgid "{} sonra"
+msgstr "بعد {}"
+
+msgid "Diğer uygulamalar"
+msgstr "تطبيقات أخرى"
+
+msgid "Saniyeyi göster"
+msgstr "إظهار الثواني"

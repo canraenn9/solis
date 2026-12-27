@@ -75,7 +75,7 @@ impl Kind {
     /// Çiziminde kendi rengini kullanıyor mu? Ötekilerde renk seçmek bir şey değiştirmez.
     pub fn has_color(self) -> bool {
         use WidgetStyle::*;
-        !matches!(self.info().style, Start | Search | Apps | Space | Separator | Tray | Moon | Weather | Hours | Music)
+        !matches!(self.info().style, Search | Apps | Space | Separator | Tray | Moon | Weather | Hours | Music | Fox)
     }
 
     /// Yalnızca yazıdan oluşan, simgeye indirilemeyen widget'lar.
@@ -108,7 +108,7 @@ macro_rules! cards {
 
 kinds! {
     Apps Apps 0 -1 (Favorites) "\u{E737}" "Açık pencereler" "Açık pencerelerin simgeleri.";
-    Island Island 0 285 () "\u{E8D6}" "Dinamik ada" "Saat, müzik ve sayaç. Üstüne gelince panel açılır.";
+    Island Island 0 285 () "\u{E8D6}" "Dinamik ada" "Saat, müzik ve sayaç. Tıklayınca panel açılır.";
     Start Start 0 255 () "\u{E71D}" "Başlat" "Uygulama aramasını açar.";
     SearchBox Search 0 -1 () "\u{E721}" "Arama kutusu" "Uygulama, dosya ve ayar arar.";
     QuickPanel Quick 0 255 () "\u{E9E9}" "Hızlı panel" "Ağ, Bluetooth, ses ve parlaklık. Tekerlekle sesi değiştirir.";
@@ -213,6 +213,9 @@ kinds! {
     Desktop Button 7 210 () "\u{E7F4}" "Masaüstü" "Bütün pencereleri indirir, bir daha tıklayınca geri getirir.";
     TaskView Button 7 255 () "\u{E7C4}" "Görev görünümü" "Windows'un görev görünümünü açar.";
     TaskManager Button 7 170 () "\u{E9D9}" "Görev Yöneticisi" "Görev Yöneticisi'ni açar.";
+    FreeGame Tile 7 200 (Gifts) "\u{E7FC}" "Bedava oyun" "Epic Games'te şu an bedava olan oyun ve kalan süresi.";
+    Deals Tile 7 100 (Deals) "\u{E8EC}" "Steam indirimleri" "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç.";
+    AppTime Tile 7 275 (Usage) "\u{E916}" "Uygulama süreleri" "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz.";
 
     Volume Tile 8 290 () "\u{E995}" "Ses" "Tekerlekle ses ayarı, tıklayınca sessiz.";
     Mic Tile 8 10 () "\u{E720}" "Mikrofon" "Tıklayınca mikrofonu kapatır veya açar.";
@@ -232,6 +235,7 @@ kinds! {
     Dice Tile 9 15 () "\u{F158}" "Zar" "Tıklayınca zar atar.";
     Coin Tile 9 80 () "\u{E8C7}" "Yazı tura" "Tıklayınca para atar.";
     Decide Tile 9 320 () "\u{E897}" "Karar ver" "Kararsızsan tıkla: evet mi, hayır mı?";
+    Fox Fox 9 25 () "\u{E76E}" "Tilki" "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur.";
 
     Profiles Tile 9 285 (Profiles) "\u{E748}" "Profiller" "İş, oyun, okul: her birine ayrı bar. Tekerlekle geç, tıkla listeyi aç.";
     Scenes Button 9 205 (Scenes) "\u{E90D}" "Pencere düzenleri" "Pencerelerin yerini sakla, tek tıkla geri getir.";
@@ -279,6 +283,9 @@ cards! {
     Scenes "\u{E90D}" 205 1 "Pencere düzenleri";
     Shelf "\u{E7B8}" 35 1 "Dosya rafı";
     Snippets "\u{E7BC}" 135 1 "Hazır metinler";
+    Gifts "\u{E7FC}" 200 1 "Bedava oyunlar";
+    Deals "\u{E8EC}" 100 2 "Steam indirimleri";
+    Usage "\u{E916}" 275 1 "Uygulama süreleri";
 }
 
 #[cfg(test)]

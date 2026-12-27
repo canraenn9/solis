@@ -1760,8 +1760,8 @@ msgstr "Apps"
 msgid "Dinamik ada"
 msgstr "Dynamische Insel"
 
-msgid "Saat, müzik ve sayaç. Üstüne gelince panel açılır."
-msgstr "Uhr, Musik und Timer. Zum Öffnen des Bereichs darüberfahren."
+msgid "Saat, müzik ve sayaç. Tıklayınca panel açılır."
+msgstr "Uhr, Musik und Timer. Ein Klick öffnet den Bereich."
 
 msgid "Uygulama aramasını açar."
 msgstr "Öffnet die App-Suche."
@@ -2525,12 +2525,6 @@ msgstr "Anwenden"
 msgid "Klasörünü göster"
 msgstr "Im Ordner anzeigen"
 
-msgid "Yeniden başlatılsın mı? Bir daha tıkla."
-msgstr "Neu starten? Noch einmal klicken."
-
-msgid "Kapatılsın mı? Bir daha tıkla."
-msgstr "Herunterfahren? Noch einmal klicken."
-
 msgid "Uygulama ara"
 msgstr "Apps suchen"
 
@@ -2755,3 +2749,78 @@ msgstr "Farbe"
 
 msgid "Kendi rengi"
 msgstr "Eigene Farbe"
+
+msgid "Bedava oyun"
+msgstr "Gratisspiel"
+
+msgid "Epic Games'te şu an bedava olan oyun ve kalan süresi."
+msgstr "Das Spiel, das gerade bei Epic Games gratis ist, und die Restzeit."
+
+msgid "Steam indirimleri"
+msgstr "Steam-Angebote"
+
+msgid "Steam'in öne çıkan indirimleri. Tekerlekle gez, tıkla listeyi aç."
+msgstr "Ausgewählte Steam-Angebote. Mausrad blättert, Klick zeigt die Liste."
+
+msgid "Uygulama süreleri"
+msgstr "App-Zeiten"
+
+msgid "Hangi uygulamada ne kadar kaldın. Bilgisayarından çıkmaz."
+msgstr "Wie lange du in welcher App warst. Bleibt auf deinem PC."
+
+msgid "Tilki"
+msgstr "Fuchs"
+
+msgid "Barda yaşayan küçük tilki. Tıklayınca sevinir, müzik çalınca oynar, gece uyur."
+msgstr "Ein kleiner Fuchs, der auf der Leiste wohnt. Freut sich beim Klick, tanzt zur Musik, schläft nachts."
+
+msgid "Bedava oyunlar"
+msgstr "Gratisspiele"
+
+msgid "Yılbaşı efekti"
+msgstr "Neujahrseffekt"
+
+msgid "Bara kar yağar, adacıkların üstünde birikir"
+msgstr "Schnee fällt auf die Leiste und bleibt auf den Inseln liegen"
+
+msgid "Mağazaya ulaşılamadı"
+msgstr "Shop nicht erreichbar"
+
+msgid "Mağazaya ulaşılamadı, birazdan yeniden denenecek."
+msgstr "Shop nicht erreichbar, gleich wird es erneut versucht."
+
+msgid "Şu an bedava oyun yok"
+msgstr "Gerade kein Gratisspiel"
+
+msgid "Şu an indirim yok"
+msgstr "Gerade keine Angebote"
+
+msgid "Saymaya başladı"
+msgstr "Zählt ab jetzt"
+
+msgid "Saymaya başladı. Bir uygulamada bir dakika geçirince burada görünür."
+msgstr "Zählt ab jetzt. Eine App erscheint hier nach einer Minute Nutzung."
+
+msgid "Bedava"
+msgstr "Gratis"
+
+msgid "Sırada"
+msgstr "Demnächst"
+
+msgid "%{} indirim, eskiden {}"
+msgstr "{} % Rabatt, vorher {}"
+
+msgid "Son 7 gün"
+msgstr "Letzte 7 Tage"
+
+msgid "{} kaldı"
+msgstr "noch {}"
+
+msgid "{} sonra"
+msgstr "in {}"
+
+msgid "Diğer uygulamalar"
+msgstr "Weitere Apps"
+
+msgid "Saniyeyi göster"
+msgstr "Sekunden anzeigen"

@@ -103,9 +103,6 @@ impl WindowSwitcher {
             before: Cell::default(),
         };
         switcher.ui.set_items(ModelRc::from(switcher.items.clone()));
-        switcher.ui.on_hovered(|i| {
-            with_app(|app| app.switcher.select(i as usize));
-        });
         switcher.ui.on_chosen(|i| {
             with_app(|app| {
                 app.switcher.select(i as usize);

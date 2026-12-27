@@ -43,6 +43,19 @@ pub fn hide() -> io::Result<()> {
     Ok(())
 }
 
+/// Solis kapanıp hemen açılınca Windows bazen "otomatik gizle" dediği halde
+/// çubuğunun yerini boşaltmıyor. Ayarı kapatıp açmak yeri geri verir.
+pub fn free_space(done: impl FnOnce() + 'static) {
+    let Some(tray) = primary().filter(|_| HIDDEN.load(Ordering::Relaxed)) else { return done() };
+    set_state(tray, state(tray) & !ABS_AUTOHIDE);
+    slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
+        if let Some(tray) = primary().filter(|_| HIDDEN.load(Ordering::Relaxed)) {
+            set_state(tray, state(tray) | ABS_AUTOHIDE);
+        }
+        done();
+    });
+}
+
 /// Gizlenmemişse hiçbir şey yapmaz. Explorer o an çalışmıyorsa hata döner ve
 /// kayıt dosyası yerinde kalır.
 pub fn restore() -> io::Result<()> {

@@ -1,0 +1,88 @@
+import { Theme } from "theme.slint";
+import { Data } from "data.slint";
+
+// Barda yaşayan küçük tilki. Çizimleri `ui/fox` içinde; poz ancak birkaç
+// saniyede bir değişir, bar gizliyken hiç kıpırdamaz.
+export component FoxFace inherits Image {
+    // Üstüne basılıyor: bir süre sevinir.
+    in property <bool> petted;
+    // Yılbaşında atkısını takar; kıvrılıp uyurken görünmez.
+    in property <bool> scarf;
+    property <int> beat;
+    property <int> joy;
+    property <bool> dancing: Data.media-active && Data.media-playing;
+    property <bool> sleeping: (Data.hour >= 23 || Data.hour < 7) && !root.dancing && root.joy == 0;
+    // Otururken sırayla yaptıkları; göz kırpması kısa sürer.
+    property <[int]> idle: [0, 1, 0, 3, 0, 4, 0, 2, 3, 0];
+    property <int> pose: root.joy > 0 ? 5 + mod(root.joy, 2)
+        : root.dancing ? [7, 4, 8, 4][mod(root.beat, 4)]
+        : root.sleeping ? 9 + mod(root.beat, 2)
+        : root.idle[mod(root.beat, 10)];
+    // İnce barda küçülür.
+    in property <length> room: 36px;
+    height: min(36px, root.room);
+    width: self.height * 26 / 25;
+    image-rendering: smooth;
+    source: root.scarf
+        ? [@image-url("fox/sit-scarf.png"), @image-url("fox/sit-left-scarf.png"), @image-url("fox/sit-right-scarf.png"), @image-url("fox/blink-scarf.png"), @image-url("fox/ear-scarf.png"),
+           @image-url("fox/happy-left-scarf.png"), @image-url("fox/happy-right-scarf.png"), @image-url("fox/dance-left-scarf.png"), @image-url("fox/dance-right-scarf.png"),
+           @image-url("fox/sleep-out.png"), @image-url("fox/sleep-in.png")][root.pose]
+        : [@image-url("fox/sit.png"), @image-url("fox/sit-left.png"), @image-url("fox/sit-right.png"), @image-url("fox/blink.png"), @image-url("fox/ear.png"),
+           @image-url("fox/happy-left.png"), @image-url("fox/happy-right.png"), @image-url("fox/dance-left.png"), @image-url("fox/dance-right.png"),
+           @image-url("fox/sleep-out.png"), @image-url("fox/sleep-in.png")][root.pose];
+    changed petted => { if (root.petted) { root.joy = 6; } }
+    Timer {
+        interval: root.joy > 0 ? 300ms : root.dancing ? 500ms : root.sleeping ? 2500ms : root.pose == 3 ? 160ms : root.pose == 4 ? 300ms : 2s;
+        running: !Data.asleep;
+        triggered => {
+            if (root.joy > 0) { root.joy -= 1; } else { root.beat = mod(root.beat + 1, 20); }
+        }
+    }
+}
+
+// Yılbaşı karı: ağır ağır inen taneler. Yazıların arkasında kalır.
+export component Snowfall inherits Rectangle {
+    property <int> beat;
+    property <color> flake: Theme.light ? #7fa9d8 : #ffffff;
+    Timer {
+        interval: 125ms;
+        running: !Data.asleep;
+        triggered => { root.beat = mod(root.beat + 1, 1000000); }
+    }
+    for i in floor(max(root.width, root.height) / 56px): Rectangle {
+        property <length> size: mod(i, 3) == 0 ? 3px : 2px;
+        property <length> fall: (0.45 + mod(i * 7, 10) / 16) * 1px;
+        x: mod((i + 1) * 0.618, 1) * root.width + 2px * sin((root.beat * 5 + i * 47) * 1deg);
+        y: mod(i * 11px + root.beat * self.fall, root.height + 6px) - 4px;
+        width: self.size;
+        height: self.size;
+        border-radius: self.size / 2;
+        background: root.flake.with-alpha(mod(i, 3) == 0 ? 80% : 45%);
+    }
+}
+
+// Zeminlerin üstünde birikmiş kar: ince bir örtü ve yer yer tümsekler.
+// Tek şeritte üstte yer olmadığı için aşağı doğru birikir.
+export component Snowcap inherits Rectangle {
+    in property <length> inset;
+    in property <bool> hangs;
+    property <length> room: max(0px, root.width - 2 * root.inset);
+    property <color> snow: Theme.light ? #b9d2ee : #f4f8ff;
+    Rectangle {
+        x: root.inset;
+        y: root.hangs ? 0px : -1px;
+        width: root.room;
+        height: 2px;
+        border-radius: 1px;
+        background: root.snow;
+    }
+    for i in floor(max(0px, root.room - 22px) / 17px): Rectangle {
+        property <length> tall: (3 + mod(i * 5, 3)) * 1px;
+        x: root.inset + i * 17px + mod(i * 7, 5) * 1px;
+        y: root.hangs ? 0px : 1px - self.tall;
+        width: (11 + mod(i * 11, 10)) * 1px;
+        height: self.tall;
+        border-radius: self.height / 2;
+        background: root.snow;
+    }
+}
