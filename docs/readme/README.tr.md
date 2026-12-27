@@ -33,14 +33,14 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Düzeni senin</b><br>100'den fazla widget: saat, hava, takvim, yapılacaklar, sistem, piyasalar, haberler, not ve daha fazlası. Bara sürükle, kaldırmak için dışarı çek.</td>
-<td width="50%" valign="top"><b>🏝️ Dinamik ada</b><br>Barın ortasında saat, müzik ve zamanlayıcı. Tıklayınca, güneşin ve ayın gününle birlikte ilerlediği panel açılır.</td>
+<td width="50%" valign="top"><b>🏝️ Dinamik ada</b><br>Barın ortasında saat, müzik ve zamanlayıcı; ses ve yeni bildirimler de burada belirir. Tıklayınca, güneşin ve ayın gününle birlikte ilerlediği panel açılır.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Her şeyi bul</b><br>Uygulamalar, dosyalar, Windows ayarları, hesaplama ve döviz tek kutuda. İstersen Win tuşuyla açılır.</td>
 <td width="50%" valign="top"><b>🎛️ Hızlı panel</b><br>Ses, ağ, Bluetooth, parlaklık, güç modu ve uygulama sesleri.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>📋 Kopyalama geçmişi</b><br>Win+V ile yazı, resim ve dosyalar. Yalnızca bellekte durur; sabitlediklerin şifreli saklanır.</td>
+<td width="50%" valign="top"><b>📋 Kopyalama geçmişi</b><br>Win+V ile yazı, resim ve dosyalar, yanında emoji ve semboller. Yalnızca bellekte durur; sabitlediklerin şifreli saklanır.</td>
 <td width="50%" valign="top"><b>🪟 Pencere araçları</b><br>Canlı önizleme, kayıtlı düzenler, pencere değiştirici; iş, oyun ve okul için ayrı barlar.</td>
 </tr>
 <tr>
@@ -63,6 +63,7 @@ Windows 11 (64 bit) için yapıldı.
 ### Bilgisayarında neyi değiştirir
 
 - `%USERPROFILE%\.solis`: ayarların, yapılacakların ve panoda sabitlediklerin (şifreli). Solis bilgisayarla birlikte açılıyorsa programın bir kopyası da buradaki `bin` klasörüne gider, yani indirdiğin dosyayı silebilirsin.
+- Windows Kimlik Bilgileri Yöneticisi, yalnızca posta kullanırsan: posta uygulama parolan, `Solis/` ile başlayan bir adla. Posta kartından çıkış yapınca silinir.
 - `%TEMP%\Solis`: Solis ile aldığın ekran görüntülerinin geçici kopyaları.
 - **Bilgisayarla birlikte açılsın** açıksa: bir zamanlanmış görev ve kayıt defterinde bir başlangıç kaydı. İkisinin de adı Solis.
 - Solis çalışırken Windows'un görev çubuğu gizlenir. Solis kapanınca, çökse bile geri gelir.
@@ -89,6 +90,8 @@ Solis'in sunucusu, hesabı ve izleme kodu yoktur; hiçbir bilgi toplamaz. Widget
 | Fiyatlar | Yahoo Finance | baktığın sembol |
 | Oyun fırsatları | epicgames.com, steampowered.com | ülken ve dilin |
 | Gecikme | 1.1.1.1 | bir ping |
+| Posta | kendi posta sağlayıcın | adresin ve uygulama parolan, şifreli bağlantıyla |
+| Win+V'deki GIF'ler | api.klipy.com, yalnızca GIF bölümünü açınca | aradığın kelimeler ve dilin |
 | Güncelleme | github.com | yalnızca Denetle'ye basınca |
 
 ## Kendin derle

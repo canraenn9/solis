@@ -33,14 +33,14 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Deine Anordnung</b><br>Über 100 Widgets: Uhr, Wetter, Kalender, Aufgaben, System, Märkte, Nachrichten, Notizen und mehr. Auf die Leiste ziehen, zum Entfernen herunterziehen.</td>
-<td width="50%" valign="top"><b>🏝️ Dynamische Insel</b><br>Uhr, Musik und Timer in der Mitte der Leiste. Ein Klick öffnet einen Bereich, in dem Sonne oder Mond durch deinen Tag wandern.</td>
+<td width="50%" valign="top"><b>🏝️ Dynamische Insel</b><br>Uhr, Musik und Timer in der Mitte der Leiste, dazu Lautstärke und neue Benachrichtigungen. Ein Klick öffnet einen Bereich, in dem Sonne oder Mond durch deinen Tag wandern.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Alles finden</b><br>Apps, Dateien, Windows-Einstellungen, Rechnungen und Währungen in einem Feld. Auf Wunsch per Win-Taste.</td>
 <td width="50%" valign="top"><b>🎛️ Schnellzugriff</b><br>Ton, Netzwerk, Bluetooth, Helligkeit, Energiemodus und App-Lautstärken.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>📋 Zwischenablageverlauf</b><br>Text, Bilder und Dateien mit Win+V. Nur im Arbeitsspeicher; Angeheftetes wird verschlüsselt gespeichert.</td>
+<td width="50%" valign="top"><b>📋 Zwischenablageverlauf</b><br>Text, Bilder und Dateien mit Win+V, daneben Emojis und Symbole. Nur im Arbeitsspeicher; Angeheftetes wird verschlüsselt gespeichert.</td>
 <td width="50%" valign="top"><b>🪟 Fensterwerkzeuge</b><br>Live-Vorschau, gespeicherte Layouts, Fensterwechsler und eigene Leisten für Arbeit, Spiele oder Schule.</td>
 </tr>
 <tr>
@@ -63,6 +63,7 @@ Für Windows 11 (64 Bit).
 ### Was sich auf deinem PC ändert
 
 - `%USERPROFILE%\.solis`: deine Einstellungen, Aufgaben und angehefteten Elemente der Zwischenablage (verschlüsselt). Startet Solis mit dem Computer, liegt im Ordner `bin` auch eine Kopie des Programms, und du kannst die heruntergeladene Datei löschen.
+- Windows-Anmeldeinformationsverwaltung, nur wenn du Mail nutzt: dein App-Passwort, unter einem Namen, der mit `Solis/` beginnt. Es wird gelöscht, wenn du dich auf der Mailkarte abmeldest.
 - `%TEMP%\Solis`: temporäre Kopien der Screenshots, die du mit Solis machst.
 - Wenn **Mit dem Computer starten** an ist: eine geplante Aufgabe und ein Autostart-Eintrag in der Registrierung, beide mit dem Namen Solis.
 - Solange Solis läuft, ist die Windows-Taskleiste ausgeblendet. Sie kommt zurück, wenn Solis beendet wird, auch nach einem Absturz.
@@ -89,6 +90,8 @@ Solis hat keinen Server, kein Konto und keine Telemetrie und sammelt nichts. Wid
 | Kurse | Yahoo Finance | das angezeigte Symbol |
 | Spieleangebote | epicgames.com, steampowered.com | dein Land und deine Sprache |
 | Latenz | 1.1.1.1 | ein Ping |
+| Mail | dein eigener Mailanbieter | deine Adresse und dein App-Passwort, verschlüsselt übertragen |
+| GIFs in Win+V | api.klipy.com, nur wenn du den GIF-Tab öffnest | deine Suchwörter und deine Sprache |
 | Updates | github.com | nur beim Klick auf Prüfen |
 
 ## Selbst bauen

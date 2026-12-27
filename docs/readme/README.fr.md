@@ -33,14 +33,14 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Vous l'organisez</b><br>Plus de 100 widgets : horloge, météo, calendrier, tâches, système, marchés, actualités, notes et plus. Glissez-les sur la barre, sortez-les pour les retirer.</td>
-<td width="50%" valign="top"><b>🏝️ Île dynamique</b><br>Horloge, musique et minuteur au centre de la barre. Un clic ouvre un panneau où le soleil ou la lune suit votre journée.</td>
+<td width="50%" valign="top"><b>🏝️ Île dynamique</b><br>Horloge, musique et minuteur au centre de la barre, avec le volume et les nouvelles notifications. Un clic ouvre un panneau où le soleil ou la lune suit votre journée.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Tout trouver</b><br>Applications, fichiers, paramètres Windows, calculs et devises dans un seul champ. Avec la touche Win si vous le souhaitez.</td>
 <td width="50%" valign="top"><b>🎛️ Panneau rapide</b><br>Son, réseau, Bluetooth, luminosité, mode d'alimentation et volume par application.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>📋 Historique du presse-papiers</b><br>Textes, images et fichiers avec Win+V. En mémoire seulement ; les éléments épinglés sont chiffrés.</td>
+<td width="50%" valign="top"><b>📋 Historique du presse-papiers</b><br>Textes, images et fichiers avec Win+V, à côté des emojis et des symboles. En mémoire seulement ; les éléments épinglés sont chiffrés.</td>
 <td width="50%" valign="top"><b>🪟 Outils de fenêtres</b><br>Aperçus en direct, dispositions enregistrées, sélecteur de fenêtres et une barre pour le travail, les jeux ou l'école.</td>
 </tr>
 <tr>
@@ -63,6 +63,7 @@ Conçu pour Windows 11 (64 bits).
 ### Ce qui change sur votre PC
 
 - `%USERPROFILE%\.solis` : vos réglages, vos tâches et les éléments épinglés du presse-papiers (chiffrés). Si Solis démarre avec l'ordinateur, son dossier `bin` contient aussi une copie du programme ; vous pouvez alors supprimer le fichier téléchargé.
+- Gestionnaire d'identification Windows, seulement si vous utilisez le courrier : votre mot de passe d'application, sous un nom commençant par `Solis/`. Il est supprimé quand vous vous déconnectez sur la carte de courrier.
 - `%TEMP%\Solis` : copies temporaires des captures d'écran prises avec Solis.
 - Si **Démarrer avec l'ordinateur** est activé : une tâche planifiée et une entrée de démarrage dans le registre, toutes deux nommées Solis.
 - Tant que Solis fonctionne, la barre des tâches de Windows est masquée. Elle revient à la fermeture de Solis, même après un plantage.
@@ -89,6 +90,8 @@ Solis n'a ni serveur, ni compte, ni télémétrie, et ne collecte rien. Les widg
 | Cours | Yahoo Finance | le symbole consulté |
 | Offres de jeux | epicgames.com, steampowered.com | votre pays et votre langue |
 | Latence | 1.1.1.1 | un ping |
+| Courrier | votre propre fournisseur de messagerie | votre adresse et votre mot de passe d'application, par connexion chiffrée |
+| GIF dans Win+V | api.klipy.com, seulement quand vous ouvrez l'onglet GIF | les mots recherchés et votre langue |
 | Mises à jour | github.com | seulement quand vous cliquez sur Vérifier |
 
 ## Compiler soi-même

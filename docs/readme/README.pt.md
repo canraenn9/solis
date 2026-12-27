@@ -33,14 +33,14 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 Você organiza</b><br>Mais de 100 widgets: relógio, tempo, calendário, tarefas, sistema, mercados, notícias, notas e mais. Arraste para a barra ou para fora para remover.</td>
-<td width="50%" valign="top"><b>🏝️ Ilha dinâmica</b><br>Relógio, música e temporizador no meio da barra. Clique e abre um painel onde o sol ou a lua acompanha o seu dia.</td>
+<td width="50%" valign="top"><b>🏝️ Ilha dinâmica</b><br>Relógio, música e temporizador no meio da barra, além do volume e das novas notificações. Clique e abre um painel onde o sol ou a lua acompanha o seu dia.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Encontre tudo</b><br>Aplicativos, arquivos, configurações do Windows, contas e moedas em uma só caixa. Com a tecla Win, se quiser.</td>
 <td width="50%" valign="top"><b>🎛️ Painel rápido</b><br>Som, rede, Bluetooth, brilho, modo de energia e volume por aplicativo.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>📋 Histórico da área de transferência</b><br>Textos, imagens e arquivos com Win+V. Só na memória; os itens fixados são guardados com criptografia.</td>
+<td width="50%" valign="top"><b>📋 Histórico da área de transferência</b><br>Textos, imagens e arquivos com Win+V, ao lado de emojis e símbolos. Só na memória; os itens fixados são guardados com criptografia.</td>
 <td width="50%" valign="top"><b>🪟 Ferramentas de janelas</b><br>Prévias ao vivo, layouts salvos, alternador de janelas e uma barra para trabalho, jogos ou estudos.</td>
 </tr>
 <tr>
@@ -63,6 +63,7 @@ Feito para Windows 11 (64 bits).
 ### O que muda no seu PC
 
 - `%USERPROFILE%\.solis`: suas configurações, tarefas e itens fixados da área de transferência (criptografados). Se o Solis iniciar com o computador, a pasta `bin` também terá uma cópia do programa, e você pode apagar o arquivo baixado.
+- Gerenciador de Credenciais do Windows, só se você usar o e-mail: sua senha de aplicativo, com um nome que começa com `Solis/`. Ela é apagada quando você sai da conta no cartão de e-mail.
 - `%TEMP%\Solis`: cópias temporárias das capturas de tela feitas com o Solis.
 - Se **Iniciar com o computador** estiver ativado: uma tarefa agendada e uma entrada de inicialização no registro, ambas com o nome Solis.
 - Enquanto o Solis está aberto, a barra de tarefas do Windows fica oculta. Ela volta quando o Solis fecha, mesmo depois de uma falha.
@@ -89,6 +90,8 @@ O Solis não tem servidor, conta nem telemetria, e não coleta nada. Os widgets 
 | Preços | Yahoo Finance | o símbolo que você vê |
 | Ofertas de jogos | epicgames.com, steampowered.com | seu país e idioma |
 | Latência | 1.1.1.1 | um ping |
+| E-mail | seu próprio provedor de e-mail | seu endereço e sua senha de aplicativo, por conexão criptografada |
+| GIFs no Win+V | api.klipy.com, só ao abrir a aba GIF | as palavras que você busca e seu idioma |
 | Atualizações | github.com | só ao clicar em Verificar |
 
 ## Compile você mesmo

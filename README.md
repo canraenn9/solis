@@ -33,14 +33,14 @@
 <table>
 <tr>
 <td width="50%" valign="top"><b>🧩 A bar you arrange</b><br>Over 100 widgets: clock, weather, calendar, tasks, system, markets, news, notes and more. Drag them onto the bar, drag them off to remove.</td>
-<td width="50%" valign="top"><b>🏝️ Dynamic island</b><br>Clock, music and timer in the middle of the bar. Click it to open a panel whose sun or moon moves through your day.</td>
+<td width="50%" valign="top"><b>🏝️ Dynamic island</b><br>Clock, music and timer in the middle of the bar, plus volume and new notifications. Click it to open a panel whose sun or moon moves through your day.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>🔎 Find anything</b><br>Apps, files, Windows settings, sums and currencies in one box. Opens with the Win key if you like.</td>
 <td width="50%" valign="top"><b>🎛️ Quick panel</b><br>Sound, network, Bluetooth, brightness, power mode and app volumes.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>📋 Clipboard history</b><br>Text, images and files with Win+V. Kept in memory only; pinned items are stored encrypted.</td>
+<td width="50%" valign="top"><b>📋 Clipboard history</b><br>Text, images and files with Win+V, next to emoji and symbols. Kept in memory only; pinned items are stored encrypted.</td>
 <td width="50%" valign="top"><b>🪟 Window tools</b><br>Live previews, saved layouts, a window switcher and a separate bar for work, games or school.</td>
 </tr>
 <tr>
@@ -63,7 +63,7 @@ Made for Windows 11 (64-bit).
 ### What it changes on your PC
 
 - `%USERPROFILE%\.solis`: your settings, to-dos, notes, window layouts and pinned clipboard items (encrypted). If Solis starts with the computer, a copy of the program also goes into its `bin` folder, so you can delete the downloaded file.
-- Windows Credential Manager, only if you use mail: your mail app password, under names starting with `Solis/`. A GIF key added in 1.0.8 or older also stays there until you delete it.
+- Windows Credential Manager, only if you use mail: your mail app password, under a name starting with `Solis/`. Signing out on the mail card deletes it.
 - `%TEMP%\Solis`: temporary copies of the screenshots you take with Solis.
 - If **Start with the computer** is on: one scheduled task and one startup entry in the registry, both named Solis.
 - While Solis runs, the Windows taskbar is hidden. It comes back when Solis closes, even after a crash.

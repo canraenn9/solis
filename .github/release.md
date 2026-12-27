@@ -2,6 +2,23 @@
 
 **Türkçe:** `solis.exe` dosyasını indirip çalıştır. Dosya henüz imzalı olmadığı için Windows SmartScreen uyarısı gösterebilir: *Ek bilgi > Yine de çalıştır*.
 
+### New in 1.1.0
+
+- **Liquid glass:** the glass themes have a new look, with a bright edge and soft light on the bar, the panels, the cards and every window
+- **The dynamic island does more:** volume keys show the level in the island instead of the Windows volume box, and new notifications and mail appear in it for a few seconds. Both can be turned off in *Behavior*
+- The island panel is wider, with three cards side by side
+- **New Win+V:** emoji, kaomoji and symbols next to your clipboard history
+- **Mail:** read, answer and write mail from a card. Your app password stays in the Windows vault on your PC
+- **Window layouts:** save a set of apps for work, study or games and open them all in their places with one click
+- **Notifications, agenda, notes and calculator** open right above the bar
+- The quick panel has a second page with small shortcut buttons
+- Hold and drag a widget to move it, no edit screen needed
+- Turn the mouse wheel over an open app to change only that app's volume
+- New Alt+Tab, with the chosen window large in front
+- File Explorer, Settings, folders and the Recycle Bin use their original Windows icons
+- The little fox left. The smiling sun of Solis lives on the bar now: it hops, winks, dances to music and sleeps at night. Add it from *Edit the bar > Tools*
+- Solis now closes the empty gap that could stay between the bar and the windows
+
 ### New in 1.0.8
 
 - **New widgets:** Epic's free game, Steam deals, how long you use each app (kept only on your PC), and a little fox that lives on your bar
