@@ -322,7 +322,7 @@ impl AppBar {
     fn check_space(&'static self) {
         let Some(place) = self.rect.get().filter(|_| self.registered.get()) else { return };
         let Some(screen) = self.monitor() else { return };
-        let own = !self.config.get().hide_for_maximized || self.screen.is_some();
+        let own = !self.config.get().hide_for_maximized;
         // Açılışta Windows'un çubuğu henüz gizlenmemişken yer alınırsa bar onun
         // üstünde asılı kalır; altında boşluk olur.
         // Bar yerindeyken bile Windows'un çubuğu yerini tutmayı sürdürebiliyor;
@@ -379,8 +379,6 @@ impl AppBar {
         }
         // Çekilen bar yer ayırmaz: büyüyen pencere bütün ekranı kaplar. Kaydı
         // yine de durur, tam ekran haberleri onunla gelir.
-        // Öteki ekranların barı çekilmez, yerini hep ayırır.
-        let hide_for_maximized = hide_for_maximized && self.screen.is_none();
         let kept = if hide_for_maximized { 0 } else { height };
         let mut asked = APPBARDATA { rc: to_win(geometry::strip(from_win(data.rc), edge, kept)), ..data };
         unsafe { SHAppBarMessage(ABM_SETPOS, &mut asked) };

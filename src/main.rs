@@ -1280,18 +1280,18 @@ fn dress(theme: Theme<'_>, config: &Config, colors: palette::Colors) {
 fn on_key(action: keys::Action) {
     with_app(|app| match action {
         keys::Action::Start => {
-            app.tuck.reveal(app);
             app.twins.sit_by_pointer(app);
+            app.tuck.reveal(app, app.here());
             app.search.toggle(app, true);
         }
         keys::Action::Clips => {
-            app.tuck.reveal(app);
             app.twins.sit_by_pointer(app);
+            app.tuck.reveal(app, app.here());
             app.clips.toggle(app);
         }
         keys::Action::Emoji => {
-            app.tuck.reveal(app);
             app.twins.sit_by_pointer(app);
+            app.tuck.reveal(app, app.here());
             app.clips.toggle_emoji(app);
         }
         keys::Action::Volume(0) => app.quick.mute_by_key(app),

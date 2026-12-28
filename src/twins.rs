@@ -110,8 +110,10 @@ impl Twins {
         self.list.replace(keep);
         if !leave.is_empty() {
             app.board.set_faces(self.faces());
+            drop(leave);
+            // Çıkarılan ekranın kenarını izleyen pencere de kapansın.
+            app.tuck.sync(app);
         }
-        drop(leave);
         for name in wanted {
             if self.list.borrow().iter().any(|t| t.name == name) {
                 continue;
@@ -150,6 +152,7 @@ impl Twins {
                 app.apply_colors();
                 self.show();
                 app.sync_sleep();
+                app.tuck.sync(app);
             }
             Err(e) => crate::log(&format!("öteki ekrandaki bar açılamadı: {e}")),
         }
@@ -188,6 +191,7 @@ impl Twins {
             Event::Moved => {
                 self.show();
                 app.sync_sleep();
+                app.tuck.sync(app);
                 if self.seat.borrow().as_ref().is_some_and(|t| t.name == name) {
                     app.close_popups();
                 }
