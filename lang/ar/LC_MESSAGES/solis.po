@@ -3226,3 +3226,9 @@ msgstr "الوضع الهادئ"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "تبقى الزينة ثابتة، وكذلك عند توفير الطاقة"
+
+msgid "Klavye dili"
+msgstr "لغة الإدخال"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "التبديل إلى تخطيط لوحة المفاتيح التالي (Win+Space)."

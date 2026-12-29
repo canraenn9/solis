@@ -106,6 +106,8 @@ Over 100 widgets: clock, weather, calendar, tasks, system, markets, news, notes 
 
 Hold a widget and drag it, no edit screen needed. Give each one its own color, or group several in a folder.
 
+**Keyboard language** shows the active app’s input language. Click it to cycle keyboards with Win+Space. If you have only one keyboard, the button opens Windows language settings. Numbers distinguish keyboards that share a language, such as EN1 and EN2. On a saved layout, drag the widget onto the bar to add it.
+
 ### 🗂️ Little apps above the bar
 
 Agenda, notes, calculator, mail, notifications and window layouts open in a card right above the bar. No new window, no account.

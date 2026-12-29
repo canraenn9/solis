@@ -3226,3 +3226,9 @@ msgstr "Ruhemodus"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "Verzierungen bewegen sich nicht, auch im Energiesparmodus"
+
+msgid "Klavye dili"
+msgstr "Tastatursprache"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "Zum nächsten Tastaturlayout wechseln (Win+Space)."

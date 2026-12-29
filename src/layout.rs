@@ -179,7 +179,7 @@ impl Default for Layout {
     /// kalanı kullanıcıya kalmış.
     fn default() -> Self {
         use Kind::*;
-        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), keys: first_keys(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center, settled: 0 }
+        Self { left: vec![Start, SearchBox], center: vec![Island, Apps], right: vec![Tray, InputLanguage, QuickPanel, Clock], panel: first_cards(), quick: first_switches(), keys: first_keys(), widths: BTreeMap::new(), colors: BTreeMap::new(), classic: false, align: Align::Center, settled: 0 }
     }
 }
 
@@ -188,7 +188,7 @@ impl Layout {
     /// sağda tepsi, ağ ile ses ve saat. Adanın ve hızlı panelin içi eskisi gibi kalır.
     pub fn to_classic(&self) -> Self {
         use Kind::*;
-        Self { left: vec![], center: vec![Start, SearchBox, Apps], right: vec![Tray, QuickPanel, Clock], widths: BTreeMap::new(), classic: true, ..self.clone() }
+        Self { left: vec![], center: vec![Start, SearchBox, Apps], right: vec![Tray, InputLanguage, QuickPanel, Clock], widths: BTreeMap::new(), classic: true, ..self.clone() }
     }
 
     fn pad(&self, kind: Kind) -> f32 {
@@ -529,7 +529,7 @@ mod tests {
     #[test]
     fn the_first_board_has_what_a_taskbar_has() {
         let first = Layout::default();
-        assert!([Start, SearchBox, Island, Apps, Tray, QuickPanel, Clock].iter().all(|kind| first.contains(*kind)));
+        assert!([Start, SearchBox, Island, Apps, Tray, InputLanguage, QuickPanel, Clock].iter().all(|kind| first.contains(*kind)));
         // Dar ekranda, müzik çalarken de hiçbiri ötekinin üstüne binmez.
         let fixed = |kind| match kind {
             Island => 320.0,

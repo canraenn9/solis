@@ -861,7 +861,7 @@ mod tests {
 
     #[test]
     fn laptops_start_with_their_battery_shown() {
-        assert_eq!(first(true).right, [Kind::Tray, Kind::Battery, Kind::QuickPanel, Kind::Clock]);
+        assert_eq!(first(true).right, [Kind::Tray, Kind::Battery, Kind::InputLanguage, Kind::QuickPanel, Kind::Clock]);
         assert_eq!(first(false), Layout::default());
     }
 

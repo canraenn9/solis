@@ -504,7 +504,11 @@ impl Tiles {
         }
         app.island.show_counter(app);
         let asleep = app.is_asleep();
-        let every_second = self.shows(app, &[Kind::Seconds]) || (clock_ticks(app) && self.shows(app, &[Kind::Clock])) || face;
+        let input_visible = app.board.shows(Kind::InputLanguage);
+        if input_visible {
+            self.refresh_input_language();
+        }
+        let every_second = input_visible || self.shows(app, &[Kind::Seconds]) || (clock_ticks(app) && self.shows(app, &[Kind::Clock])) || face;
         let ticking = (every_second
             || ((self.shows(app, &[Kind::Stopwatch]) || cards.contains(&Card::Stopwatch) || self.shows(app, &[Kind::Island])) && watch.since.is_some()))
             && !asleep;
@@ -1324,6 +1328,10 @@ impl Tiles {
         self.set(Kind::Shelf, tile("\u{E7B8}", if count == 0 { String::new() } else { count.to_string() }));
     }
 
+    fn refresh_input_language(&self) {
+        self.set(Kind::InputLanguage, tile("", keys::input_language()));
+    }
+
     fn clicked(&self, app: &App, kind: Kind) {
         app.hide_tooltip();
         match kind {
@@ -1342,6 +1350,15 @@ impl Tiles {
                 self.levels_changed(app);
             }
             Kind::Music => app.island.toggle_music(),
+            Kind::InputLanguage if unsafe { GetKeyboardLayoutList(None) } == 1 => launch("ms-settings:regionlanguage"),
+            Kind::InputLanguage => {
+                app.make_way();
+                keys::shortcut(&[VK_LWIN, VK_SPACE]);
+                // Windows kısayolu işledikten sonra, saniye vuruşunu beklemeden güncelle.
+                Timer::single_shot(Duration::from_millis(150), || {
+                    with_app(|app| app.tiles.refresh_input_language());
+                });
+            }
             Kind::Desktop | Kind::TaskView => {
                 app.make_way();
                 keys::shortcut(&[VK_LWIN, if kind == Kind::Desktop { VK_D } else { VK_TAB }]);

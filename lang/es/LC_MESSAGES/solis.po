@@ -3226,3 +3226,9 @@ msgstr "Modo ligero"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "Los adornos no se mueven, tampoco con el ahorro de energía"
+
+msgid "Klavye dili"
+msgstr "Idioma del teclado"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "Cambiar a la siguiente distribución del teclado (Win+Space)."

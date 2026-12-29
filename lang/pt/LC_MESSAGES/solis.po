@@ -3226,3 +3226,9 @@ msgstr "Modo leve"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "Os enfeites ficam parados, também com a economia de energia"
+
+msgid "Klavye dili"
+msgstr "Idioma do teclado"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "Alternar para o próximo layout do teclado (Win+Space)."

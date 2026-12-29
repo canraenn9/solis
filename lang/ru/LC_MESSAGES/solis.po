@@ -3226,3 +3226,9 @@ msgstr "Спокойный режим"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "Украшения не двигаются, как и при экономии энергии"
+
+msgid "Klavye dili"
+msgstr "Язык ввода"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "Переключиться на следующую раскладку (Win+Space)."

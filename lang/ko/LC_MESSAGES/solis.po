@@ -3226,3 +3226,9 @@ msgstr "가벼운 모드"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "장식이 움직이지 않습니다. 에너지 절약 중에도 마찬가지입니다"
+
+msgid "Klavye dili"
+msgstr "입력 언어"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "다음 키보드 레이아웃으로 전환 (Win+Space)."

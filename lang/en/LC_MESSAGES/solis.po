@@ -3226,3 +3226,9 @@ msgstr "Calm mode"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "Decorations stay still, also while energy saver is on"
+
+msgid "Klavye dili"
+msgstr "Keyboard language"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "Switch to the next keyboard layout (Win+Space)."

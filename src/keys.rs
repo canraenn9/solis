@@ -215,6 +215,37 @@ fn is_text(key: VIRTUAL_KEY) -> bool {
     matches!(key.0, 0x30..=0x39 | 0x41..=0x5A | 0x20 | 0xBA..=0xC0 | 0xDB..=0xDF | 0xE2)
 }
 
+fn layout_label(locale: &str, active: usize, layouts: &[usize]) -> String {
+    let mut label = locale.split('-').next().unwrap_or_default().to_ascii_uppercase();
+    if label.is_empty() {
+        label = "KB".into();
+    }
+    // Aynı dilin farklı klavyelerini Windows'un sırasıyla numaralandır.
+    // LANGID'nin alt 10 biti temel dili belirtir (ör. en-US ve en-IN).
+    let mut same = layouts.iter().filter(|&&id| (id & 0x03ff) == (active & 0x03ff));
+    if same.clone().nth(1).is_some()
+        && let Some(index) = same.position(|&id| id == active)
+    {
+        label.push_str(&(index + 1).to_string());
+    }
+    label
+}
+
+pub fn input_language() -> String {
+    use windows::Win32::Globalization::LCIDToLocaleName;
+    let mut name = [0u16; 85];
+    let mut layouts = [HKL::default(); 64];
+    let (active, len, count) = unsafe {
+        let thread = GetWindowThreadProcessId(GetForegroundWindow(), None);
+        let active = GetKeyboardLayout(thread).0 as usize;
+        let len = LCIDToLocaleName(active as u16 as u32, Some(&mut name), 0);
+        (active, len, GetKeyboardLayoutList(Some(&mut layouts)))
+    };
+    let locale = String::from_utf16_lossy(&name[..len.max(1) as usize - 1]);
+    let count = (count as usize).min(layouts.len());
+    layout_label(&locale, active, &layouts.map(|h| h.0 as usize)[..count])
+}
+
 /// Tuşun o anki klavye düzenindeki harfi.
 pub fn letter(key: u16, scan: u16) -> Option<char> {
     let state = [0u8; 256];
@@ -419,6 +450,17 @@ mod tests {
 
     const E: VIRTUAL_KEY = VK_E;
     const ALL: Taken = Taken { start: true, switch: true, clips: true, volume: true };
+
+    #[test]
+    fn input_labels_follow_the_active_keyboard() {
+        let layouts = [0x04090409, 0x041f041f, 0xf0010409];
+        assert_eq!(layout_label("en-US", layouts[0], &layouts), "EN1");
+        assert_eq!(layout_label("tr-TR", layouts[1], &layouts), "TR");
+        assert_eq!(layout_label("en-US", layouts[2], &layouts), "EN2");
+        assert_eq!(layout_label("en-IN", 0x4009, &[0x0409, 0x0439, 0x4009]), "EN2");
+        assert_eq!(layout_label("hi-IN", 0x0439, &[0x0409, 0x0439, 0x4009]), "HI");
+        assert_eq!(layout_label("", 0, &[]), "KB");
+    }
 
     fn press(key: VIRTUAL_KEY, down: bool) -> Press {
         Press { key, down, alt: false, shift: false, scan: 0, others: false, win: false }

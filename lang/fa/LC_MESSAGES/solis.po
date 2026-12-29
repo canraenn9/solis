@@ -3226,3 +3226,9 @@ msgstr "حالت سبک"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "تزئینات حرکت نمی‌کنند، هنگام صرفه‌جویی انرژی هم همین‌طور"
+
+msgid "Klavye dili"
+msgstr "زبان ورودی"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "تغییر به چیدمان بعدی صفحه‌کلید (Win+Space)."

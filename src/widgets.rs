@@ -89,7 +89,7 @@ impl Kind {
     /// Yalnızca yazıdan oluşan, simgeye indirilemeyen widget'lar.
     pub fn is_plain(self) -> bool {
         use Kind::*;
-        matches!(self, Clock | Seconds | Words | World | Utc | Week | Greeting | Bitcoin | Ethereum | Dollar | Euro | Sterling | Gold | Bist | Stock)
+        matches!(self, InputLanguage | Clock | Seconds | Words | World | Utc | Week | Greeting | Bitcoin | Ethereum | Dollar | Euro | Sterling | Gold | Bist | Stock)
     }
 }
 
@@ -119,6 +119,7 @@ kinds! {
     Island Island 0 -1 () "\u{E8D6}" "Dinamik ada" "Saat, müzik ve sayaç. Tıklayınca panel açılır.";
     Start Start 0 255 () "\u{E71D}" "Başlat" "Uygulama aramasını açar.";
     SearchBox Search 0 -1 () "\u{E721}" "Arama kutusu" "Uygulama, dosya ve ayar arar.";
+    InputLanguage Tile 0 215 () "\u{E765}" "Klavye dili" "Sonraki klavye düzenine geçer (Win+Space).";
     QuickPanel Quick 0 255 () "\u{E9E9}" "Hızlı panel" "Ağ, Bluetooth, ses ve parlaklık. Tekerlekle sesi değiştirir.";
     Tray Tray 0 -1 () "\u{E70E}" "Tepsi" "Arka planda çalışan uygulamalar.";
     Edit Button 0 -1 () "\u{E70F}" "Düzenle" "Barı düzenlemeyi açar.";

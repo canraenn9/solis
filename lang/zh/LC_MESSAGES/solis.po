@@ -3226,3 +3226,9 @@ msgstr "轻量模式"
 
 msgid "Süsler kıpırdamaz; enerji tasarrufu açıkken de böyledir"
 msgstr "装饰保持静止，开启节能模式时也一样"
+
+msgid "Klavye dili"
+msgstr "输入语言"
+
+msgid "Sonraki klavye düzenine geçer (Win+Space)."
+msgstr "切换到下一个键盘布局 (Win+Space)."
