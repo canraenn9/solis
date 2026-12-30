@@ -275,36 +275,6 @@ fn choose(variable: bool, fluent: bool) -> [&'static str; 3] {
     [text, display, if fluent { "Segoe Fluent Icons" } else { "Segoe MDL2 Assets" }]
 }
 
-/// Windows vurgu rengini cam temaya ve okunaklılık sınırlarına uydurur.
-pub fn apply_windows_accent(colors: Colors, win_rgb: Option<[u8; 3]>) -> Colors {
-    use crate::palette::{Hsl, contrast};
-    let Some(rgb) = win_rgb else { return colors };
-    let hsl = Hsl::from_rgb(rgb);
-    let surface_s = (hsl.s * 0.14).clamp(0.03, 0.1);
-    let (board, panel, on_accent, accent) = if colors.light {
-        let board = Hsl { h: hsl.h, s: surface_s * 1.4, l: 0.92 }.to_rgb();
-        let panel = Hsl { h: hsl.h, s: surface_s * 1.6, l: 0.972 }.to_rgb();
-        let on_accent = [255, 255, 255];
-        let sat = hsl.s.max(0.45).min(0.9);
-        let accent = (0..35)
-            .map(|step| Hsl { h: hsl.h, s: sat, l: (0.46 - step as f32 * 0.01).max(0.12) }.to_rgb())
-            .find(|a| contrast(*a, panel) > 4.6 && contrast(*a, on_accent) > 4.6)
-            .unwrap_or(colors.accent);
-        (board, panel, on_accent, accent)
-    } else {
-        let board = Hsl { h: hsl.h, s: surface_s, l: 0.055 }.to_rgb();
-        let panel = Hsl { h: hsl.h, s: surface_s, l: 0.09 }.to_rgb();
-        let on_accent = [16, 17, 20];
-        let sat = hsl.s.max(0.45).min(0.92);
-        let accent = (0..35)
-            .map(|step| Hsl { h: hsl.h, s: sat, l: (0.62 + step as f32 * 0.01).min(0.92) }.to_rgb())
-            .find(|a| contrast(*a, panel) > 4.6 && contrast(*a, on_accent) > 4.6)
-            .unwrap_or(colors.accent);
-        (board, panel, on_accent, accent)
-    };
-    Colors { light: colors.light, board, panel, accent, on_accent, other: colors.other }
-}
-
 impl Accent {
     /// Bir widget'a seçilince arayüzdeki tonu; `theme.slint` ile aynı sayılar.
     pub fn hue(self) -> Option<f32> {
