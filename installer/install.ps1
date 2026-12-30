@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 
 $AppName = "Solis"
 $AppVersion = "1.3.1"
-$Publisher = "Solis (civilbuilds fork)"
+$Publisher = "Solis"
 $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\Solis"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Split-Path -Parent $ScriptDir
@@ -74,7 +74,7 @@ Set-ItemProperty -Path $UninstallKey -Name "Publisher" -Value $Publisher
 Set-ItemProperty -Path $UninstallKey -Name "InstallLocation" -Value $InstallDir
 Set-ItemProperty -Path $UninstallKey -Name "DisplayIcon" -Value "$TargetExe,0"
 Set-ItemProperty -Path $UninstallKey -Name "UninstallString" -Value $UninstallCmd
-Set-ItemProperty -Path $UninstallKey -Name "URLInfoAbout" -Value "https://github.com/civilbuilds/solis"
+Set-ItemProperty -Path $UninstallKey -Name "URLInfoAbout" -Value "https://github.com/canraenn9/solis"
 Set-ItemProperty -Path $UninstallKey -Name "InstallDate" -Value (Get-Date -Format "yyyyMMdd")
 Set-ItemProperty -Path $UninstallKey -Name "EstimatedSize" -Value $SizeKB -Type DWord
 Set-ItemProperty -Path $UninstallKey -Name "NoModify" -Value 1 -Type DWord

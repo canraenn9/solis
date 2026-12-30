@@ -1,7 +1,7 @@
 #define AppName "Solis"
 #define AppVersion "1.3.1"
-#define AppPublisher "Solis (civilbuilds fork)"
-#define AppURL "https://github.com/civilbuilds/solis"
+#define AppPublisher "Solis"
+#define AppURL "https://github.com/canraenn9/solis"
 #define AppExeName "solis.exe"
 
 [Setup]
