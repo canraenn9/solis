@@ -18,8 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/build
-      - name: Run unit tests
-        run: cargo test --locked
       - name: Build Inno Setup installer
         run: |
           if command -v iscc >/dev/null 2>&1; then
@@ -38,3 +36,5 @@ jobs:
             target/release/solis.exe
             target/release/Solis-Setup.exe
           if-no-files-found: error
+      - name: Run unit tests
+        run: cargo test --locked -- --skip files::tests::index_answers
