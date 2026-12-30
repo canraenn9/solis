@@ -1,11 +1,13 @@
 # Yayın da Store paketi de solis.exe'yi buradan derler.
 name: Solis'i derle
-description: w64devkit ve Rust'ı kurar, target/release/solis.exe'yi derler
+description: Derleme araçlarını kurar, target/release/solis.exe'yi makinenin kendi işlemcisi için derler
 runs:
   using: composite
   steps:
     # Solis'in denendiği araçların aynısı. GitHub'ın kendi MinGW'si ve Rust'ı zamanla değişiyor.
+    # ARM64'te Microsoft'un makinede hazır gelen araçları kullanılır, w64devkit'in ARM64 sürümü yok.
     - name: Derleme araçlarını kur
+      if: runner.arch != 'ARM64'
       shell: bash
       run: |
         cd "$RUNNER_TEMP"
@@ -16,12 +18,16 @@ runs:
         # Rust libgcc_eh ister, w64devkit onu libgcc'nin içinde verir.
         for lib in w64devkit/lib/gcc/*/*/libgcc.a; do cp "$lib" "${lib%.a}_eh.a"; done
         cygpath -w "$PWD/w64devkit/bin" >> "$GITHUB_PATH"
-        export RUSTUP_TOOLCHAIN=1.99.1-x86_64-pc-windows-gnu
+    - name: Rust'ı kur
+      shell: bash
+      env:
+        RUSTUP_TOOLCHAIN: 1.99.1-${{ runner.arch == 'ARM64' && 'aarch64-pc-windows-msvc' || 'x86_64-pc-windows-gnu' }}
+      run: |
         echo "RUSTUP_TOOLCHAIN=$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"
         rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
     - name: Derle
       shell: bash
       run: |
-        which gcc dlltool
-        rustc -V
+        [ "$RUNNER_ARCH" = ARM64 ] || which gcc dlltool
+        rustc -vV
         cargo build --release --locked

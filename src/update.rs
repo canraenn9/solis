@@ -17,7 +17,8 @@ use crate::{App, autostart, catalog, on_app};
 /// Kodun ve yayınların durduğu herkese açık depo.
 const RELEASES: &str = "/repos/canraenn9/solis/releases/latest";
 const DOWNLOADS: &str = "https://github.com/canraenn9/solis/releases/download/";
-const FILE: &str = "solis.exe";
+/// Her işlemcinin kendi dosyası var; ARM64 sürümü x64 olanla değişmesin.
+const FILE: &str = if cfg!(target_arch = "aarch64") { "solis-arm64.exe" } else { "solis.exe" };
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Eski bar kapanırken görev çubuğunu geri verir; yenisi onu bekler.
 const AFTER: &str = "--after";
@@ -183,15 +184,26 @@ mod tests {
     #[test]
     fn a_release_needs_our_file_and_its_digest() {
         let body = |url: &str, digest: &str| {
-            format!(r#"{{"tag_name":"v1.2.0","assets":[{{"name":"x.zip"}},{{"name":"solis.exe","browser_download_url":"{url}","digest":"{digest}"}}]}}"#)
+            format!(r#"{{"tag_name":"v1.2.0","assets":[{{"name":"x.zip"}},{{"name":"{FILE}","browser_download_url":"{url}","digest":"{digest}"}}]}}"#)
         };
         let digest = format!("sha256:{}", "AB".repeat(32));
-        let ours = format!("{DOWNLOADS}v1.2.0/solis.exe");
+        let ours = format!("{DOWNLOADS}v1.2.0/{FILE}");
         let release = read(&body(&ours, &digest)).unwrap();
         assert_eq!(release, Release { version: "1.2.0".into(), path: ours["https://github.com".len()..].into(), digest: "ab".repeat(32) });
         assert_eq!(read(&body("https://ornek.com/solis.exe", &digest)), None);
         assert_eq!(read(&body("https://github.com/baska/depo/releases/download/v1.2.0/solis.exe", &digest)), None);
         assert_eq!(read(&body(&ours, "")), None);
+    }
+
+    #[test]
+    fn each_processor_gets_its_own_file() {
+        let digest = format!("sha256:{}", "ab".repeat(32));
+        let asset = |name: &str| format!(r#"{{"name":"{name}","browser_download_url":"{DOWNLOADS}v1.2.0/{name}","digest":"{digest}"}}"#);
+        let body = |assets: &[String]| format!(r#"{{"tag_name":"v1.2.0","assets":[{}]}}"#, assets.join(","));
+        let (ours, other) = if cfg!(target_arch = "aarch64") { ("solis-arm64.exe", "solis.exe") } else { ("solis.exe", "solis-arm64.exe") };
+        assert!(read(&body(&[asset(other), asset(ours)])).unwrap().path.ends_with(&format!("/{ours}")));
+        // Yayında bizimki yoksa ötekisi kurulmaz.
+        assert_eq!(read(&body(&[asset(other)])), None);
     }
 
     #[test]

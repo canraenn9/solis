@@ -1,4 +1,4 @@
-# "v1.2.3" etiketi gönderilince solis.exe'yi derler ve yayınlar.
+# "v1.2.3" etiketi gönderilince solis.exe'yi x64 ve ARM64 için derler, ikisini birlikte yayınlar.
 name: Release
 
 on:
@@ -9,8 +9,14 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: windows-latest
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, file: solis.exe }
+          # Uygulama içinden güncelleme de bu adı arar (src/update.rs).
+          - { os: windows-11-arm, file: solis-arm64.exe }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       # KLIPY'nin Solis'e verdiği anahtar; yoksa GIF bölümü görünmez.
@@ -26,9 +32,25 @@ jobs:
           grep -q "^version = \"$version\"" Cargo.toml
           grep -q "^### New in $version" .github/release.md
       - uses: ./.github/actions/build
+      - run: mv target/release/solis.exe ${{ matrix.file }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+
+  # Biri derlenemezse hiçbiri yayınlanmaz; eksik yayında güncelleme kendi dosyasını bulamaz.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: solis*.exe
+          merge-multiple: true
       - name: Yayınla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" target/release/solis.exe LICENSE THIRD-PARTY.txt \
+          gh release create "$GITHUB_REF_NAME" solis.exe solis-arm64.exe LICENSE THIRD-PARTY.txt \
             --title "Solis ${GITHUB_REF_NAME#v}" --notes-file .github/release.md --verify-tag

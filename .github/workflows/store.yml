@@ -1,4 +1,4 @@
-# Microsoft Store paketini yapar, geçici makinede kurup açar ve kaldırır.
+# Microsoft Store paketini x64 ve ARM64 için yapar, geçici makinede kurup açar ve kaldırır.
 # Store'a yüklenecek paket elle çalıştırılınca, Partner Center'daki kimlikle çıkar.
 name: Store
 
@@ -26,10 +26,17 @@ permissions:
 
 jobs:
   package:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, arch: x64 }
+          - { os: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       SOLIS_GIF_KEY: ${{ secrets.KLIPY_KEY }}
+      STORE_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache/restore@v5
@@ -37,8 +44,8 @@ jobs:
           path: &paths |
             ~/.cargo/registry
             target
-          key: &key store-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
-          restore-keys: store-
+          key: &key store-${{ matrix.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: store-${{ matrix.arch }}-
       - uses: ./.github/actions/build
       - uses: actions/cache/save@v5
         with:
@@ -62,5 +69,5 @@ jobs:
         run: bash store/paketle.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: solis-msix
+          name: solis-msix-${{ matrix.arch }}
           path: target/store/solis.msix
