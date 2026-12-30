@@ -1,6 +1,6 @@
-**English:** Download `solis.exe` and run it. Windows may show a SmartScreen warning because the file is not code-signed yet: choose *More info > Run anyway*.
+**English:** Download `solis.exe` and run it. On a PC with an ARM64 processor, download `solis-arm64.exe` instead. Windows may show a SmartScreen warning because the file is not code-signed yet: choose *More info > Run anyway*.
 
-**Türkçe:** `solis.exe` dosyasını indirip çalıştır. Dosya henüz imzalı olmadığı için Windows SmartScreen uyarısı gösterebilir: *Ek bilgi > Yine de çalıştır*.
+**Türkçe:** `solis.exe` dosyasını indirip çalıştır. ARM64 işlemcili bilgisayarda bunun yerine `solis-arm64.exe` dosyasını indir. Dosya henüz imzalı olmadığı için Windows SmartScreen uyarısı gösterebilir: *Ek bilgi > Yine de çalıştır*.
 
 ### New in 1.3.1
 
@@ -109,4 +109,4 @@
 - The bar appears about twice as fast at startup
 - News in your own language (Deutsche Welle; TRT Haber in Turkish)
 
-For Windows 11 (64-bit). Library notices: `THIRD-PARTY.txt`.
+For Windows 11 (64-bit, x64 or ARM64). Library notices: `THIRD-PARTY.txt`.
