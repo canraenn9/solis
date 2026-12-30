@@ -8,6 +8,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Dwm::*;
 use windows::Win32::Graphics::Gdi::{CreateRectRgn, CreateRoundRectRgn, RDW_INTERNALPAINT, RedrawWindow, SetWindowRgn};
 use windows::Win32::System::Ole::RevokeDragDrop;
+use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
@@ -106,15 +107,76 @@ pub fn take_keyboard(hwnd: HWND) -> HWND {
     }
 }
 
-/// Başka uygulamanın penceresini öne getirir.
+/// Başka uygulamanın penceresini öne getirir. Simge durumundaysa güvenilir
+/// biçimde geri yükler (önceden ekranı kaplamışsa yine ekranı kaplayarak).
 pub fn focus(hwnd: HWND) {
     unsafe {
-        if IsIconic(hwnd).as_bool() {
-            let _ = ShowWindowAsync(hwnd, SW_RESTORE);
+        if !IsWindow(Some(hwnd)).as_bool() {
+            return;
         }
-        if !SetForegroundWindow(hwnd).as_bool() || GetForegroundWindow() != hwnd {
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
+
+        let is_minimized = |h: HWND| {
+            if IsIconic(h).as_bool() {
+                return true;
+            }
+            let mut wp = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+            GetWindowPlacement(h, &mut wp).is_ok() && wp.showCmd == SW_SHOWMINIMIZED.0 as u32
+        };
+
+        if is_minimized(hwnd) {
+            if !IsHungAppWindow(hwnd).as_bool() {
+                // `ShowWindow(SW_RESTORE)` WPF_RESTORETOMAXIMIZED bayrağına uyar.
+                let _ = ShowWindow(hwnd, SW_RESTORE);
+            } else {
+                let _ = ShowWindowAsync(hwnd, SW_RESTORE);
+            }
+            if IsIconic(hwnd).as_bool() {
+                let _ = SendMessageTimeoutW(
+                    hwnd,
+                    WM_SYSCOMMAND,
+                    WPARAM(SC_RESTORE as usize),
+                    LPARAM(0),
+                    SMTO_ABORTIFHUNG,
+                    200,
+                    None,
+                );
+                let _ = OpenIcon(hwnd);
+            }
+        }
+
+        let popup = GetLastActivePopup(hwnd);
+        let target = if !popup.is_invalid() && IsWindowVisible(popup).as_bool() { popup } else { hwnd };
+
+        let _ = BringWindowToTop(target);
+        let _ = SetForegroundWindow(target);
+
+        if GetForegroundWindow() != target {
             crate::keys::nudge();
-            let _ = SetForegroundWindow(hwnd);
+            let current_tid = GetCurrentThreadId();
+            let fg_hwnd = GetForegroundWindow();
+            let fg_tid = if !fg_hwnd.is_invalid() { GetWindowThreadProcessId(fg_hwnd, None) } else { 0 };
+            let target_tid = GetWindowThreadProcessId(target, None);
+
+            let attach_fg = fg_tid != 0 && fg_tid != current_tid && AttachThreadInput(current_tid, fg_tid, true).as_bool();
+            let attach_target = target_tid != 0
+                && target_tid != current_tid
+                && target_tid != fg_tid
+                && AttachThreadInput(current_tid, target_tid, true).as_bool();
+
+            let _ = BringWindowToTop(target);
+            let _ = SetForegroundWindow(target);
+
+            if attach_target {
+                let _ = AttachThreadInput(current_tid, target_tid, false);
+            }
+            if attach_fg {
+                let _ = AttachThreadInput(current_tid, fg_tid, false);
+            }
+        }
+
+        if IsIconic(hwnd).as_bool() || GetForegroundWindow() != target {
+            SwitchToThisWindow(target, true);
         }
     }
 }

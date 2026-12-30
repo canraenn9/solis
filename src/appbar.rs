@@ -531,6 +531,11 @@ unsafe extern "system" fn subclass(
             }
             next()
         }
+        0x0320 => {
+            // WM_DWMCOLORIZATIONCOLORCHANGED: Windows vurgu rengi değişti.
+            (bar.on_event)(Event::Appearance);
+            next()
+        }
         WM_CLIPBOARDUPDATE => {
             (bar.on_event)(Event::Copied);
             next()

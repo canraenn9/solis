@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build
+      - name: Run unit tests
+        run: cargo test --locked
+      - name: Build Inno Setup installer
+        run: |
+          if command -v iscc >/dev/null 2>&1; then
+            iscc installer/solis.iss
+          elif [ -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then
+            "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" installer/solis.iss
+          else
+            choco install innosetup -y --no-progress
+            "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" installer/solis.iss
+          fi
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solis-windows
+          path: |
+            target/release/solis.exe
+            target/release/Solis-Setup.exe
+          if-no-files-found: error

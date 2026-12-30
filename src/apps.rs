@@ -707,12 +707,16 @@ impl Apps {
 
     pub fn toggle_window(&self, hwnd: HWND) {
         unsafe {
-            if !IsIconic(hwnd).as_bool() && foreground() == hwnd {
+            let mut wp = WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+            let minimized = IsIconic(hwnd).as_bool()
+                || (GetWindowPlacement(hwnd, &mut wp).is_ok() && wp.showCmd == SW_SHOWMINIMIZED.0 as u32);
+            if !minimized && foreground() == hwnd {
                 let _ = ShowWindowAsync(hwnd, SW_MINIMIZE);
             } else {
                 popup::focus(hwnd);
             }
         }
+        self.reload_soon();
     }
 
     /// Klasördeki uygulama: açıksa penceresine geçer, birden çoksa sırayla.
@@ -932,14 +936,26 @@ impl Apps {
         let mut slots = slots;
         slots.sort_by_cached_key(|slot| self.side_of(&slot.program));
         let (slots, mut rows): (Vec<Slot>, Vec<AppItem>) = slots.into_iter().filter_map(|slot| self.row(&slot).map(|row| (slot, row))).unzip();
+        let layout_group = |group: &mut [AppItem]| {
+            let mut cursor = 0.0f32;
+            for row in group.iter_mut() {
+                let span = if row.closed { 1.0 } else if row.active { 1.48 } else { 1.35 };
+                row.slot_x = cursor;
+                row.slot_span = span;
+                cursor += span;
+            }
+        };
         let start = |side: usize| slots.iter().position(|slot| self.side_of(&slot.program) >= side).unwrap_or(slots.len());
         for side in (1..=SIDES).rev() {
             let (first, model) = (start(side), &self.side_models[side - 1]);
-            crate::cards::sync_rows(model, rows.split_off(first));
+            let mut group = rows.split_off(first);
+            layout_group(&mut group);
+            crate::cards::sync_rows(model, group);
             if self.sides.row_data(side - 1).is_some_and(|old| old.first != first as i32) {
                 self.sides.set_row_data(side - 1, SideApps { first: first as i32, items: model.clone().into() });
             }
         }
+        layout_group(&mut rows);
         crate::cards::sync_rows(&self.model, rows);
         self.slots.replace(slots);
     }
@@ -949,8 +965,12 @@ impl Apps {
         match event {
             EVENT_SYSTEM_FOREGROUND => {
                 if listed {
-                    // Liste değişmedi, yalnızca öndeki değişti.
-                    self.reload_icon(hwnd);
+                    // Liste değişmedi, yalnızca öndeki değişti. Simge zaten
+                    // önbellekteyse her geçişte başka sürece sorulmaz.
+                    let missing_icon = self.windows.borrow().iter().any(|w| w.hwnd == hwnd && w.face.icon.size().width == 0);
+                    if missing_icon {
+                        self.reload_icon(hwnd);
+                    }
                     self.arrived();
                     self.publish();
                 } else {
@@ -1294,7 +1314,7 @@ fn file_name(program: &str) -> String {
 }
 
 pub fn item(face: Face) -> AppItem {
-    AppItem { icon: face.icon, mirror: face.mirror, glow: face.glow, ..Default::default() }
+    AppItem { icon: face.icon, mirror: face.mirror, glow: face.glow, slot_x: 0.0, slot_span: 1.0, ..Default::default() }
 }
 
 #[cfg(test)]

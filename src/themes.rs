@@ -38,6 +38,7 @@ choices!(Theme {
     Wallpaper "wallpaper" "Duvar kağıdı";
     WallpaperLight "wallpaper-light" "Duvar kağıdı, açık";
     System "system" "Windows'a uyan";
+    GlassSystem "glass-system" "Cam, Windows";
     Glass "glass" "Cam";
     GlassLight "glass-light" "Cam, açık";
     Graphite "graphite" "Grafit";
@@ -154,7 +155,7 @@ impl Theme {
 
     /// Zemin yerine arkasındaki görüntü mü görünür?
     pub fn is_glass(self) -> bool {
-        matches!(self, Self::Glass | Self::GlassLight)
+        matches!(self, Self::GlassSystem | Self::Glass | Self::GlassLight)
     }
 
     /// `tone`: duvar kağıdının tonu, `system_light`: Windows açık temada mı?
@@ -162,8 +163,8 @@ impl Theme {
         match self {
             Self::Wallpaper | Self::Glass => tone.dark(),
             Self::WallpaperLight | Self::GlassLight => tone.light(),
-            Self::System if system_light => tone.light(),
-            Self::System => tone.dark(),
+            Self::System | Self::GlassSystem if system_light => tone.light(),
+            Self::System | Self::GlassSystem => tone.dark(),
             Self::Graphite => dark(0x111215, 0x1b1c20, 0xe4e6ec),
             Self::Black => dark(0x000000, 0x000000, 0xffffff),
             Self::Midnight => dark(0x0a1020, 0x131b30, 0x8ab4ff),
@@ -193,6 +194,36 @@ impl Theme {
             Self::Lemonade => with(light(0xeaf0d6, 0xfff6cf, 0x7a5600), 0xdcf5e4, 0x1c6e38),
         }
     }
+}
+
+/// Windows vurgu rengini cam temaya ve okunaklılık sınırlarına uydurur.
+pub fn apply_windows_accent(colors: Colors, win_rgb: Option<[u8; 3]>) -> Colors {
+    use crate::palette::{Hsl, contrast};
+    let Some(rgb) = win_rgb else { return colors };
+    let hsl = Hsl::from_rgb(rgb);
+    let surface_s = (hsl.s * 0.14).clamp(0.03, 0.1);
+    let (board, panel, on_accent, accent) = if colors.light {
+        let board = Hsl { h: hsl.h, s: surface_s * 1.4, l: 0.92 }.to_rgb();
+        let panel = Hsl { h: hsl.h, s: surface_s * 1.6, l: 0.972 }.to_rgb();
+        let on_accent = [255, 255, 255];
+        let sat = hsl.s.max(0.45).min(0.9);
+        let accent = (0..35)
+            .map(|step| Hsl { h: hsl.h, s: sat, l: (0.46 - step as f32 * 0.01).max(0.12) }.to_rgb())
+            .find(|a| contrast(*a, panel) > 4.6 && contrast(*a, on_accent) > 4.6)
+            .unwrap_or(colors.accent);
+        (board, panel, on_accent, accent)
+    } else {
+        let board = Hsl { h: hsl.h, s: surface_s, l: 0.055 }.to_rgb();
+        let panel = Hsl { h: hsl.h, s: surface_s, l: 0.09 }.to_rgb();
+        let on_accent = [16, 17, 20];
+        let sat = hsl.s.max(0.45).min(0.92);
+        let accent = (0..35)
+            .map(|step| Hsl { h: hsl.h, s: sat, l: (0.62 + step as f32 * 0.01).min(0.92) }.to_rgb())
+            .find(|a| contrast(*a, panel) > 4.6 && contrast(*a, on_accent) > 4.6)
+            .unwrap_or(colors.accent);
+        (board, panel, on_accent, accent)
+    };
+    Colors { light: colors.light, board, panel, accent, on_accent, other: colors.other }
 }
 
 impl Accent {
@@ -244,6 +275,36 @@ fn choose(variable: bool, fluent: bool) -> [&'static str; 3] {
     [text, display, if fluent { "Segoe Fluent Icons" } else { "Segoe MDL2 Assets" }]
 }
 
+/// Windows vurgu rengini cam temaya ve okunaklılık sınırlarına uydurur.
+pub fn apply_windows_accent(colors: Colors, win_rgb: Option<[u8; 3]>) -> Colors {
+    use crate::palette::{Hsl, contrast};
+    let Some(rgb) = win_rgb else { return colors };
+    let hsl = Hsl::from_rgb(rgb);
+    let surface_s = (hsl.s * 0.14).clamp(0.03, 0.1);
+    let (board, panel, on_accent, accent) = if colors.light {
+        let board = Hsl { h: hsl.h, s: surface_s * 1.4, l: 0.92 }.to_rgb();
+        let panel = Hsl { h: hsl.h, s: surface_s * 1.6, l: 0.972 }.to_rgb();
+        let on_accent = [255, 255, 255];
+        let sat = hsl.s.max(0.45).min(0.9);
+        let accent = (0..35)
+            .map(|step| Hsl { h: hsl.h, s: sat, l: (0.46 - step as f32 * 0.01).max(0.12) }.to_rgb())
+            .find(|a| contrast(*a, panel) > 4.6 && contrast(*a, on_accent) > 4.6)
+            .unwrap_or(colors.accent);
+        (board, panel, on_accent, accent)
+    } else {
+        let board = Hsl { h: hsl.h, s: surface_s, l: 0.055 }.to_rgb();
+        let panel = Hsl { h: hsl.h, s: surface_s, l: 0.09 }.to_rgb();
+        let on_accent = [16, 17, 20];
+        let sat = hsl.s.max(0.45).min(0.92);
+        let accent = (0..35)
+            .map(|step| Hsl { h: hsl.h, s: sat, l: (0.62 + step as f32 * 0.01).min(0.92) }.to_rgb())
+            .find(|a| contrast(*a, panel) > 4.6 && contrast(*a, on_accent) > 4.6)
+            .unwrap_or(colors.accent);
+        (board, panel, on_accent, accent)
+    };
+    Colors { light: colors.light, board, panel, accent, on_accent, other: colors.other }
+}
+
 impl Accent {
     /// Bir widget'a seçilince arayüzdeki tonu; `theme.slint` ile aynı sayılar.
     pub fn hue(self) -> Option<f32> {
@@ -277,6 +338,20 @@ impl Shape {
 mod tests {
     use super::*;
     use crate::palette::contrast;
+
+    #[test]
+    fn glass_system_follows_windows_mode_and_accent() {
+        let tone = Tone::default();
+        assert!(!Theme::GlassSystem.colors(tone, false).light);
+        assert!(Theme::GlassSystem.colors(tone, true).light);
+        assert!(Theme::GlassSystem.is_glass());
+        for light in [false, true] {
+            let base = Theme::GlassSystem.colors(tone, light);
+            let tinted = apply_windows_accent(base, Some([0, 120, 212]));
+            assert!(contrast(tinted.accent, tinted.panel) > 4.5);
+            assert!(contrast(tinted.accent, tinted.on_accent) > 4.5);
+        }
+    }
 
     #[test]
     fn windows_10_gets_its_own_fonts() {

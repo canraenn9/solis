@@ -1,4 +1,4 @@
-import { Theme, Glass, Rim, Motion, Icon, IconButton, Hop, Badge, Mark, Pop, Lift, WinLogo, Ring, ClockFace, MoonFace, DayPath, Photo } from "theme.slint";
+import { Theme, Glass, Rim, Motion, Icon, IconButton, Hop, Badge, Mark, Pop, Lift, Win10GlassLogo, Ring, ClockFace, MoonFace, DayPath, Photo } from "theme.slint";
 import { Data, Flash, AppItem, Tile, Hour, Equalizer } from "data.slint";
 import { SkyIcon } from "sky.slint";
 import { SunnyFace } from "festive.slint";
@@ -189,8 +189,8 @@ component StartWidget inherits Cell {
         Rectangle {
             width: 20px;
             height: 20px;
-            WinLogo {
-                size: min(root.held ? 18px : root.has-hover ? 23px : 20px, root.height - 6px);
+            Win10GlassLogo {
+                size: min(root.held ? 18px : root.has-hover ? 22px : 20px, root.height - 6px);
                 apart: root.has-hover;
                 tone: root.hue;
                 animate size { duration: 150ms; easing: Motion.bounce; }
@@ -602,10 +602,10 @@ component AppButton inherits Rectangle {
         height: parent.height - 2 * self.y;
         visible: !root.lifted;
         border-radius: Theme.pod(self.width, self.height);
-        background: root.joining ? Theme.accent.with-alpha(30%) : touch.pressed ? Theme.pill : app.active ? (Theme.plain ? Theme.text.with-alpha(9%) : Theme.accent.with-alpha(16%)) : transparent;
-        border-width: root.joining ? 1.5px : 0px;
-        border-color: Theme.accent;
-        animate background { duration: 120ms; }
+        background: root.joining ? Theme.accent.with-alpha(30%) : touch.pressed ? Theme.pill : app.active ? (Theme.plain ? Theme.text.with-alpha(12%) : Theme.accent.with-alpha(22%)) : !app.closed ? Theme.text.with-alpha(Theme.light ? 7% : 9%) : transparent;
+        border-width: root.joining ? 1.5px : !app.closed && !Theme.plain ? 1px : 0px;
+        border-color: root.joining ? Theme.accent : app.active ? Theme.accent.with-alpha(45%) : Theme.line.with-alpha(65%);
+        animate background, border-color { duration: 140ms; }
 
         // Dikkat isteyen uygulama birkaç kez yanıp söner, bakılana kadar renkli kalır.
         Rectangle {
@@ -639,8 +639,9 @@ component AppButton inherits Rectangle {
             y: (root.away == 0 && !touch.pressed && !Theme.plain ? -2px : 0px) - (Theme.mirror ? 4px : 0px);
             height: parent.height;
             app: root.app;
+            opacity: app.minimized ? 0.72 : 1.0;
             size: min(touch.pressed ? 24 : root.away == 0 ? (Theme.plain ? 24 : 27) : root.away == 1 && !Theme.plain ? 24 : 22, parent.height / 1px - 3, parent.width / 1px - 1);
-            animate size, y { duration: 140ms; easing: Motion.bounce; }
+            animate size, y, opacity { duration: 140ms; easing: Motion.bounce; }
         }
 
         if app.progress-state != 0: Rectangle {
@@ -668,7 +669,7 @@ component AppButton inherits Rectangle {
         }
         if !app.closed && app.progress-state == 0: Rectangle {
             y: parent.height - self.height - (Theme.mirror ? 0px : 1px);
-            width: app.active ? 14px : root.away == 0 ? 10px : 4px;
+            width: app.active ? 18px : root.away == 0 ? 12px : app.minimized ? 5px : 8px;
             height: 3px;
             border-radius: 1.5px;
             background: app.calling ? Theme.warning : app.active ? Theme.accent : root.away == 0 ? (Theme.light ? root.glow.darker(40%) : root.glow) : Theme.muted;
@@ -704,16 +705,17 @@ component AppsWidget inherits Rectangle {
     // Alt alta dururken simgeler biraz daha sık. Yer daralınca önce simgeler sıklaşır,
     // o da yetmezse kalanlar sondaki düğmede toplanır.
     property <length> loose: Data.upright ? 38px : 42px;
-    property <length> button: root.apps.length == 0 ? root.loose : clamp(floor(root.room / 1px / root.apps.length) * 1px, 30px, root.loose);
+    property <float> total-units: root.apps.length == 0 ? 0 : Data.upright ? root.apps.length : root.apps[root.apps.length - 1].slot-x + root.apps[root.apps.length - 1].slot-span;
+    property <length> button: root.apps.length == 0 ? root.loose : clamp(floor(root.room / 1px / max(1, root.total-units)) * 1px, 30px, root.loose);
     // Kullanıcının seçtiği en büyük genişlik, 0 ise yer yettiğince.
     in property <length> limit;
     property <length> room: root.group > 0 ? 4000px : root.limit > 0px ? min(Data.apps-max-width, max(1, floor(root.limit / root.loose)) * root.loose) : Data.apps-max-width;
-    property <length> wanted: root.apps.length * root.button;
+    property <length> wanted: root.total-units * root.button;
     property <bool> crowded: root.apps.length > 1 && root.wanted > root.room;
     // Yerinde görünenler.
     property <int> shown: root.crowded ? max(0, floor(root.room / root.button) - 1) : root.apps.length;
     // Bar boyunca kapladığı yer.
-    property <length> extent: root.apps.length == 0 ? (root.group > 0 ? 0px : Data.upright ? 38px : 132px) : (root.shown + (root.crowded ? 1 : 0)) * root.button;
+    property <length> extent: root.apps.length == 0 ? (root.group > 0 ? 0px : Data.upright ? 38px : 132px) : root.crowded ? root.room : root.total-units * root.button;
     preferred-width: Data.upright ? 0px : root.extent;
     preferred-height: Data.upright ? root.extent : 0px;
     // Sürüklenen simge grubunun dışına da çıkar.
@@ -726,10 +728,12 @@ component AppsWidget inherits Rectangle {
     property <length> shift;
     property <bool> dragging;
     // Sürüklenen simgenin ortası grubun dışında mı?
-    property <length> middle: (root.from + 0.5) * root.button + root.shift;
+    property <length> from-x: root.from >= 0 && root.from < root.apps.length ? (Data.upright ? root.from * root.button : root.apps[root.from].slot-x * root.button) : 0px;
+    property <length> from-w: root.from >= 0 && root.from < root.apps.length ? (Data.upright ? root.button : root.apps[root.from].slot-span * root.button) : root.button;
+    property <length> middle: root.from-x + root.from-w * 0.5 + root.shift;
     property <bool> out: root.dragging && (root.middle < -root.button * 0.35 || root.middle > root.extent + root.button * 0.35);
     // Sürüklenenin ortası, simge sırası cinsinden.
-    property <float> place: clamp(root.from + root.shift / root.button, 0, root.shown - 1);
+    property <float> place: clamp(root.from + root.shift / max(1px, root.from-w), 0, root.shown - 1);
     // Bir komşu, ortası dörtte bir kadar geçilince kenara çekilir.
     // Tam üstünde bırakılırsa onun yerine geçilir.
     property <int> to: root.place >= root.from ? root.from + max(0, floor(root.place - root.from - 0.25))
@@ -773,13 +777,15 @@ component AppsWidget inherits Rectangle {
     Rectangle {
         for app[i] in root.apps: button := AppButton {
             // Aradaki simgeler sürüklenene yer açar.
-            property <length> at: (i + (!root.dragging || i == root.from ? 0 : i > root.from && i <= root.to ? -1 : i < root.from && i >= root.to ? 1 : 0)) * root.button;
-            x: Data.upright ? 0px : self.at;
-            animate at { duration: root.dragging ? 200ms : 0ms; easing: Motion.soft; }
-            y: Data.upright ? self.at : 0px;
-            width: Data.upright ? root.width : root.button;
+            property <length> base-at: Data.upright ? i * root.button : app.slot-x * root.button;
+            property <length> span-px: Data.upright ? root.button : app.slot-span * root.button;
+            property <length> drag-delta: !root.dragging || i == root.from ? 0px : i > root.from && i <= root.to ? -root.button : i < root.from && i >= root.to ? root.button : 0px;
+            x: Data.upright ? 0px : self.base-at + self.drag-delta;
+            animate x, width { duration: root.dragging ? 200ms : 160ms; easing: Motion.soft; }
+            y: Data.upright ? i * root.button + self.drag-delta : 0px;
+            width: Data.upright ? root.width : self.span-px;
             height: Data.upright ? root.button : root.height;
-            visible: i < root.shown || (root.dragging && i == root.from);
+            visible: Data.upright ? (i < root.shown || (root.dragging && i == root.from)) : (!root.crowded || (app.slot-x + app.slot-span) * root.button <= root.room - root.button || (root.dragging && i == root.from));
             app: app;
             lifted: root.dragging && i == root.from;
             joining: root.join == i || root.taker == i;
@@ -817,7 +823,7 @@ component AppsWidget inherits Rectangle {
         accessible-role: AccessibleRole.button;
         accessible-label: @tr("Diğer uygulamalar");
         accessible-action-default => { rest-touch.clicked(); }
-        x: Data.upright ? 0px : root.shown * root.button;
+        x: Data.upright ? 0px : root.room - root.button;
         y: Data.upright ? root.shown * root.button : 0px;
         width: Data.upright ? root.width : root.button;
         height: Data.upright ? root.button : root.height;
@@ -845,10 +851,10 @@ component AppsWidget inherits Rectangle {
     property <bool> dragged;
 
     if root.dragging: Rectangle {
-        property <length> at: root.from * root.button + root.shift;
+        property <length> at: root.from-x + root.shift;
         x: Data.upright ? 0px : self.at + 1.5px;
         y: (Data.upright ? self.at : 0px) + (root.join >= 0 ? 2px : 0px);
-        width: Data.upright ? parent.width : root.button - 3px;
+        width: Data.upright ? parent.width : root.from-w - 3px;
         height: Data.upright ? root.button : parent.height;
         opacity: root.join >= 0 ? 0.75 : 1;
         Rectangle {
@@ -1350,7 +1356,7 @@ component UprightWidget inherits VerticalLayout {
                 if root.style == WidgetStyle.start: Rectangle {
                     width: 24px;
                     height: 24px;
-                    WinLogo { tone: item.hue; size: cell.held ? 18px : cell.has-hover ? 24px : 21px; apart: cell.has-hover; animate size { duration: 150ms; easing: Motion.bounce; } }
+                    Win10GlassLogo { tone: item.hue; size: cell.held ? 18px : cell.has-hover ? 23px : 20px; apart: cell.has-hover; animate size { duration: 150ms; easing: Motion.bounce; } }
                 }
                 if root.style == WidgetStyle.search: Rectangle {
                     width: 34px;

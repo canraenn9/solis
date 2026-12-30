@@ -374,6 +374,77 @@ export component WinLogo inherits Rectangle {
     }
 }
 
+// Cam temaya uyumlu, perspektifli Windows 10 dört bölmeli Başlat simgesi.
+export component Win10GlassLogo inherits Rectangle {
+    in property <length> size: 20px;
+    in property <bool> apart;
+    // Kullanıcının seçtiği renk, 1000'den küçükse temanın cam rengi.
+    in property <float> tone: -1;
+    property <bool> own: root.tone < 1000;
+    pure function shade(light: float, strength: float) -> color {
+        oklch(light - (Theme.light ? 0.14 : 0), root.tone >= 2000 ? 0 : strength, root.tone >= 2000 ? 0 : root.tone - 1000)
+    }
+    property <brush> glass-fill: !root.own
+        ? @linear-gradient(135deg, root.shade(0.9, 0.11).with-alpha(root.apart ? 98% : 88%) 0%, root.shade(0.76, 0.16).with-alpha(root.apart ? 94% : 78%) 100%)
+        : root.apart
+            ? @linear-gradient(135deg, Theme.accent.mix(#ffffff, Theme.light ? 18% : 45%).with-alpha(96%) 0%, Theme.accent.with-alpha(88%) 100%)
+            : Theme.light
+                ? @linear-gradient(135deg, #1b1f27.with-alpha(86%) 0%, Theme.accent.mix(#1b1f27, 60%).with-alpha(78%) 100%)
+                : @linear-gradient(135deg, #ffffff.with-alpha(92%) 0%, Theme.accent.mix(#ffffff, 70%).with-alpha(78%) 100%);
+    property <color> edge: Theme.light ? #ffffff.with-alpha(root.apart ? 45% : 26%) : #ffffff.with-alpha(root.apart ? 36% : 20%);
+    width: root.size;
+    height: root.size;
+
+    // Üst sol
+    Path {
+        width: 100%; height: 100%; viewbox-width: 24; viewbox-height: 24;
+        fill: root.glass-fill;
+        stroke: root.edge;
+        stroke-width: 0.4px;
+        MoveTo { x: 2; y: 5.2; }
+        LineTo { x: 10.7; y: 4.0; }
+        LineTo { x: 10.7; y: 11.45; }
+        LineTo { x: 2; y: 11.45; }
+        Close { }
+    }
+    // Üst sağ
+    Path {
+        width: 100%; height: 100%; viewbox-width: 24; viewbox-height: 24;
+        fill: root.glass-fill;
+        stroke: root.edge;
+        stroke-width: 0.4px;
+        MoveTo { x: 11.85; y: 3.85; }
+        LineTo { x: 22; y: 2.4; }
+        LineTo { x: 22; y: 11.45; }
+        LineTo { x: 11.85; y: 11.45; }
+        Close { }
+    }
+    // Alt sol
+    Path {
+        width: 100%; height: 100%; viewbox-width: 24; viewbox-height: 24;
+        fill: root.glass-fill;
+        stroke: root.edge;
+        stroke-width: 0.4px;
+        MoveTo { x: 2; y: 12.55; }
+        LineTo { x: 10.7; y: 12.55; }
+        LineTo { x: 10.7; y: 20.0; }
+        LineTo { x: 2; y: 18.8; }
+        Close { }
+    }
+    // Alt sağ
+    Path {
+        width: 100%; height: 100%; viewbox-width: 24; viewbox-height: 24;
+        fill: root.glass-fill;
+        stroke: root.edge;
+        stroke-width: 0.4px;
+        MoveTo { x: 11.85; y: 12.55; }
+        LineTo { x: 22; y: 12.55; }
+        LineTo { x: 22; y: 21.6; }
+        LineTo { x: 11.85; y: 20.15; }
+        Close { }
+    }
+}
+
 // Yazı tipi 16'lık ızgarada çizilmiş: tek sayılı boylarda çizgileri bulanır,
 // o yüzden simge boyları hep çifttir.
 export component Icon inherits Text {

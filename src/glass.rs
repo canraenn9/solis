@@ -222,7 +222,7 @@ impl Soft {
     /// Ekranın kendi boyunda, temaya göre ışığı ayarlanmış görüntü.
     fn picture(&self, light: bool) -> Image {
         let (width, height) = ((self.area.right - self.area.left) as usize, (self.area.bottom - self.area.top) as usize);
-        let levels: [(f32, f32); 256] = std::array::from_fn(|i| level(i as f32, light));
+        let levels = level_lut(light);
         let cells: Vec<[u8; 3]> = self.cells.iter().map(|c| calm(*c, &levels)).collect();
         let last = cells.len() / self.columns - 1;
         // Her nokta kendi hücresinden dörtte üç, en yakın komşusundan dörtte bir alır.
@@ -255,10 +255,20 @@ fn level(bright: f32, light: bool) -> (f32, f32) {
 /// Koyu temada arkanın en fazla parlaklığı, açık temada en fazla koyuluğu.
 const MOST: f32 = 106.0;
 
-fn calm(color: [u8; 3], levels: &[(f32, f32); 256]) -> [u8; 3] {
+/// Tamsayı ölçekli (x256) parlaklık ve doygunluk tablosu.
+fn level_lut(light: bool) -> [(i32, i32); 256] {
+    std::array::from_fn(|i| {
+        let (to, vivid) = level(i as f32, light);
+        ((to * 256.0) as i32, (vivid * 256.0) as i32)
+    })
+}
+
+#[inline]
+fn calm(color: [u8; 3], levels: &[(i32, i32); 256]) -> [u8; 3] {
     let bright = (54 * color[0] as u32 + 183 * color[1] as u32 + 19 * color[2] as u32) >> 8;
     let (to, vivid) = levels[bright as usize];
-    color.map(|v| (to + (v as f32 - bright as f32) * vivid) as u8)
+    let bright = bright as i32;
+    color.map(|v| ((to + (v as i32 - bright) * vivid) >> 8).clamp(0, 255) as u8)
 }
 
 /// Görüntünün üstündeki tema renginin payı. `solid`: ayardaki doluluk, yüzde.
@@ -310,7 +320,7 @@ impl Slab {
             blur(&mut cells, columns, 1, reach);
             blur(&mut cells, columns, columns, reach);
         }
-        let levels: [(f32, f32); 256] = std::array::from_fn(|i| level(i as f32, self.light));
+        let levels = level_lut(self.light);
         cells.iter_mut().for_each(|c| *c = calm(*c, &levels));
 
         let (width, height) = ((self.bar.right - self.bar.left) as usize, (self.bar.bottom - self.bar.top) as usize);
@@ -425,7 +435,7 @@ mod tests {
             for tone in [Tone::default(), Tone { h: 0.15, accent_s: 0.85, surface_s: 0.16 }] {
                 let colors = theme.colors(tone, false);
                 for back in [[255u8; 3], [0; 3], [255, 230, 0], [0, 60, 255], [255, 0, 0], [0, 255, 120], [128; 3]] {
-                    let behind = calm(back, &std::array::from_fn(|i| level(i as f32, colors.light)));
+                    let behind = calm(back, &level_lut(colors.light));
                     for (solid, least) in [(100, 4.5), (MIN_SOLID, 4.2)] {
                         let veil = veil(solid);
                         let seen = [0, 1, 2].map(|c| (behind[c] as f32 * (1.0 - veil) + colors.panel[c] as f32 * veil) as u8);

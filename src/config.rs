@@ -236,12 +236,12 @@ impl Default for Config {
             replace_start: true,
             replace_alt_tab: true,
             timer_sound: true,
-            theme: Theme::default(),
+            theme: Theme::GlassSystem,
             accent: Accent::default(),
             shape: Shape::default(),
             surface: Surface::default(),
-            style: Style::default(),
-            solid: 100,
+            style: Style::Frosted,
+            solid: 68,
             widget_colors: true,
             show_desktop: true,
             hide_for_maximized: false,
@@ -252,7 +252,7 @@ impl Default for Config {
             show_captures: true,
             replace_volume: true,
             show_news: true,
-            clock_seconds: true,
+            clock_seconds: false,
             snow: false,
             calm: false,
             language: Language::System,
@@ -559,7 +559,7 @@ mod tests {
     #[test]
     fn the_old_wallpaper_setting_still_counts() {
         assert_eq!(Config::parse("wallpaper_colors = false").unwrap().theme, Theme::Graphite);
-        assert_eq!(Config::parse("wallpaper_colors = true").unwrap().theme, Theme::Wallpaper);
+        assert_eq!(Config::parse("wallpaper_colors = true").unwrap().theme, Theme::GlassSystem);
         assert_eq!(Config::parse("wallpaper_colors = false\ntheme = \"rose\"").unwrap().theme, Theme::Rose);
         assert_eq!(Config::parse("solid = 3").unwrap().solid, MIN_SOLID);
     }

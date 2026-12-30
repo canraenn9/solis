@@ -917,7 +917,14 @@ impl App {
 
     fn apply_colors(&self) {
         let config = self.bar.config();
-        let colors = config.accent.apply(config.theme.colors(self.tone.get(), !quick::is_dark()));
+        let base_colors = config.theme.colors(self.tone.get(), !quick::is_dark());
+        let colors = if config.accent == themes::Accent::Auto
+            && matches!(config.theme, themes::Theme::GlassSystem | themes::Theme::System)
+        {
+            themes::apply_windows_accent(base_colors, quick::windows_accent())
+        } else {
+            config.accent.apply(base_colors)
+        };
         for theme in [
             Theme::get(&self.ui),
             Theme::get(&self.tooltip),

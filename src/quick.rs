@@ -809,7 +809,24 @@ pub fn network_glyph(status: &Status) -> &'static str {
 }
 
 pub fn is_dark() -> bool {
-    registry::number(PERSONALIZE, "AppsUseLightTheme") == Some(0)
+    registry::number(PERSONALIZE, "AppsUseLightTheme")
+        .or_else(|| registry::number(PERSONALIZE, "SystemUsesLightTheme"))
+        == Some(0)
+}
+
+/// Windows vurgu rengini (Kişiselleştirme > Renkler) okur.
+pub fn windows_accent() -> Option<[u8; 3]> {
+    const DWM: &str = "Software\\Microsoft\\Windows\\DWM";
+    // AccentColor 0xAABBGGRR biçimindedir.
+    if let Some(abgr) = registry::number(DWM, "AccentColor") {
+        let [r, g, b, _] = abgr.to_le_bytes();
+        return Some([r, g, b]);
+    }
+    // ColorizationColor 0xAARRGGBB biçimindedir.
+    registry::number(DWM, "ColorizationColor").map(|argb| {
+        let [b, g, r, _] = argb.to_le_bytes();
+        [r, g, b]
+    })
 }
 
 /// Windows Ayarlar > Kişiselleştirme > Renkler'deki seçimin aynısı.

@@ -26,9 +26,19 @@ jobs:
           grep -q "^version = \"$version\"" Cargo.toml
           grep -q "^### New in $version" .github/release.md
       - uses: ./.github/actions/build
+      - name: Build Inno Setup installer
+        run: |
+          if command -v iscc >/dev/null 2>&1; then
+            iscc installer/solis.iss
+          elif [ -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then
+            "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" installer/solis.iss
+          else
+            choco install innosetup -y --no-progress
+            "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" installer/solis.iss
+          fi
       - name: Yayınla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" target/release/solis.exe LICENSE THIRD-PARTY.txt \
+          gh release create "$GITHUB_REF_NAME" target/release/solis.exe target/release/Solis-Setup.exe LICENSE THIRD-PARTY.txt \
             --title "Solis ${GITHUB_REF_NAME#v}" --notes-file .github/release.md --verify-tag

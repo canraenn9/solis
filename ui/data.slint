@@ -21,6 +21,9 @@ export struct AppItem {
     progress: float,
     // 0 yok, 1 ne kadar kaldığı belirsiz, 2 sürüyor, 4 hata, 8 duraklatıldı.
     progress-state: int,
+    // Grup içindeki yatay konum ve genişlik çarpanı (kapalı: 1.0, açık: 1.35, etkin: 1.48).
+    slot-x: float,
+    slot-span: float,
 }
 
 // Uygulamaların bir kısmı başka widget'ların yanında durur: her grubun
