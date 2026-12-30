@@ -1,0 +1,4 @@
+# ARM64 sürümü de Visual C++ kitaplığını ayrıca istemeyen tek dosya olsun. Yığın,
+# x64 sürümündeki gibi 2 MB; Microsoft'un bağlayıcısı kendi haline bırakılırsa 1 MB verir.
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-Ctarget-feature=+crt-static", "-Clink-arg=/STACK:2097152"]
