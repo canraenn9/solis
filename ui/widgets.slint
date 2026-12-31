@@ -407,6 +407,18 @@ component BatteryGlyph inherits Rectangle {
         }
     }
     Rectangle { x: 22px; width: 2px; height: 4px; border-radius: 1px; background: Theme.muted; }
+    // Prize takılıyken şimşek.
+    if Data.battery-present && Data.battery-charging: Path {
+        x: 0;
+        y: 0;
+        width: 21px;
+        height: 12px;
+        viewbox-width: 21;
+        viewbox-height: 12;
+        commands: "M 12.5 0.5 L 6 7 L 10 7 L 8.5 11.5 L 15 5 L 11 5 Z";
+        // Yarının altında şimşek boş kısmın üstünde kalır.
+        fill: Data.battery-percent > 50 ? #06120b : Theme.text;
+    }
 }
 
 component BatteryWidget inherits Cell {
